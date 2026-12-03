@@ -211,7 +211,7 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
                     </span>
                     <span className="text-[10px] text-[#8B8D98]">{log.changedBy}</span>
                   </div>
-                  <div className="text-[10px] italic">"{log.reason}" · {formatDateTime(log.timestamp)}</div>
+                  <div className="text-[10px]">{log.reason} · {formatDateTime(log.timestamp)}</div>
                 </div>
               ))}
             </div>

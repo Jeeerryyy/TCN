@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
 import {
   ShieldCheck,
   KeyRound,
@@ -191,40 +190,31 @@ export const SecuritySettings: React.FC = () => {
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#B9BBC6] pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[8px] bg-[#FF5900]/10 flex items-center justify-center text-[#FF5900] border border-[#FF5900]/20">
+          <div className="w-10 h-10 rounded-[8px] bg-[#FF5900]/10 flex items-center justify-center text-[#FF5900] border border-[#FF5900]/20 shrink-0">
             <KeyRound className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-[20px] font-semibold text-[#000000] tracking-tight">
+            <h1 className="text-[20px] font-medium text-[#000000]">
               Terminal Access & PIN Management
             </h1>
             <p className="text-[13px] text-[#60646C]">
-              Configure 4-digit floor passcodes for quick terminal logins, switch shifts, and kiosk protection.
+              Configure 4-digit floor passcodes for terminal logins and shift changes.
             </p>
           </div>
         </div>
-        <Badge variant="emerald" className="self-start sm:self-auto flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          Admin Clearance Verified
-        </Badge>
       </div>
 
       {/* Active PINs Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Administrator Card */}
         <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-5 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] relative overflow-hidden">
-          <div className="flex items-start justify-between">
+          <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#000000] text-[#FFFFFF] font-bold text-[14px] flex items-center justify-center shadow-sm">
+              <div className="w-10 h-10 rounded-full bg-[#000000] text-[#FFFFFF] font-medium text-[14px] flex items-center justify-center shrink-0">
                 AD
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-[15px] font-semibold text-[#000000]">Administrator</h3>
-                  <Badge variant="slate" className="text-[11px] font-mono">
-                    usr-admin-01
-                  </Badge>
-                </div>
+                <h3 className="text-[15px] font-medium text-[#000000]">Administrator</h3>
                 <p className="text-[12px] text-[#60646C]">General Operations & Management</p>
               </div>
             </div>
@@ -233,19 +223,19 @@ export const SecuritySettings: React.FC = () => {
             </span>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#EAEAEA] flex items-center justify-between">
+          <div className="mt-5 pt-4 border-t border-[#EAEAEA] flex items-center justify-between gap-2">
             <div>
-              <span className="text-[11px] uppercase tracking-wider text-[#60646C] font-semibold block">
+              <span className="text-[11px] text-[#60646C] font-medium block">
                 Current Terminal PIN
               </span>
-              <span className="text-[20px] font-mono font-bold tracking-widest text-[#000000]">
+              <span className="text-[20px] font-mono font-medium tracking-widest text-[#000000]">
                 {showAdminCurrentPin ? pins.admin : '••••'}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowAdminCurrentPin(!showAdminCurrentPin)}
-              className="px-3 py-1.5 rounded-[6px] border border-[#B9BBC6] text-[12px] font-medium text-[#303030] hover:bg-[#F3F3F5] transition-colors flex items-center gap-1.5"
+              className="min-h-[44px] px-3.5 rounded-[6px] border border-[#B9BBC6] text-[12px] font-normal text-[#303030] hover:bg-[#F3F3F5] transition-colors flex items-center gap-1.5"
             >
               {showAdminCurrentPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               {showAdminCurrentPin ? 'Hide PIN' : 'Reveal PIN'}
@@ -255,18 +245,13 @@ export const SecuritySettings: React.FC = () => {
 
         {/* Floor Staff Card */}
         <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-5 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] relative overflow-hidden">
-          <div className="flex items-start justify-between">
+          <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#FF5900] text-[#FFFFFF] font-bold text-[14px] flex items-center justify-center shadow-sm">
+              <div className="w-10 h-10 rounded-full bg-[#FF5900] text-[#FFFFFF] font-medium text-[14px] flex items-center justify-center shrink-0">
                 ST
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-[15px] font-semibold text-[#000000]">Floor Staff</h3>
-                  <Badge variant="slate" className="text-[11px] font-mono">
-                    usr-staff-01
-                  </Badge>
-                </div>
+                <h3 className="text-[15px] font-medium text-[#000000]">Floor Staff</h3>
                 <p className="text-[12px] text-[#60646C]">Floor Operations, POS & KOTs</p>
               </div>
             </div>
@@ -275,19 +260,19 @@ export const SecuritySettings: React.FC = () => {
             </span>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#EAEAEA] flex items-center justify-between">
+          <div className="mt-5 pt-4 border-t border-[#EAEAEA] flex items-center justify-between gap-2">
             <div>
-              <span className="text-[11px] uppercase tracking-wider text-[#60646C] font-semibold block">
+              <span className="text-[11px] text-[#60646C] font-medium block">
                 Current Terminal PIN
               </span>
-              <span className="text-[20px] font-mono font-bold tracking-widest text-[#000000]">
+              <span className="text-[20px] font-mono font-medium tracking-widest text-[#000000]">
                 {showStaffCurrentPin ? pins.staff : '••••'}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowStaffCurrentPin(!showStaffCurrentPin)}
-              className="px-3 py-1.5 rounded-[6px] border border-[#B9BBC6] text-[12px] font-medium text-[#303030] hover:bg-[#F3F3F5] transition-colors flex items-center gap-1.5"
+              className="min-h-[44px] px-3.5 rounded-[6px] border border-[#B9BBC6] text-[12px] font-normal text-[#303030] hover:bg-[#F3F3F5] transition-colors flex items-center gap-1.5"
             >
               {showStaffCurrentPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               {showStaffCurrentPin ? 'Hide PIN' : 'Reveal PIN'}
@@ -297,19 +282,19 @@ export const SecuritySettings: React.FC = () => {
       </div>
 
       {/* PIN Change Form */}
-      <form onSubmit={handleUpdate} className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-6 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] space-y-6">
+      <form onSubmit={handleUpdate} className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-4 sm:p-6 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] space-y-6">
         <div>
-          <h2 className="text-[16px] font-semibold text-[#000000]">Change Access Passcodes</h2>
+          <h2 className="text-[16px] font-medium text-[#000000]">Change Access Passcodes</h2>
           <p className="text-[13px] text-[#60646C]">
-            Passcodes must contain exactly 4 numeric digits. For security, Administrator and Floor Staff cannot share identical PINs.
+            Passcodes must contain 4 numeric digits. Administrator and Floor Staff PINs must be distinct.
           </p>
         </div>
 
         {/* Current Admin Verification */}
         <div className="bg-[#F8F9FA] border border-[#B9BBC6] rounded-[8px] p-4">
-          <label className="block text-[12px] font-semibold text-[#000000] uppercase tracking-wide mb-1 flex items-center gap-1.5">
+          <label className="block text-[12px] font-medium text-[#000000] mb-1 flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5 text-[#FF5900]" />
-            Current Admin PIN (Verification Required) <span className="text-[#FF3D00]">*</span>
+            Current Admin PIN (Required) <span className="text-[#FF3D00]">*</span>
           </label>
           <p className="text-[12px] text-[#60646C] mb-2">
             Enter your existing Administrator passcode to authorize updates.
@@ -322,7 +307,7 @@ export const SecuritySettings: React.FC = () => {
             onChange={(e) => setCurrentAdminPin(e.target.value.replace(/\D/g, ''))}
             placeholder="••••"
             required
-            className="w-full sm:w-64 px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[16px] font-mono font-bold tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] focus:ring-1 focus:ring-[#FF5900]"
+            className="w-full sm:w-64 min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[16px] font-mono font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900]"
           />
         </div>
 
@@ -350,12 +335,13 @@ export const SecuritySettings: React.FC = () => {
                     value={newAdminPin}
                     onChange={(e) => setNewAdminPin(e.target.value.replace(/\D/g, ''))}
                     placeholder="Enter 4 digits"
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-bold tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] pr-10"
+                    className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] pr-12"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewAdminPin(!showNewAdminPin)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#60646C] hover:text-[#000000]"
+                    className="min-w-[44px] min-h-[44px] absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center text-[#60646C] hover:text-[#000000]"
+                    aria-label="Toggle Admin PIN visibility"
                   >
                     {showNewAdminPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -374,7 +360,7 @@ export const SecuritySettings: React.FC = () => {
                   onChange={(e) => setConfirmAdminPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="Re-enter 4 digits"
                   disabled={newAdminPin.length === 0}
-                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-bold tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] disabled:bg-[#F3F3F5] disabled:cursor-not-allowed"
+                  className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] disabled:bg-[#F3F3F5] disabled:cursor-not-allowed"
                 />
               </div>
             </div>
@@ -383,7 +369,7 @@ export const SecuritySettings: React.FC = () => {
           {/* Staff PIN Block */}
           <div className="space-y-4 border border-[#EAEAEA] rounded-[8px] p-4 bg-[#FFFFFF]">
             <div className="flex items-center justify-between">
-              <h3 className="text-[14px] font-semibold text-[#000000] flex items-center gap-2">
+              <h3 className="text-[14px] font-medium text-[#000000] flex items-center gap-2">
                 <UserCheck className="w-4 h-4 text-[#FF5900]" />
                 New Floor Staff PIN
               </h3>
@@ -403,12 +389,13 @@ export const SecuritySettings: React.FC = () => {
                     value={newStaffPin}
                     onChange={(e) => setNewStaffPin(e.target.value.replace(/\D/g, ''))}
                     placeholder="Enter 4 digits"
-                    className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-bold tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] pr-10"
+                    className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] pr-12"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewStaffPin(!showNewStaffPin)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#60646C] hover:text-[#000000]"
+                    className="min-w-[44px] min-h-[44px] absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center text-[#60646C] hover:text-[#000000]"
+                    aria-label="Toggle Staff PIN visibility"
                   >
                     {showNewStaffPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -427,7 +414,7 @@ export const SecuritySettings: React.FC = () => {
                   onChange={(e) => setConfirmStaffPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="Re-enter 4 digits"
                   disabled={newStaffPin.length === 0}
-                  className="w-full px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-bold tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] disabled:bg-[#F3F3F5] disabled:cursor-not-allowed"
+                  className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] disabled:bg-[#F3F3F5] disabled:cursor-not-allowed"
                 />
               </div>
             </div>

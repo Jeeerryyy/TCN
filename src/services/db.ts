@@ -26,6 +26,54 @@ const statusListeners = new Set<StatusListener>();
 let currentSyncStatus: SyncStatus = 'offline';
 let realtimeChannel: ReturnType<NonNullable<ReturnType<typeof getSupabaseClient>>['channel']> | null = null;
 let broadcastChannel: BroadcastChannel | null = null;
+let billsTableSupportsUpdatedAt: boolean | null = null;
+
+function buildBillUpsertPayload(bill: Bill, includeUpdatedAt: boolean): Record<string, unknown> {
+  // Pack extended bill metadata safely into discount_reason JSON for PostgREST schema compatibility
+  const meta = {
+    reason: bill.discountReason || null,
+    items: bill.items || [],
+    splitDetails: bill.splitDetails || null,
+    sessionStartTime: bill.sessionStartTime,
+    sessionEndTime: bill.sessionEndTime,
+    isManualEntry: bill.isManualEntry || false,
+    notes: bill.notes || null,
+    auditLog: bill.auditLog || [],
+    updatedAt: bill.updatedAt || null,
+    isDeleted: bill.isDeleted || false,
+    deletedAt: bill.deletedAt || null,
+    deletedBy: bill.deletedBy || null,
+    deleteReason: bill.deleteReason || null,
+  };
+
+  const row: Record<string, unknown> = {
+    id: bill.id,
+    invoice_number: bill.invoiceNumber,
+    session_id: bill.sessionId || null,
+    table_id: bill.tableId || null,
+    table_name: bill.tableName || null,
+    customer_name: bill.customerName,
+    customer_phone: bill.customerPhone || null,
+    table_charge: bill.tableCharge,
+    cafe_charge: bill.cafeCharge,
+    subtotal: bill.subtotal,
+    discount_amount: bill.discountAmount,
+    discount_reason: JSON.stringify(meta),
+    tax_gst_amount: bill.taxGstAmount,
+    final_total: bill.finalTotal,
+    payment_method: bill.paymentMethod,
+    status: bill.status,
+    created_at: bill.createdAt,
+    settled_at: bill.settledAt || null,
+    settled_by: bill.settledByStaff,
+  };
+
+  if (includeUpdatedAt && bill.updatedAt) {
+    row.updated_at = bill.updatedAt;
+  }
+
+  return row;
+}
 
 // Initialize local cross-tab BroadcastChannel
 if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
@@ -231,6 +279,7 @@ function mapRowToBill(row: Record<string, any>): Bill {
   let isManualEntry = false;
   let notes: string | undefined = undefined;
   let auditLog: any[] = [];
+  let updatedAt: string | undefined = row.updated_at ? String(row.updated_at) : undefined;
   let isDeleted = false;
   let deletedAt: string | undefined = undefined;
   let deletedBy: string | undefined = undefined;
@@ -247,6 +296,7 @@ function mapRowToBill(row: Record<string, any>): Bill {
         if (parsed.isManualEntry) isManualEntry = true;
         if (parsed.notes) notes = parsed.notes;
         if (Array.isArray(parsed.auditLog)) auditLog = parsed.auditLog;
+        if (parsed.updatedAt && !updatedAt) updatedAt = String(parsed.updatedAt);
         if (parsed.isDeleted) isDeleted = true;
         if (parsed.deletedAt) deletedAt = parsed.deletedAt;
         if (parsed.deletedBy) deletedBy = parsed.deletedBy;
@@ -315,6 +365,7 @@ function mapRowToBill(row: Record<string, any>): Bill {
     splitDetails,
     createdAt: String(row.created_at || new Date().toISOString()),
     settledAt: row.settled_at ? String(row.settled_at) : new Date().toISOString(),
+    updatedAt,
     settledByStaff: String(row.settled_by || 'Floor Manager'),
     isManualEntry: isManualEntry || undefined,
     notes: notes || undefined,
@@ -764,60 +815,51 @@ export const dbService = {
   },
 
   // --- BILLS WRITE & SYNC ---
-  async syncBill(bill: Bill): Promise<void> {
+  async syncBillWithStatus(bill: Bill): Promise<{ success: boolean; queuedOffline?: boolean; error?: string }> {
     broadcastLocally('bill', bill, 'INSERT');
     const supabase = getSupabaseClient();
     if (!supabase) {
       enqueueOfflineMutation({ type: 'bill', action: 'UPSERT', payload: bill });
-      return;
+      return { success: true, queuedOffline: true };
     }
     try {
-      // Pack items and splitDetails safely into discount_reason text column
-      const meta = {
-        reason: bill.discountReason || null,
-        items: bill.items || [],
-        splitDetails: bill.splitDetails || null,
-        sessionStartTime: bill.sessionStartTime,
-        sessionEndTime: bill.sessionEndTime,
-        isManualEntry: bill.isManualEntry || false,
-        notes: bill.notes || null,
-        auditLog: bill.auditLog || [],
-        isDeleted: bill.isDeleted || false,
-        deletedAt: bill.deletedAt || null,
-        deletedBy: bill.deletedBy || null,
-        deleteReason: bill.deleteReason || null,
-      };
+      const includeUpdatedAtCol = billsTableSupportsUpdatedAt !== false;
+      let { error } = await supabase
+        .from('bills')
+        .upsert(buildBillUpsertPayload(bill, includeUpdatedAtCol));
 
-      const { error } = await supabase.from('bills').upsert({
-        id: bill.id,
-        invoice_number: bill.invoiceNumber,
-        session_id: bill.sessionId || null,
-        table_id: bill.tableId || null,
-        table_name: bill.tableName || null,
-        customer_name: bill.customerName,
-        customer_phone: bill.customerPhone || null,
-        table_charge: bill.tableCharge,
-        cafe_charge: bill.cafeCharge,
-        subtotal: bill.subtotal,
-        discount_amount: bill.discountAmount,
-        discount_reason: JSON.stringify(meta),
-        tax_gst_amount: bill.taxGstAmount,
-        final_total: bill.finalTotal,
-        payment_method: bill.paymentMethod,
-        status: bill.status,
-        created_at: bill.createdAt,
-        settled_at: bill.settledAt,
-        settled_by: bill.settledByStaff,
-      });
+      // Fallback cleanly if live PostgREST schema does not yet expose `updated_at`
+      if (
+        error &&
+        includeUpdatedAtCol &&
+        (error.message?.includes('updated_at') || error.code === 'PGRST204')
+      ) {
+        billsTableSupportsUpdatedAt = false;
+        const retry = await supabase
+          .from('bills')
+          .upsert(buildBillUpsertPayload(bill, false));
+        error = retry.error;
+      } else if (!error && includeUpdatedAtCol && bill.updatedAt) {
+        billsTableSupportsUpdatedAt = true;
+      }
 
       if (error) {
         console.warn('[DB Sync] Bill upsert error, queued offline:', error.message);
         enqueueOfflineMutation({ type: 'bill', action: 'UPSERT', payload: bill });
+        return { success: false, queuedOffline: true, error: error.message };
       }
+
+      return { success: true };
     } catch (e) {
+      const message = e instanceof Error ? e.message : 'Network error syncing bill';
       console.warn('[DB Sync] Bill sync deferred, queued offline:', e);
       enqueueOfflineMutation({ type: 'bill', action: 'UPSERT', payload: bill });
+      return { success: false, queuedOffline: true, error: message };
     }
+  },
+
+  async syncBill(bill: Bill): Promise<void> {
+    await this.syncBillWithStatus(bill);
   },
 
   async deleteBillRemote(billId: string): Promise<void> {
@@ -1147,34 +1189,21 @@ export const dbService = {
             await supabase.from('bills').delete().eq('id', item.payload.id);
           } else {
             const b = item.payload;
-            const meta = {
-              reason: b.discountReason || null,
-              items: b.items || [],
-              splitDetails: b.splitDetails || null,
-              sessionStartTime: b.sessionStartTime,
-              sessionEndTime: b.sessionEndTime,
-            };
-            const { error } = await supabase.from('bills').upsert({
-              id: b.id,
-              invoice_number: b.invoiceNumber,
-              session_id: b.sessionId || null,
-              table_id: b.tableId || null,
-              table_name: b.tableName || null,
-              customer_name: b.customerName,
-              customer_phone: b.customerPhone || null,
-              table_charge: b.tableCharge,
-              cafe_charge: b.cafeCharge,
-              subtotal: b.subtotal,
-              discount_amount: b.discountAmount,
-              discount_reason: JSON.stringify(meta),
-              tax_gst_amount: b.taxGstAmount,
-              final_total: b.finalTotal,
-              payment_method: b.paymentMethod,
-              status: b.status,
-              created_at: b.createdAt,
-              settled_at: b.settledAt,
-              settled_by: b.settledByStaff,
-            });
+            const includeUpdatedAtCol = billsTableSupportsUpdatedAt !== false;
+            let { error } = await supabase
+              .from('bills')
+              .upsert(buildBillUpsertPayload(b, includeUpdatedAtCol));
+            if (
+              error &&
+              includeUpdatedAtCol &&
+              (error.message?.includes('updated_at') || error.code === 'PGRST204')
+            ) {
+              billsTableSupportsUpdatedAt = false;
+              const retry = await supabase
+                .from('bills')
+                .upsert(buildBillUpsertPayload(b, false));
+              error = retry.error;
+            }
             if (error) throw error;
           }
         } else if (item.type === 'order') {

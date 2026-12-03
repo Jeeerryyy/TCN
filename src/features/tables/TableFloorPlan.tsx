@@ -80,44 +80,44 @@ export const TableFloorPlan: React.FC<TableFloorPlanProps> = ({ onNavigateToCafe
               setCartDestination('counter');
               onNavigateToCafePOS();
             }}
-            className="flex items-center gap-1.5 bg-[#FFF4ED] border border-[#FF5900]/30 hover:bg-[#FF5900] hover:text-white px-2.5 sm:px-3 py-1.5 rounded-[6px] text-xs font-semibold text-[#FF5900] transition-colors shadow-sm ml-auto group"
+            className="min-h-[44px] flex items-center gap-1.5 bg-[#FFF4ED] border border-[#FF5900]/30 hover:bg-[#FF5900] hover:text-white px-3 py-1.5 rounded-[6px] text-[12px] font-normal text-[#FF5900] transition-colors sm:ml-auto group"
             title="Take separate snacks & drinks order without game table"
           >
             <Coffee className="w-3.5 h-3.5 text-[#FF5900] group-hover:text-white" />
-            <span>+ Snacks & Drinks Bill</span>
+            <span>Snacks & Drinks Bill</span>
           </button>
           <button
             type="button"
             onClick={() => setIsManualModalOpen(true)}
-            className="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#B9BBC6] hover:bg-[#F3F3F7] px-2.5 sm:px-3 py-1.5 rounded-[6px] text-xs font-semibold text-[#15191E] transition-colors shadow-sm"
+            className="min-h-[44px] flex items-center gap-1.5 bg-[#FFFFFF] border border-[#B9BBC6] hover:bg-[#F3F3F7] px-3 py-1.5 rounded-[6px] text-[12px] font-normal text-[#15191E] transition-colors"
             title="Log missed or handwritten session from notebook"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#FF5900]" />
-            <span>+ Notebook Entry</span>
+            <span>Notebook Entry</span>
           </button>
         </div>
       </div>
 
-      {/* Brex Segmented Control Filter Tabs */}
-      <div className="flex items-center justify-between gap-4 pb-1 overflow-x-auto no-scrollbar max-w-full">
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] p-1 rounded-[8px] inline-flex gap-1 shrink-0 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
-          {[
-            { id: 'all', label: `All Tables (${tables.length})` },
-            { id: 'pool', label: `Pool Tables (${tables.filter((t) => t.type === 'pool').length})` },
-            { id: 'snooker', label: `Snooker Tables (${tables.filter((t) => t.type === 'snooker').length})` },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveFilter(tab.id as typeof activeFilter)}
-              className={`px-3 sm:px-3.5 py-1.5 rounded-[6px] text-xs whitespace-nowrap transition-colors duration-150 ${activeFilter === tab.id
-                  ? 'bg-[#FF5900] text-[#FFFFFF] font-medium'
-                  : 'text-[#60646C] hover:text-[#15191E] hover:bg-[#15191E]/[0.06] font-normal'
-                }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      {/* Segmented Filter Tabs */}
+      <div className="flex flex-wrap gap-1.5">
+        {[
+          { id: 'all', label: `All Tables (${tables.length})` },
+          { id: 'pool', label: `Pool (${tables.filter((t) => t.type === 'pool').length})` },
+          { id: 'snooker', label: `Snooker (${tables.filter((t) => t.type === 'snooker').length})` },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveFilter(tab.id as typeof activeFilter)}
+            className={`min-h-[44px] px-4 py-1.5 rounded-[6px] text-[12px] border whitespace-nowrap transition-colors duration-150 ${
+              activeFilter === tab.id
+                ? 'bg-[#FF5900] border-[#FF5900] text-[#FFFFFF] font-medium'
+                : 'bg-[#FFFFFF] border-[#B9BBC6] text-[#60646C] hover:text-[#15191E] font-normal'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* Grid of Tables (8pt grid: gap-6 = 24px) */}

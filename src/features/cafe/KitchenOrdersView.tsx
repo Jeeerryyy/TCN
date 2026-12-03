@@ -66,11 +66,11 @@ export const KitchenOrdersView: React.FC = () => {
       </div>
 
       {/* Mobile Stage Selector */}
-      <div className="md:hidden flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full no-scrollbar">
+      <div className="md:hidden flex flex-wrap items-center gap-1.5 max-w-full">
         <button
           type="button"
           onClick={() => setMobileStage('all')}
-          className={`px-3 py-1.5 rounded-[6px] text-xs font-medium whitespace-nowrap transition-colors ${
+          className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-xs font-medium whitespace-nowrap transition-colors ${
             mobileStage === 'all'
               ? 'bg-[#FF5900] text-white'
               : 'bg-[#FFFFFF] text-[#15191E] border border-[#B9BBC6]'
@@ -85,7 +85,7 @@ export const KitchenOrdersView: React.FC = () => {
               key={col.id}
               type="button"
               onClick={() => setMobileStage(col.id)}
-              className={`px-3 py-1.5 rounded-[6px] text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-xs font-medium whitespace-nowrap transition-colors ${
                 mobileStage === col.id
                   ? 'bg-[#FF5900] text-white'
                   : 'bg-[#FFFFFF] text-[#15191E] border border-[#B9BBC6]'
@@ -160,10 +160,10 @@ export const KitchenOrdersView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setDeletingOrder(order)}
-                            className="w-6 h-6 rounded hover:bg-[#FFF1F0] text-[#8B8D98] hover:text-[#CF1322] flex items-center justify-center transition-colors"
+                            className="min-w-[44px] min-h-[44px] -mr-2 rounded hover:bg-[#FFF1F0] text-[#8B8D98] hover:text-[#CF1322] flex items-center justify-center transition-colors"
                             title="Delete order ticket (Admin PIN required)"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </div>
@@ -173,11 +173,11 @@ export const KitchenOrdersView: React.FC = () => {
                         {order.items.map((item, idx) => (
                           <div key={idx} className="flex justify-between items-start gap-2">
                             <span className="text-[#15191E]">
-                              <strong className="font-mono mr-1">{item.quantity}x</strong>{' '}
+                              <strong className="font-mono font-medium mr-1">{item.quantity}x</strong>{' '}
                               {item.name}
                             </span>
                             {item.notes && (
-                              <span className="text-[10px] text-[#006EF5] font-medium italic shrink-0">
+                              <span className="text-[11px] text-[#006EF5] font-normal shrink-0">
                                 ({item.notes})
                               </span>
                             )}

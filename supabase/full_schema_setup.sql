@@ -139,8 +139,11 @@ CREATE TABLE IF NOT EXISTS public.bills (
   status text DEFAULT 'settled',
   created_at timestamptz NOT NULL DEFAULT now(),
   settled_at timestamptz,
+  updated_at timestamptz,
   settled_by text
 );
+
+ALTER TABLE public.bills ADD COLUMN IF NOT EXISTS updated_at timestamptz;
 
 -- ====================================================================
 -- 7. CAFE ORDERS TABLE (Live KOT & Orders)

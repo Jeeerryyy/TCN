@@ -191,8 +191,8 @@ export const CustomerList: React.FC = () => {
               </div>
 
               {cust.notes && (
-                <p className="text-[12px] text-[#15191E] italic mt-3 line-clamp-2 bg-[#F3F3F7] border border-[#B9BBC6] p-2.5 rounded-[6px]">
-                  "{cust.notes}"
+                <p className="text-[12px] text-[#15191E] mt-3 line-clamp-2 bg-[#F3F3F7] border border-[#B9BBC6] p-2.5 rounded-[6px]">
+                  {cust.notes}
                 </p>
               )}
             </div>
@@ -200,20 +200,20 @@ export const CustomerList: React.FC = () => {
             {/* Stats Metric Bar */}
             <div className="bg-[#F3F3F7] rounded-[6px] p-3 border border-[#B9BBC6] grid grid-cols-3 gap-2 text-center">
               <div>
-                <div className="text-[10px] text-[#60646C] uppercase font-semibold">Wallet</div>
-                <div className="text-[14px] font-mono font-bold text-[#0D9926] mt-0.5">
+                <div className="text-[11px] text-[#60646C] font-medium">Wallet</div>
+                <div className="text-[14px] font-mono font-medium text-[#0D9926] mt-0.5">
                   {formatINR(cust.walletBalance)}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#60646C] uppercase font-semibold">Visits</div>
-                <div className="text-[14px] font-mono font-bold text-[#15191E] mt-0.5">
+                <div className="text-[11px] text-[#60646C] font-medium">Visits</div>
+                <div className="text-[14px] font-mono font-medium text-[#15191E] mt-0.5">
                   {cust.totalVisits}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#60646C] uppercase font-semibold">Spent</div>
-                <div className="text-[14px] font-mono font-bold text-[#15191E] mt-0.5">
+                <div className="text-[11px] text-[#60646C] font-medium">Spent</div>
+                <div className="text-[14px] font-mono font-medium text-[#15191E] mt-0.5">
                   {formatINR(cust.totalSpent)}
                 </div>
               </div>
@@ -367,7 +367,7 @@ export const CustomerList: React.FC = () => {
                   key={amt}
                   type="button"
                   onClick={() => setRechargeAmount(amt)}
-                  className={`h-[40px] sm:h-[36px] rounded-[6px] text-[12px] font-mono font-bold transition-colors active:scale-[0.98] ${
+                  className={`min-h-[44px] rounded-[6px] text-[12px] font-mono font-medium transition-colors active:scale-[0.98] ${
                     rechargeAmount === amt
                       ? 'bg-[#FF5900] text-white'
                       : 'bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] hover:bg-[#15191E]/[0.05]'

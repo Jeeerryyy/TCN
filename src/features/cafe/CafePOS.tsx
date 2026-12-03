@@ -48,16 +48,16 @@ export const CafePOS: React.FC = () => {
 
         {/* View Switcher: Menu Catalog vs Active Standalone Orders */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] p-1 rounded-[8px] flex items-center gap-1 shadow-sm">
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] p-1 rounded-[8px] flex flex-wrap items-center gap-1">
             <button
               type="button"
               onClick={() => {
                 setActiveView('catalog');
                 setMobileTab('catalog');
               }}
-              className={`py-1.5 px-3 text-xs font-medium rounded-[5px] flex items-center gap-1.5 transition-colors ${
+              className={`min-h-[44px] py-1.5 px-3 text-xs font-medium rounded-[5px] flex items-center gap-1.5 transition-colors ${
                 activeView === 'catalog'
-                  ? 'bg-[#FF5900] text-white shadow-sm'
+                  ? 'bg-[#FF5900] text-white'
                   : 'text-[#60646C] hover:text-[#15191E]'
               }`}
             >
@@ -70,17 +70,17 @@ export const CafePOS: React.FC = () => {
                 setActiveView('active-bills');
                 setMobileTab('catalog');
               }}
-              className={`py-1.5 px-3 text-xs font-medium rounded-[5px] flex items-center gap-1.5 transition-colors ${
+              className={`min-h-[44px] py-1.5 px-3 text-xs font-medium rounded-[5px] flex items-center gap-1.5 transition-colors ${
                 activeView === 'active-bills'
-                  ? 'bg-[#FF5900] text-white shadow-sm'
+                  ? 'bg-[#FF5900] text-white'
                   : 'text-[#60646C] hover:text-[#15191E]'
               }`}
             >
               <Receipt className="w-3.5 h-3.5" />
-              <span>Active Standalone Bills</span>
+              <span>Active Bills</span>
               {unbilledStandaloneOrders.length > 0 && (
                 <span
-                  className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
+                  className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium ${
                     activeView === 'active-bills' ? 'bg-white text-[#FF5900]' : 'bg-[#FF5900] text-white'
                   }`}
                 >
@@ -95,9 +95,9 @@ export const CafePOS: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileTab('cart')}
-              className={`py-1.5 px-3 text-xs font-medium rounded-[4px] flex items-center justify-center gap-1.5 transition-colors ${
+              className={`min-h-[44px] py-1.5 px-3 text-xs font-medium rounded-[4px] flex items-center justify-center gap-1.5 transition-colors ${
                 mobileTab === 'cart'
-                  ? 'bg-[#FF5900] text-white shadow-sm'
+                  ? 'bg-[#FF5900] text-white'
                   : 'text-[#60646C] hover:text-[#15191E]'
               }`}
             >

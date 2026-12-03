@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   AlertCircle,
   X,
-  Sliders,
 } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
 
@@ -190,21 +189,18 @@ export const TableStudio: React.FC = () => {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="text-xs uppercase font-semibold text-[#FF5900] tracking-wider flex items-center gap-1.5 mb-1">
-            <Sliders className="w-3.5 h-3.5 text-[#FF5900]" /> Executive Floor Management
-          </div>
-          <h2 className="text-xl font-medium text-[#000000]">
-            Table Studio & Arena Configuration
+          <h2 className="text-[20px] font-medium text-[#000000]">
+            Table Studio & Configuration
           </h2>
-          <p className="text-xs text-[#60646C] mt-0.5">
-            Add, modify rates, configure table dimensions, and manage the billiard table inventory.
+          <p className="text-[13px] text-[#60646C] mt-0.5">
+            Manage rates, table dimensions, and venue board inventory.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="h-[40px] px-4 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-sm font-normal transition-colors duration-150 border border-[rgba(66,87,138,0.15)] flex items-center gap-2 shrink-0"
+          className="min-h-[44px] px-4 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-[13px] font-normal transition-colors duration-150 border border-[rgba(66,87,138,0.15)] flex items-center justify-center gap-2 shrink-0"
         >
           <Plus className="w-4 h-4" /> Add New Table
         </button>
@@ -258,18 +254,86 @@ export const TableStudio: React.FC = () => {
       </div>
 
       {/* Editable Table Catalog List */}
-      <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] overflow-hidden shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
-        <div className="px-6 py-4 border-b border-[#B9BBC6] flex items-center justify-between">
-          <h3 className="text-sm font-medium text-[#000000]">
+      <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] overflow-hidden shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
+        <div className="px-4 sm:px-6 py-4 border-b border-[#B9BBC6] flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[15px] font-medium text-[#000000]">
             Configured Tables ({tables.length})
           </h3>
-          <span className="text-xs text-[#60646C]">Real-time operational status</span>
+          <span className="text-[12px] text-[#60646C]">Live floor inventory</span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] text-left text-xs">
+        {/* Mobile Cards View (< md) */}
+        <div className="md:hidden divide-y divide-[#B9BBC6]">
+          {tables.map((table) => {
+            const hasSession = !!activeSessionsMap[table.id];
+            return (
+              <div key={table.id} className="p-4 space-y-3 text-[13px]">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-medium text-[#FF5900]">{table.shortCode}</span>
+                      <span className="font-medium text-[#000000]">{table.name}</span>
+                    </div>
+                    <div className="text-[12px] text-[#60646C] mt-0.5 capitalize">
+                      {table.type} · {table.size} · {table.clothColor}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-mono font-medium text-[#15191E]">{formatINR(table.ratePerHour)}/hr</div>
+                    <div className="text-[11px] font-mono text-[#FF5900]">
+                      ₹{(table.ratePerMinute ?? (table.ratePerHour / 60)).toFixed(2)}/min
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    {table.status === 'available' && <Badge variant="emerald" dot size="sm">Available</Badge>}
+                    {table.status === 'occupied' && <Badge variant="rose" dot size="sm">Live Session</Badge>}
+                    {table.status === 'paused' && <Badge variant="amber" dot size="sm">Paused</Badge>}
+                    {table.status === 'maintenance' && <Badge variant="slate" size="sm">Maintenance</Badge>}
+                  </div>
+                  <span className="text-[12px] text-[#60646C]">Min {table.minMinutes} mins</span>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleMaintenance(table)}
+                    className="flex-1 min-h-[44px] px-2.5 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] text-[12px] inline-flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Wrench className="w-3.5 h-3.5" /> Maint.
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEdit(table)}
+                    className="flex-1 min-h-[44px] px-2.5 rounded-[6px] bg-[#D5E8FB] hover:bg-[#006EF5]/20 text-[#006EF5] text-[12px] inline-flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={hasSession}
+                    onClick={() => handleDelete(table)}
+                    className={`min-w-[44px] min-h-[44px] rounded-[6px] inline-flex items-center justify-center transition-colors ${
+                      hasSession
+                        ? 'bg-[#F3F3F7] text-[#8B8D98] cursor-not-allowed opacity-50'
+                        : 'bg-[rgba(255,61,0,0.12)] hover:bg-[rgba(255,61,0,0.20)] text-[#FF3D00]'
+                    }`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop Table View (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left text-[13px]">
             <thead>
-              <tr className="bg-[#F3F3F7] border-b border-[#B9BBC6] text-[#60646C] font-semibold uppercase tracking-wider">
+              <tr className="bg-[#F3F3F7] border-b border-[#B9BBC6] text-[#60646C] font-medium text-[12px]">
                 <th className="px-6 py-3">Code</th>
                 <th className="px-6 py-3">Table Name</th>
                 <th className="px-6 py-3">Type & Size</th>
@@ -288,23 +352,23 @@ export const TableStudio: React.FC = () => {
                     key={table.id}
                     className="hover:bg-[#15191E]/[0.02] transition-colors duration-150"
                   >
-                    <td className="px-6 py-4 font-mono font-bold text-[#FF5900]">
+                    <td className="px-6 py-4 font-mono font-medium text-[#FF5900]">
                       {table.shortCode}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-medium text-sm text-[#000000]">{table.name}</div>
-                      <div className="text-[11px] text-[#60646C]">{table.locationZone || 'Main Hall'}</div>
+                      <div className="font-medium text-[#000000]">{table.name}</div>
+                      <div className="text-[12px] text-[#60646C]">{table.locationZone || 'Main Hall'}</div>
                     </td>
                     <td className="px-6 py-4">
                       <span className="capitalize font-medium text-[#15191E]">
                         {table.type}
                       </span>
-                      <div className="text-[11px] text-[#60646C]">{table.size}</div>
+                      <div className="text-[12px] text-[#60646C]">{table.size}</div>
                     </td>
                     <td className="px-6 py-4 text-[#60646C]">
                       {table.clothColor}
                     </td>
-                    <td className="px-6 py-4 font-mono font-semibold text-[#15191E]">
+                    <td className="px-6 py-4 font-mono font-medium text-[#15191E]">
                       <div>{formatINR(table.ratePerHour)}/hr</div>
                       <div className="text-[11px] text-[#FF5900] font-normal">
                         ₹{(table.ratePerMinute ?? (table.ratePerHour / 60)).toFixed(2)}/min
@@ -333,30 +397,30 @@ export const TableStudio: React.FC = () => {
                           type="button"
                           onClick={() => handleToggleMaintenance(table)}
                           title="Toggle Maintenance"
-                          className="p-1.5 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#60646C] hover:text-[#15191E] transition-colors"
+                          className="min-w-[44px] min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#60646C] hover:text-[#15191E] inline-flex items-center justify-center transition-colors"
                         >
-                          <Wrench className="w-3.5 h-3.5" />
+                          <Wrench className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(table)}
                           title="Edit Table Details"
-                          className="p-1.5 rounded-[6px] bg-[#D5E8FB] hover:bg-[#006EF5]/20 text-[#006EF5] transition-colors"
+                          className="min-w-[44px] min-h-[44px] rounded-[6px] bg-[#D5E8FB] hover:bg-[#006EF5]/20 text-[#006EF5] inline-flex items-center justify-center transition-colors"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           disabled={hasSession}
                           onClick={() => handleDelete(table)}
                           title={hasSession ? 'Cannot delete live table' : 'Delete Table'}
-                          className={`p-1.5 rounded-[6px] transition-colors ${
+                          className={`min-w-[44px] min-h-[44px] rounded-[6px] inline-flex items-center justify-center transition-colors ${
                             hasSession
                               ? 'bg-[#F3F3F7] text-[#8B8D98] cursor-not-allowed opacity-50'
                               : 'bg-[rgba(255,61,0,0.12)] hover:bg-[rgba(255,61,0,0.20)] text-[#FF3D00]'
                           }`}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </td>
@@ -368,13 +432,13 @@ export const TableStudio: React.FC = () => {
         </div>
       </div>
 
-      {/* Modal: Add or Edit Table (Brex Elevated Modal 10px radius) */}
+      {/* Modal: Add or Edit Table */}
       {(isAddModalOpen || editingTable) && (
-        <div className="fixed inset-0 z-[2000] bg-black/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] shadow-[0px_12px_32px_rgba(0,0,0,0.20)] overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#B9BBC6] flex items-center justify-between">
-              <h3 className="text-base font-medium text-[#000000]">
-                {editingTable ? `Edit ${editingTable.name}` : 'Add New Billiard / Snooker Table'}
+        <div className="fixed inset-0 z-[1300] bg-black/50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="w-full max-w-lg bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] shadow-[0px_12px_32px_rgba(0,0,0,0.20)] overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#B9BBC6] flex items-center justify-between shrink-0">
+              <h3 className="text-[16px] font-medium text-[#000000]">
+                {editingTable ? `Edit ${editingTable.name}` : 'Add New Table'}
               </h3>
               <button
                 type="button"
@@ -382,7 +446,7 @@ export const TableStudio: React.FC = () => {
                   setIsAddModalOpen(false);
                   setEditingTable(null);
                 }}
-                className="p-1.5 rounded-[6px] hover:bg-[#15191E]/[0.08] text-[#60646C] transition-colors"
+                className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#15191E]/[0.08] text-[#60646C] inline-flex items-center justify-center transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -390,15 +454,15 @@ export const TableStudio: React.FC = () => {
 
             <form
               onSubmit={editingTable ? handleSaveEditTable : handleSaveNewTable}
-              className="p-6 space-y-4 text-xs"
+              className="p-4 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1"
             >
               {errorMessage && (
-                <div className="bg-[rgba(255,61,0,0.10)] border border-[#FF3D00]/30 text-[#FF3D00] p-3 rounded-[6px] font-semibold">
+                <div className="bg-[rgba(255,61,0,0.10)] border border-[#FF3D00]/30 text-[#FF3D00] p-3 rounded-[6px] font-medium">
                   {errorMessage}
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-medium text-xs text-[#15191E] mb-1">
                     Table Name
@@ -409,7 +473,7 @@ export const TableStudio: React.FC = () => {
                     value={tableName}
                     onChange={(e) => setTableName(e.target.value)}
                     placeholder="Enter table name"
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
                 <div>
@@ -423,12 +487,12 @@ export const TableStudio: React.FC = () => {
                     value={shortCode}
                     onChange={(e) => setShortCode(e.target.value)}
                     placeholder="Enter short code"
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono font-bold uppercase placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono font-medium uppercase placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-medium text-xs text-[#15191E] mb-1">
                     Game Type
@@ -436,7 +500,7 @@ export const TableStudio: React.FC = () => {
                   <select
                     value={tableType}
                     onChange={(e) => setTableType(e.target.value as TableType)}
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   >
                     <option value="" disabled>Select game type</option>
                     <option value="pool">Pool Table</option>
@@ -452,7 +516,7 @@ export const TableStudio: React.FC = () => {
                     value={tableSize}
                     onChange={(e) => setTableSize(e.target.value)}
                     placeholder="Enter table size"
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
               </div>
@@ -476,7 +540,7 @@ export const TableStudio: React.FC = () => {
                       }
                     }}
                     placeholder="e.g. 150"
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono font-semibold placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono font-medium placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
                 <div>
@@ -496,7 +560,7 @@ export const TableStudio: React.FC = () => {
                       }
                     }}
                     placeholder="e.g. 2.50"
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#FF5900] font-mono font-bold placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#FF5900] font-mono font-medium placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
                 <div>
@@ -510,12 +574,12 @@ export const TableStudio: React.FC = () => {
                     value={minMinutes}
                     onChange={(e) => setMinMinutes(e.target.value)}
                     placeholder="0 = Exact Time"
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-medium text-xs text-[#15191E] mb-1">
                     Cloth / Felt Color
@@ -525,7 +589,7 @@ export const TableStudio: React.FC = () => {
                     value={clothColor}
                     onChange={(e) => setClothColor(e.target.value)}
                     placeholder="Enter cloth color"
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
                 <div>
@@ -537,25 +601,25 @@ export const TableStudio: React.FC = () => {
                     value={locationZone}
                     onChange={(e) => setLocationZone(e.target.value)}
                     placeholder="Enter location zone"
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
               </div>
 
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#B9BBC6]">
+              <div className="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 border-t border-[#B9BBC6]">
                 <button
                   type="button"
                   onClick={() => {
                     setIsAddModalOpen(false);
                     setEditingTable(null);
                   }}
-                  className="h-[40px] px-4 rounded-[6px] border border-[#15191E] text-[#15191E] font-normal hover:bg-[#15191E]/[0.08] transition-colors"
+                  className="min-h-[44px] px-4 rounded-[6px] border border-[#15191E] text-[#15191E] font-normal hover:bg-[#15191E]/[0.08] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-[40px] px-5 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white font-normal transition-colors border border-[rgba(66,87,138,0.15)] shadow-none"
+                  className="min-h-[44px] px-5 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white font-normal transition-colors border border-[rgba(66,87,138,0.15)] shadow-none"
                 >
                   {editingTable ? 'Save Changes' : 'Create Table'}
                 </button>

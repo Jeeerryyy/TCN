@@ -259,7 +259,7 @@ export const ReceiptSettings: React.FC = () => {
                   </div>
                 </label>
 
-                <label className="flex items-center gap-2.5 p-2.5 rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
+                <label className="flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
                   <input
                     type="checkbox"
                     checked={config.showCashier}
@@ -267,12 +267,12 @@ export const ReceiptSettings: React.FC = () => {
                     className="w-4 h-4 text-[#FF5900] rounded focus:ring-0"
                   />
                   <div>
-                    <div className="text-xs font-semibold text-[#15191E]">Cashier Name</div>
-                    <div className="text-[10px] text-[#60646C]">Display cashier on duty</div>
+                    <div className="text-xs font-medium text-[#15191E]">Cashier Name</div>
+                    <div className="text-[11px] text-[#60646C]">Display cashier on duty</div>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-2.5 p-2.5 rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
+                <label className="flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
                   <input
                     type="checkbox"
                     checked={config.showPaymentMode}
@@ -280,12 +280,12 @@ export const ReceiptSettings: React.FC = () => {
                     className="w-4 h-4 text-[#FF5900] rounded focus:ring-0"
                   />
                   <div>
-                    <div className="text-xs font-semibold text-[#15191E]">Payment Mode</div>
-                    <div className="text-[10px] text-[#60646C]">Print UPI, Cash, Card method</div>
+                    <div className="text-xs font-medium text-[#15191E]">Payment Mode</div>
+                    <div className="text-[11px] text-[#60646C]">Print UPI, Cash, Card method</div>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-2.5 p-2.5 rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
+                <label className="flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
                   <input
                     type="checkbox"
                     checked={config.showCustomerName}
@@ -293,8 +293,8 @@ export const ReceiptSettings: React.FC = () => {
                     className="w-4 h-4 text-[#FF5900] rounded focus:ring-0"
                   />
                   <div>
-                    <div className="text-xs font-semibold text-[#15191E]">Customer Name</div>
-                    <div className="text-[10px] text-[#60646C]">Show member/guest name</div>
+                    <div className="text-xs font-medium text-[#15191E]">Customer Name</div>
+                    <div className="text-[11px] text-[#60646C]">Show member/guest name</div>
                   </div>
                 </label>
               </div>
@@ -302,8 +302,8 @@ export const ReceiptSettings: React.FC = () => {
           </div>
 
           {/* Footer Messages */}
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-5 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] space-y-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#15191E] pb-2 border-b border-[#B9BBC6]">
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-5 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] space-y-4">
+            <div className="flex items-center gap-2 text-sm font-medium text-[#15191E] pb-2 border-b border-[#B9BBC6]">
               <FileText className="w-4 h-4 text-[#FF5900]" />
               <span>Receipt Footer & Social Links</span>
             </div>
@@ -318,7 +318,7 @@ export const ReceiptSettings: React.FC = () => {
                   value={config.footerMessage1}
                   onChange={(e) => handleChange('footerMessage1', e.target.value)}
                   placeholder="Visit Again! Keep cueing at TCN"
-                  className="w-full h-[38px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
 
@@ -331,7 +331,7 @@ export const ReceiptSettings: React.FC = () => {
                   value={config.footerMessage2}
                   onChange={(e) => handleChange('footerMessage2', e.target.value)}
                   placeholder="For feedback or tournament entries: +91 98220 14820"
-                  className="w-full h-[38px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
             </div>
@@ -372,7 +372,7 @@ export const ReceiptSettings: React.FC = () => {
           <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-6 font-mono text-xs shadow-[0px_4px_16px_rgba(0,0,0,0.08)] space-y-3.5 max-w-[340px] mx-auto select-none">
             {/* Brand Header */}
             <div className="text-center space-y-1">
-              <h2 className="text-sm font-extrabold text-[#000000] font-sans tracking-wide uppercase">
+              <h2 className="text-sm font-medium text-[#000000] font-sans tracking-wide uppercase">
                 {config.venueName || 'THE CUE NATION'}
               </h2>
               {config.tagline && (
@@ -460,9 +460,9 @@ export const ReceiptSettings: React.FC = () => {
                 <span className="font-medium">₹ 180</span>
               </div>
 
-              <div className="flex justify-between text-xs font-extrabold text-[#000000] pt-1 font-sans items-baseline">
+              <div className="flex justify-between text-xs font-medium text-[#000000] pt-1 font-sans items-baseline">
                 <span>TOTAL PAID:</span>
-                <span className="font-mono font-bold text-[#FF5900] text-sm">₹180</span>
+                <span className="font-mono font-medium text-[#FF5900] text-sm">₹180</span>
               </div>
 
               {config.showPaymentMode && (

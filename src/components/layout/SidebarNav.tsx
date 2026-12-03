@@ -156,9 +156,9 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         key={item.id}
         onClick={() => handleTabClick(item.id)}
         className={clsx(
-          'w-full min-h-[38px] sm:min-h-[36px] flex items-center justify-between px-3 py-1.5 rounded-[6px] text-xs transition-colors duration-150',
+          'w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-[6px] text-[13px] transition-colors duration-150',
           isActive
-            ? 'bg-[#FF5900]/10 text-[#FF5900] font-semibold border-l-[3px] border-[#FF5900]'
+            ? 'bg-[#FF5900]/10 text-[#FF5900] font-medium border-l-[3px] border-[#FF5900]'
             : 'text-[#15191E] font-normal hover:bg-[#15191E]/[0.06]'
         )}
       >
@@ -169,7 +169,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         {item.badge !== undefined && (
           <span
             className={clsx(
-              'text-[10px] px-1.5 py-0.5 rounded-[4px] font-semibold font-mono',
+              'text-[11px] px-1.5 py-0.5 rounded-[4px] font-medium font-mono',
               isActive
                 ? 'bg-[#FF5900] text-white'
                 : 'bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6]'
@@ -184,14 +184,11 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
   const navContent = (
     <>
-      <div className="p-3 sm:p-4 flex-1 space-y-4 overflow-y-auto">
+      <div className="p-3 sm:p-4 flex-1 space-y-5 overflow-y-auto">
         {/* Operations Section */}
         <div className="space-y-0.5">
-          <div className="text-[10px] font-semibold text-[#8B8D98] uppercase tracking-wider px-3 mb-1.5 flex items-center justify-between">
-            <span>Operations</span>
-            <span className="text-[9px] font-mono text-[#8B8D98]">
-              {isAdmin ? 'ADMIN' : 'STAFF'}
-            </span>
+          <div className="text-[11px] font-medium text-[#8B8D98] px-3 mb-1.5">
+            Operations
           </div>
           {operationsItems.map(renderNavItem)}
         </div>
@@ -199,8 +196,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         {/* Management Section (Admin Only) */}
         {isAdmin && (
           <div className="space-y-0.5 pt-3 border-t border-[#B9BBC6]/50">
-            <div className="text-[10px] font-semibold text-[#8B8D98] uppercase tracking-wider px-3 mb-1.5">
-              <span>Management</span>
+            <div className="text-[11px] font-medium text-[#8B8D98] px-3 mb-1.5">
+              Management
             </div>
             {managementItems.map(renderNavItem)}
           </div>
@@ -209,8 +206,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         {/* System Settings Section (Admin Only) */}
         {isAdmin && (
           <div className="space-y-0.5 pt-3 border-t border-[#B9BBC6]/50">
-            <div className="text-[10px] font-semibold text-[#8B8D98] uppercase tracking-wider px-3 mb-1.5">
-              <span>Settings</span>
+            <div className="text-[11px] font-medium text-[#8B8D98] px-3 mb-1.5">
+              Settings
             </div>
             {settingsItems.map(renderNavItem)}
           </div>
@@ -226,17 +223,17 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             handleTabClick('bookings');
             openNewBookingModal();
           }}
-          className="w-full h-[38px] px-3 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-all border border-[#42578A]/15 group"
+          className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-[13px] font-medium flex items-center justify-center gap-1.5 transition-colors border border-[#42578A]/15"
           title="Create new table reservation"
         >
-          <Plus className="w-4 h-4 stroke-[2.5] transition-transform group-hover:scale-110" />
-          <span>+ New Booking</span>
+          <Plus className="w-4 h-4" />
+          <span>New Booking</span>
         </button>
 
         <div className="flex items-center justify-between pt-0.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className={`w-8 h-8 rounded-full border flex items-center justify-center text-xs font-semibold shrink-0 ${
+              className={`w-8 h-8 rounded-full border flex items-center justify-center text-xs font-medium shrink-0 ${
                 isAdmin
                   ? 'bg-[#FF5900]/15 text-[#FF5900] border-[#FF5900]/30'
                   : 'bg-[#D1F4D2] text-[#0D9926] border-[#0D9926]/30'
@@ -245,11 +242,11 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               {currentUser?.initials || (isAdmin ? 'A' : 'S')}
             </div>
             <div className="truncate">
-              <div className="text-xs font-medium text-[#15191E] truncate">
+              <div className="text-[13px] font-medium text-[#15191E] truncate">
                 {currentUser?.name || (isAdmin ? 'General Manager' : 'Floor Steward')}
               </div>
-              <div className="text-[10px] text-[#60646C] font-mono">
-                {isAdmin ? 'Admin Clearance' : 'Staff Mode'}
+              <div className="text-[11px] text-[#60646C]">
+                {isAdmin ? 'Admin' : 'Staff'}
               </div>
             </div>
           </div>
@@ -258,7 +255,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             type="button"
             onClick={logout}
             title="Lock Terminal / Sign Out"
-            className="p-1.5 rounded-[6px] hover:bg-[#15191E]/[0.08] text-[#60646C] hover:text-[#FF3D00] transition-colors shrink-0"
+            className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#15191E]/[0.08] text-[#60646C] hover:text-[#FF3D00] flex items-center justify-center transition-colors shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -284,17 +281,17 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           />
 
           <aside className="relative w-64 max-w-[85vw] h-full bg-[#FFFFFF] flex flex-col z-10 shadow-[0px_12px_32px_rgba(0,0,0,0.25)] border-r border-[#B9BBC6]">
-            <div className="flex items-center justify-between p-3.5 border-b border-[#B9BBC6] bg-[#FFFFFF] shrink-0">
+            <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#B9BBC6] bg-[#FFFFFF] shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-[6px] bg-[#FF5900] text-white font-medium text-xs flex items-center justify-center">
                   TCN
                 </div>
-                <span className="text-xs font-semibold text-[#15191E]">Navigation Menu</span>
+                <span className="text-[13px] font-medium text-[#15191E]">Menu</span>
               </div>
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="w-8 h-8 rounded-[6px] hover:bg-[#15191E]/[0.08] text-[#60646C] hover:text-[#15191E] flex items-center justify-center transition-colors"
+                className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#15191E]/[0.08] text-[#60646C] hover:text-[#15191E] flex items-center justify-center transition-colors"
                 aria-label="Close menu"
               >
                 <X className="w-5 h-5" />

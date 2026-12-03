@@ -298,36 +298,27 @@ export const AdminTableUsageTracker: React.FC = () => {
       {/* Executive Cloth Care Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#B9BBC6]">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] px-2 py-0.5 rounded-[4px] font-semibold uppercase bg-[#FFF4ED] text-[#FF5900] border border-[#FF5900]/30 flex items-center gap-1">
-              <Flame className="w-3 h-3 text-[#FF5900]" /> Table Wear & Cloth Care
-            </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider bg-[#D5E8FB] text-[#006EF5] px-2 py-0.5 rounded-full border border-[#006EF5]/20">
-              Admin Exclusive
-            </span>
-          </div>
-          <h3 className="text-lg sm:text-xl font-semibold text-[#000000] flex items-center gap-2">
+          <h3 className="text-[16px] sm:text-[18px] font-medium text-[#000000]">
             Daily Table Usage & Ironing Tracker
           </h3>
-          <p className="text-xs text-[#60646C] mt-0.5">
-            Monitor exact play hours per table to schedule daily thermostatic cloth ironing, directional nap brushing, and bed maintenance.
+          <p className="text-[13px] text-[#60646C] mt-0.5">
+            Monitor play hours per table to schedule daily cloth ironing and bed maintenance.
           </p>
         </div>
 
         {/* Controls: Date Picker + Quick Day Switchers + Print */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Quick Day Switchers */}
-          <div className="inline-flex p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-xs font-semibold shadow-sm">
+          <div className="inline-flex p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-[12px]">
             <button
               type="button"
               onClick={() => setSelectedDate(todayStr)}
-              className={`px-3 py-1.5 rounded-[6px] transition-all flex items-center gap-1.5 ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-[6px] transition-colors flex items-center gap-1.5 ${
                 selectedDate === todayStr
-                  ? 'bg-[#FFFFFF] text-[#FF5900] shadow-[0px_1px_3px_rgba(0,0,0,0.1)]'
+                  ? 'bg-[#FFFFFF] text-[#FF5900] font-medium'
                   : 'text-[#60646C] hover:text-[#000000]'
               }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0D9926] animate-pulse" />
               Today
             </button>
             <button
@@ -337,11 +328,11 @@ export const AdminTableUsageTracker: React.FC = () => {
                 y.setDate(y.getDate() - 1);
                 setSelectedDate(getLocalDateString(y));
               }}
-              className={`px-3 py-1.5 rounded-[6px] transition-all ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-[6px] transition-colors ${
                 selectedDate !== todayStr &&
                 selectedDate ===
                   getLocalDateString(new Date(Date.now() - 86400000))
-                  ? 'bg-[#FFFFFF] text-[#FF5900] shadow-[0px_1px_3px_rgba(0,0,0,0.1)]'
+                  ? 'bg-[#FFFFFF] text-[#FF5900] font-medium'
                   : 'text-[#60646C] hover:text-[#000000]'
               }`}
             >
@@ -350,7 +341,7 @@ export const AdminTableUsageTracker: React.FC = () => {
           </div>
 
           {/* Native Date Picker */}
-          <div className="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-2.5 py-1.5 shadow-sm text-xs">
+          <div className="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 min-h-[44px] text-[12px]">
             <Calendar className="w-3.5 h-3.5 text-[#006EF5]" />
             <input
               type="date"
@@ -358,7 +349,7 @@ export const AdminTableUsageTracker: React.FC = () => {
               onChange={(e) => {
                 if (e.target.value) setSelectedDate(e.target.value);
               }}
-              className="bg-transparent text-xs text-[#15191E] font-medium outline-none cursor-pointer"
+              className="bg-transparent text-[12px] text-[#15191E] font-normal outline-none cursor-pointer"
             />
           </div>
 
@@ -366,11 +357,11 @@ export const AdminTableUsageTracker: React.FC = () => {
           <button
             type="button"
             onClick={handlePrintDailySheet}
-            className="h-[34px] px-3 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-xs font-medium transition-colors flex items-center gap-1.5 shadow-sm shrink-0"
+            className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-[12px] font-normal transition-colors flex items-center gap-1.5 shrink-0"
             title="Print A4 Daily Ironing & Maintenance Checklist"
           >
             <Printer className="w-3.5 h-3.5 text-[#60646C]" />
-            <span className="hidden sm:inline">Print Checklist</span>
+            <span>Print</span>
           </button>
         </div>
       </div>
@@ -432,41 +423,41 @@ export const AdminTableUsageTracker: React.FC = () => {
         </div>
       </div>
 
-      {/* Filter Tabs (All vs Pool vs Snooker) */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="inline-flex p-0.5 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] text-xs font-semibold">
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5 text-[12px]">
           <button
             type="button"
             onClick={() => setTableFilter('all')}
-            className={`px-3 py-1.5 rounded-[4px] transition-all ${
+            className={`min-h-[44px] px-3 py-1.5 rounded-[6px] border transition-colors ${
               tableFilter === 'all'
-                ? 'bg-[#FFFFFF] text-[#FF5900] shadow-sm'
-                : 'text-[#60646C] hover:text-[#000000]'
+                ? 'bg-[#FF5900] text-white border-[#FF5900] font-medium'
+                : 'bg-[#F3F3F7] text-[#60646C] border-[#B9BBC6] hover:text-[#000000]'
             }`}
           >
-            All 6 Tables
+            All ({tablesUsageData.length})
           </button>
           <button
             type="button"
             onClick={() => setTableFilter('pool')}
-            className={`px-3 py-1.5 rounded-[4px] transition-all ${
+            className={`min-h-[44px] px-3 py-1.5 rounded-[6px] border transition-colors ${
               tableFilter === 'pool'
-                ? 'bg-[#FFFFFF] text-[#FF5900] shadow-sm'
-                : 'text-[#60646C] hover:text-[#000000]'
+                ? 'bg-[#FF5900] text-white border-[#FF5900] font-medium'
+                : 'bg-[#F3F3F7] text-[#60646C] border-[#B9BBC6] hover:text-[#000000]'
             }`}
           >
-            Pool Tables (3)
+            Pool
           </button>
           <button
             type="button"
             onClick={() => setTableFilter('snooker')}
-            className={`px-3 py-1.5 rounded-[4px] transition-all ${
+            className={`min-h-[44px] px-3 py-1.5 rounded-[6px] border transition-colors ${
               tableFilter === 'snooker'
-                ? 'bg-[#FFFFFF] text-[#006EF5] shadow-sm'
-                : 'text-[#60646C] hover:text-[#000000]'
+                ? 'bg-[#006EF5] text-white border-[#006EF5] font-medium'
+                : 'bg-[#F3F3F7] text-[#60646C] border-[#B9BBC6] hover:text-[#000000]'
             }`}
           >
-            Snooker Tables (3)
+            Snooker
           </button>
         </div>
 
@@ -703,19 +694,19 @@ export const AdminTableUsageTracker: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleToggleIroned(table)}
-                      className="text-[11px] font-semibold text-[#FF3D00] hover:underline flex items-center gap-1 p-1"
+                      className="min-h-[44px] px-2.5 text-[12px] font-normal text-[#FF3D00] hover:underline flex items-center gap-1"
                       title="Undo ironed checkmark"
                     >
-                      <RotateCcw className="w-3 h-3" /> Undo
+                      <RotateCcw className="w-3.5 h-3.5" /> Undo
                     </button>
                   </div>
                 ) : (
                   <button
                     type="button"
                     onClick={() => handleToggleIroned(table)}
-                    className="w-full h-[36px] rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm border border-[#42578A]/15"
+                    className="w-full min-h-[44px] rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-[12px] font-normal transition-colors flex items-center justify-center gap-1.5 border border-[#42578A]/15"
                   >
-                    <Flame className="w-3.5 h-3.5 fill-current" />
+                    <Flame className="w-3.5 h-3.5" />
                     Mark Table as Ironed
                   </button>
                 )}
@@ -728,7 +719,7 @@ export const AdminTableUsageTracker: React.FC = () => {
                       onClick={() =>
                         setExpandedTableId(isExpanded ? null : table.id)
                       }
-                      className="w-full py-1 text-[11px] text-[#006EF5] hover:underline flex items-center justify-center gap-1 transition-colors"
+                      className="w-full min-h-[44px] py-1 text-[12px] text-[#006EF5] hover:underline flex items-center justify-center gap-1 transition-colors"
                     >
                       {isExpanded ? (
                         <>

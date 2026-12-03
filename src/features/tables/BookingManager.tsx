@@ -229,46 +229,15 @@ export const BookingManager: React.FC = () => {
       {/* Header Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="text-xs uppercase font-semibold text-[#FF5900] tracking-wider flex items-center gap-1.5 mb-1">
-            <Calendar className="w-3.5 h-3.5 text-[#FF5900]" /> Advance Floor Schedule
-          </div>
-          <h2 className="text-xl font-medium text-[#000000]">
+          <h2 className="text-[20px] font-medium text-[#000000]">
             Table Reservations & Bookings
           </h2>
-          <p className="text-xs text-[#60646C] mt-0.5">
-            Book slots in advance, record customer advance deposits, and check guests into live games.
+          <p className="text-[13px] text-[#60646C] mt-0.5">
+            Book slots in advance, track advance deposits, and check guests into games.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Download Entire Excel Button */}
-          <button
-            type="button"
-            onClick={() => exportBookingsToCSV(bookings)}
-            title="Download complete bookings ledger in Excel-compatible CSV format"
-            className="h-[40px] px-3.5 rounded-[8px] bg-[#FFFFFF] hover:bg-[#F3F3F7] active:bg-[#15191E]/[0.08] text-[#15191E] text-xs font-semibold transition-colors border border-[#0D9926]/40 hover:border-[#0D9926] flex items-center gap-2 shrink-0 shadow-sm"
-          >
-            <FileSpreadsheet className="w-4 h-4 text-[#0D9926]" />
-            <span>Download Excel</span>
-            <span className="text-[10px] bg-[#D1F4D2] text-[#0D9926] font-mono px-1.5 py-0.5 rounded-full font-bold">
-              {bookings.length}
-            </span>
-          </button>
-
-          {/* Download Entire PDF Button */}
-          <button
-            type="button"
-            onClick={() => exportBookingsToPDF(bookings)}
-            title="Download & print full A4 landscape structured audit report of all bookings"
-            className="h-[40px] px-3.5 rounded-[8px] bg-[#FFFFFF] hover:bg-[#F3F3F7] active:bg-[#15191E]/[0.08] text-[#15191E] text-xs font-semibold transition-colors border border-[#FF5900]/40 hover:border-[#FF5900] flex items-center gap-2 shrink-0 shadow-sm"
-          >
-            <FileText className="w-4 h-4 text-[#FF5900]" />
-            <span>Download PDF</span>
-            <span className="text-[10px] bg-[#FFF4ED] text-[#FF5900] font-mono px-1.5 py-0.5 rounded-full font-bold">
-              {bookings.length}
-            </span>
-          </button>
-
           {bookings.length > 0 && (
             <button
               type="button"
@@ -279,17 +248,18 @@ export const BookingManager: React.FC = () => {
                   setTimeout(() => setSuccessMessage(null), 3000);
                 }
               }}
-              className="h-[40px] px-3 rounded-[8px] bg-[#FFFFFF] hover:bg-[#F3F3F7] active:bg-[#15191E]/[0.08] text-[#FF3D00] text-xs font-medium transition-colors border border-[#B9BBC6] flex items-center gap-1.5 shrink-0"
+              className="min-h-[44px] px-3.5 rounded-[8px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#FF3D00] text-[12px] font-normal transition-colors border border-[#B9BBC6] flex items-center gap-1.5 shrink-0"
               title="Clear all reservations from ledger"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="w-4 h-4" />
+              <span>Clear All</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={handleOpenModal}
-            className="h-[40px] px-4 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-sm font-medium transition-colors duration-150 border border-[rgba(66,87,138,0.15)] flex items-center gap-2 shrink-0 shadow-sm"
+            className="min-h-[44px] px-4 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-[13px] font-normal transition-colors duration-150 border border-[rgba(66,87,138,0.15)] flex items-center gap-2 shrink-0"
           >
             <Plus className="w-4 h-4" /> New Reservation
           </button>
@@ -346,101 +316,102 @@ export const BookingManager: React.FC = () => {
         {/* Card Header with Quick Export Actions */}
         <div className="px-4 sm:px-6 py-4 border-b border-[#B9BBC6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-[#000000] flex items-center gap-2">
-              Reservation Book
-              <span className="text-xs font-mono font-normal text-[#60646C]">
-                ({filteredBookings.length} {filteredBookings.length === 1 ? 'record' : 'records'})
-              </span>
+            <h3 className="text-[15px] font-medium text-[#000000]">
+              Reservation Book ({filteredBookings.length})
             </h3>
-            <p className="text-[11px] text-[#60646C] mt-0.5">
-              Live sorted advance customer bookings and advance deposits ledger
+            <p className="text-[12px] text-[#60646C] mt-0.5">
+              Advance bookings and customer deposits ledger
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => exportBookingsToCSV(filteredBookings.length > 0 ? filteredBookings : bookings)}
-              title="Download visible bookings in Excel format"
-              className="h-[32px] px-2.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] active:bg-[#15191E]/[0.08] text-[#15191E] border border-[#0D9926]/40 hover:border-[#0D9926] text-xs font-medium transition-colors flex items-center gap-1.5 shadow-sm"
+              title="Download bookings in Excel CSV format"
+              className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#0D9926]/40 hover:border-[#0D9926] text-[12px] font-normal transition-colors flex items-center gap-1.5"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#0D9926]" />
-              <span>Excel</span>
+              <FileSpreadsheet className="w-4 h-4 text-[#0D9926]" />
+              <span>Export Excel</span>
             </button>
             <button
               type="button"
               onClick={() => exportBookingsToPDF(filteredBookings.length > 0 ? filteredBookings : bookings)}
-              title="Print or save PDF report of visible bookings"
-              className="h-[32px] px-2.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] active:bg-[#15191E]/[0.08] text-[#15191E] border border-[#FF5900]/40 hover:border-[#FF5900] text-xs font-medium transition-colors flex items-center gap-1.5 shadow-sm"
+              title="Print or save PDF report of bookings"
+              className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#FF5900]/40 hover:border-[#FF5900] text-[12px] font-normal transition-colors flex items-center gap-1.5"
             >
-              <FileText className="w-3.5 h-3.5 text-[#FF5900]" />
-              <span>PDF</span>
+              <FileText className="w-4 h-4 text-[#FF5900]" />
+              <span>Export PDF</span>
             </button>
           </div>
         </div>
 
         {/* Ledger Filter & Search Bar */}
-        <div className="px-4 sm:px-6 py-3 bg-[#F8F9FA] border-b border-[#B9BBC6] flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3 bg-[#F8F9FA] border-b border-[#B9BBC6] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-3.5 h-3.5 text-[#8B8D98] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#8B8D98] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by customer, phone, table..."
-              className="w-full pl-8 pr-3 py-1.5 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-xs text-[#15191E] outline-none focus:border-[#FF5900] placeholder:text-[#8B8D98]"
+              placeholder="Search customer, phone, table..."
+              className="w-full min-h-[44px] pl-9 pr-9 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[13px] text-[#15191E] outline-none focus:border-[#006EF5] placeholder:text-[#8B8D98]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#8B8D98] hover:text-[#15191E]"
+                className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-xs text-[#8B8D98] hover:text-[#15191E]"
               >
                 ✕
               </button>
             )}
           </div>
 
-          {/* Status Segmented Tabs */}
-          <div className="inline-flex p-0.5 bg-[#EAEBF0] border border-[#B9BBC6] rounded-[6px] text-xs font-semibold overflow-x-auto">
+          {/* Status Filter Buttons */}
+          <div className="flex flex-wrap gap-1.5 text-[12px]">
             <button
               type="button"
               onClick={() => setStatusFilter('all')}
-              className={`px-2.5 py-1 rounded-[4px] transition-all whitespace-nowrap ${statusFilter === 'all'
-                  ? 'bg-[#FFFFFF] text-[#FF5900] shadow-sm'
-                  : 'text-[#60646C] hover:text-[#15191E]'
-                }`}
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] border transition-colors whitespace-nowrap ${
+                statusFilter === 'all'
+                  ? 'bg-[#FF5900] border-[#FF5900] text-white font-medium'
+                  : 'bg-[#FFFFFF] border-[#B9BBC6] text-[#60646C] hover:text-[#15191E]'
+              }`}
             >
               All ({bookings.length})
             </button>
             <button
               type="button"
               onClick={() => setStatusFilter('confirmed')}
-              className={`px-2.5 py-1 rounded-[4px] transition-all whitespace-nowrap ${statusFilter === 'confirmed'
-                  ? 'bg-[#FFFFFF] text-[#006EF5] shadow-sm'
-                  : 'text-[#60646C] hover:text-[#15191E]'
-                }`}
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] border transition-colors whitespace-nowrap ${
+                statusFilter === 'confirmed'
+                  ? 'bg-[#006EF5] border-[#006EF5] text-white font-medium'
+                  : 'bg-[#FFFFFF] border-[#B9BBC6] text-[#60646C] hover:text-[#15191E]'
+              }`}
             >
               Confirmed ({confirmedBookings.length})
             </button>
             <button
               type="button"
               onClick={() => setStatusFilter('checked-in')}
-              className={`px-2.5 py-1 rounded-[4px] transition-all whitespace-nowrap ${statusFilter === 'checked-in'
-                  ? 'bg-[#FFFFFF] text-[#0D9926] shadow-sm'
-                  : 'text-[#60646C] hover:text-[#15191E]'
-                }`}
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] border transition-colors whitespace-nowrap ${
+                statusFilter === 'checked-in'
+                  ? 'bg-[#0D9926] border-[#0D9926] text-white font-medium'
+                  : 'bg-[#FFFFFF] border-[#B9BBC6] text-[#60646C] hover:text-[#15191E]'
+              }`}
             >
               Checked In ({checkedInBookings.length})
             </button>
             <button
               type="button"
               onClick={() => setStatusFilter('cancelled')}
-              className={`px-2.5 py-1 rounded-[4px] transition-all whitespace-nowrap ${statusFilter === 'cancelled'
-                  ? 'bg-[#FFFFFF] text-[#FF3D00] shadow-sm'
-                  : 'text-[#60646C] hover:text-[#15191E]'
-                }`}
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] border transition-colors whitespace-nowrap ${
+                statusFilter === 'cancelled'
+                  ? 'bg-[#15191E] border-[#15191E] text-white font-medium'
+                  : 'bg-[#FFFFFF] border-[#B9BBC6] text-[#60646C] hover:text-[#15191E]'
+              }`}
             >
               Cancelled ({cancelledBookings.length})
             </button>
@@ -450,66 +421,126 @@ export const BookingManager: React.FC = () => {
         {bookings.length === 0 ? (
           <div className="p-12 text-center text-[#8B8D98]">
             <Calendar className="w-8 h-8 mx-auto mb-2 opacity-40 text-[#60646C]" />
-            <p className="text-xs font-medium">No advance bookings recorded yet.</p>
+            <p className="text-[13px] font-medium">No advance bookings recorded yet.</p>
           </div>
         ) : filteredBookings.length === 0 ? (
           <div className="p-12 text-center text-[#8B8D98] space-y-2">
             <Search className="w-8 h-8 mx-auto opacity-40 text-[#60646C]" />
-            <p className="text-xs font-medium text-[#15191E]">No reservations match your search or filter.</p>
+            <p className="text-[13px] font-medium text-[#15191E]">No reservations match your search or filter.</p>
             <button
               type="button"
               onClick={() => {
                 setSearchQuery('');
                 setStatusFilter('all');
               }}
-              className="text-xs text-[#006EF5] hover:underline font-semibold"
+              className="min-h-[44px] px-4 text-[12px] text-[#006EF5] hover:underline font-medium"
             >
               Clear filters
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[650px] text-left text-xs">
-              <thead>
-                <tr className="bg-[#F3F3F7] border-b border-[#B9BBC6] text-[#60646C] font-semibold uppercase tracking-wider">
-                  <th className="px-6 py-3">Customer</th>
-                  <th className="px-6 py-3">Table</th>
-                  <th className="px-6 py-3">Date & Time</th>
-                  <th className="px-6 py-3">Duration</th>
-                  <th className="px-6 py-3">Advance Deposit</th>
-                  <th className="px-6 py-3">Status</th>
-                  <th className="px-6 py-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#B9BBC6]">
-                {paginatedBookings.map((booking) => {
-                  return (
+          <>
+            {/* Mobile Card Layout (< md) */}
+            <div className="md:hidden divide-y divide-[#B9BBC6]">
+              {paginatedBookings.map((booking) => (
+                <div key={booking.id} className="p-4 space-y-2.5 text-[13px]">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-medium text-[#000000] flex items-center gap-1.5">
+                        <User className="w-3.5 h-3.5 text-[#FF5900]" />
+                        <span>{booking.customerName}</span>
+                      </div>
+                      <div className="text-[12px] text-[#60646C] font-mono flex items-center gap-1 mt-0.5">
+                        <Phone className="w-3 h-3 text-[#8B8D98]" /> {booking.customerPhone}
+                      </div>
+                    </div>
+                    <div>
+                      {booking.status === 'confirmed' && <Badge variant="blue" dot size="sm">Confirmed</Badge>}
+                      {booking.status === 'checked-in' && <Badge variant="emerald" dot size="sm">Checked In</Badge>}
+                      {booking.status === 'cancelled' && <Badge variant="slate" size="sm">Cancelled</Badge>}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#60646C]">
+                    <span className="font-medium text-[#15191E]">{booking.tableName}</span>
+                    <span className="font-mono">{booking.bookingDate} · {booking.startTime}</span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[12px]">
+                    <span className="text-[#60646C]">
+                      {booking.durationMinutes} mins ({booking.playersCount} players)
+                    </span>
+                    <span className="font-mono font-medium text-[#0D9926]">
+                      Deposit: {formatINR(booking.advanceDeposit)}
+                    </span>
+                  </div>
+
+                  {booking.status === 'confirmed' && (
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleCheckIn(booking)}
+                        className="flex-1 min-h-[44px] px-3 rounded-[6px] bg-[#D1F4D2] hover:bg-[#0D9926]/20 text-[#0D9926] font-medium text-[12px] flex items-center justify-center gap-1.5 transition-colors"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" /> Check-In
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCancel(booking)}
+                        className="min-w-[44px] min-h-[44px] px-3 rounded-[6px] border border-[#FFCCC7] bg-[#FFF1F0] hover:bg-[#FF3D00] hover:text-white text-[#FF3D00] text-[12px] flex items-center justify-center gap-1 transition-colors"
+                        title="Cancel Reservation"
+                      >
+                        <XCircle className="w-4 h-4" />
+                        <span>Cancel</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[650px] text-left text-[13px]">
+                <thead>
+                  <tr className="bg-[#F3F3F7] border-b border-[#B9BBC6] text-[#60646C] font-medium text-[12px]">
+                    <th className="px-6 py-3">Customer</th>
+                    <th className="px-6 py-3">Table</th>
+                    <th className="px-6 py-3">Date & Time</th>
+                    <th className="px-6 py-3">Duration</th>
+                    <th className="px-6 py-3">Advance Deposit</th>
+                    <th className="px-6 py-3">Status</th>
+                    <th className="px-6 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#B9BBC6]">
+                  {paginatedBookings.map((booking) => (
                     <tr
                       key={booking.id}
                       className="hover:bg-[#15191E]/[0.02] transition-colors duration-150"
                     >
                       <td className="px-6 py-4">
-                        <div className="font-medium text-sm text-[#000000] flex items-center gap-1.5">
+                        <div className="font-medium text-[#000000] flex items-center gap-1.5">
                           <User className="w-3.5 h-3.5 text-[#FF5900]" />
                           {booking.customerName}
                         </div>
-                        <div className="text-[11px] text-[#60646C] font-mono flex items-center gap-1 mt-0.5">
+                        <div className="text-[12px] text-[#60646C] font-mono flex items-center gap-1 mt-0.5">
                           <Phone className="w-3 h-3 text-[#8B8D98]" /> {booking.customerPhone}
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-semibold text-[#15191E]">
+                      <td className="px-6 py-4 font-medium text-[#15191E]">
                         {booking.tableName}
                       </td>
                       <td className="px-6 py-4">
                         <div className="font-medium text-[#15191E]">{booking.bookingDate}</div>
-                        <div className="text-[11px] text-[#60646C] font-mono flex items-center gap-1">
+                        <div className="text-[12px] text-[#60646C] font-mono flex items-center gap-1">
                           <Clock className="w-3 h-3 text-[#FF5900]" /> {booking.startTime}
                         </div>
                       </td>
                       <td className="px-6 py-4 text-[#60646C]">
                         {booking.durationMinutes} mins ({booking.playersCount} players)
                       </td>
-                      <td className="px-6 py-4 font-mono font-semibold text-[#0D9926]">
+                      <td className="px-6 py-4 font-mono font-medium text-[#0D9926]">
                         {formatINR(booking.advanceDeposit)}
                       </td>
                       <td className="px-6 py-4">
@@ -529,14 +560,14 @@ export const BookingManager: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleCheckIn(booking)}
-                              className="px-3 py-1.5 rounded-[6px] bg-[#D1F4D2] hover:bg-[#0D9926]/20 text-[#0D9926] font-semibold text-[11px] flex items-center gap-1 transition-colors"
+                              className="min-h-[44px] px-3.5 rounded-[6px] bg-[#D1F4D2] hover:bg-[#0D9926]/20 text-[#0D9926] font-medium text-[12px] flex items-center gap-1.5 transition-colors"
                             >
-                              <Play className="w-3 h-3 fill-current" /> Check-In
+                              <Play className="w-3.5 h-3.5 fill-current" /> Check-In
                             </button>
                             <button
                               type="button"
                               onClick={() => handleCancel(booking)}
-                              className="p-1.5 rounded-[6px] hover:bg-[rgba(255,61,0,0.12)] text-[#FF3D00] transition-colors"
+                              className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[rgba(255,61,0,0.12)] text-[#FF3D00] flex items-center justify-center transition-colors"
                               title="Cancel Reservation"
                             >
                               <XCircle className="w-4 h-4" />
@@ -545,32 +576,32 @@ export const BookingManager: React.FC = () => {
                         )}
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {/* Ledger Pagination Bar */}
         {filteredBookings.length > 0 && (
-          <div className="px-4 sm:px-6 py-3 border-t border-[#B9BBC6] bg-[#FCFCFD] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div className="px-4 sm:px-6 py-3 border-t border-[#B9BBC6] bg-[#FCFCFD] flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px]">
             <div className="text-[#60646C]">
-              Showing <span className="font-semibold text-[#15191E]">{(currentPage - 1) * pageSize + 1}</span> to{' '}
-              <span className="font-semibold text-[#15191E]">{Math.min(currentPage * pageSize, filteredBookings.length)}</span> of{' '}
-              <span className="font-semibold text-[#15191E]">{filteredBookings.length}</span> total bookings from start to date
+              Showing <span className="font-medium text-[#15191E]">{(currentPage - 1) * pageSize + 1}</span> to{' '}
+              <span className="font-medium text-[#15191E]">{Math.min(currentPage * pageSize, filteredBookings.length)}</span> of{' '}
+              <span className="font-medium text-[#15191E]">{filteredBookings.length}</span> bookings
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 mr-2">
-                <span className="text-[#60646C]">Page size:</span>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[#60646C]">Rows:</span>
                 <select
                   value={pageSize}
                   onChange={(e) => {
                     setPageSize(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] px-2 py-1 text-xs text-[#15191E] outline-none"
+                  className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] px-2 min-h-[44px] text-[12px] text-[#15191E] outline-none"
                 >
                   <option value={25}>25</option>
                   <option value={50}>50</option>
@@ -583,7 +614,7 @@ export const BookingManager: React.FC = () => {
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-2.5 py-1 rounded-[4px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] disabled:opacity-40 disabled:cursor-not-allowed font-medium text-[#15191E] transition-colors"
+                className="min-h-[44px] px-3 rounded-[4px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] disabled:opacity-40 disabled:cursor-not-allowed font-normal text-[#15191E] transition-colors"
               >
                 Previous
               </button>
@@ -594,7 +625,7 @@ export const BookingManager: React.FC = () => {
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="px-2.5 py-1 rounded-[4px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] disabled:opacity-40 disabled:cursor-not-allowed font-medium text-[#15191E] transition-colors"
+                className="min-h-[44px] px-3 rounded-[4px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] disabled:opacity-40 disabled:cursor-not-allowed font-normal text-[#15191E] transition-colors"
               >
                 Next
               </button>
@@ -605,22 +636,22 @@ export const BookingManager: React.FC = () => {
 
       {/* New Reservation Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[2000] bg-black/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] shadow-[0px_12px_32px_rgba(0,0,0,0.20)] overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#B9BBC6] flex items-center justify-between">
-              <h3 className="text-base font-medium text-[#000000]">
+        <div className="fixed inset-0 z-[1300] bg-black/50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="w-full max-w-lg bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] shadow-[0px_12px_32px_rgba(0,0,0,0.20)] overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#B9BBC6] flex items-center justify-between shrink-0">
+              <h3 className="text-[16px] font-medium text-[#000000]">
                 New Table Reservation
               </h3>
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="p-1.5 rounded-[6px] hover:bg-[#15191E]/[0.08] text-[#60646C] transition-colors"
+                className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#15191E]/[0.08] text-[#60646C] inline-flex items-center justify-center transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateBooking} className="p-6 space-y-4 text-xs">
+            <form onSubmit={handleCreateBooking} className="p-4 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1">
               {errorMessage && (
                 <div className="bg-[rgba(255,61,0,0.10)] border border-[#FF3D00]/30 text-[#FF3D00] p-3 rounded-[6px] font-semibold">
                   {errorMessage}
@@ -663,7 +694,7 @@ export const BookingManager: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-medium text-xs text-[#15191E] mb-1">
                     Booking Date
@@ -673,7 +704,7 @@ export const BookingManager: React.FC = () => {
                     required
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
                 <div>
@@ -685,12 +716,12 @@ export const BookingManager: React.FC = () => {
                     required
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-medium text-xs text-[#15191E] mb-1">
                     Duration (Minutes)
@@ -698,7 +729,7 @@ export const BookingManager: React.FC = () => {
                   <select
                     value={durationMinutes}
                     onChange={(e) => setDurationMinutes(e.target.value)}
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   >
                     <option value="" disabled>Select duration</option>
                     <option value="30">30 Minutes</option>
@@ -719,7 +750,7 @@ export const BookingManager: React.FC = () => {
                     value={advanceDeposit}
                     onChange={(e) => setAdvanceDeposit(e.target.value)}
                     placeholder="Enter the amount"
-                    className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono font-semibold placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono font-medium placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                   />
                 </div>
               </div>
@@ -733,21 +764,21 @@ export const BookingManager: React.FC = () => {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Enter your message"
-                  className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                  className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
                 />
               </div>
 
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#B9BBC6]">
+              <div className="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 border-t border-[#B9BBC6]">
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="h-[40px] px-4 rounded-[6px] border border-[#15191E] text-[#15191E] font-normal hover:bg-[#15191E]/[0.08] transition-colors"
+                  className="min-h-[44px] px-4 rounded-[6px] border border-[#15191E] text-[#15191E] font-normal hover:bg-[#15191E]/[0.08] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-[40px] px-5 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white font-normal transition-colors border border-[rgba(66,87,138,0.15)] shadow-none"
+                  className="min-h-[44px] px-5 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white font-normal transition-colors border border-[rgba(66,87,138,0.15)] shadow-none"
                 >
                   Confirm Reservation
                 </button>

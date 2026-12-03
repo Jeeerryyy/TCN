@@ -521,8 +521,8 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
           )}
 
           <div className="flex items-baseline justify-between border-t border-[#B9BBC6] pt-2">
-            <span className="text-sm font-bold text-[#000000]">Net Amount to Collect</span>
-            <span className="text-xl font-mono font-extrabold text-[#FF5900]">
+            <span className="text-sm font-medium text-[#000000]">Net Amount to Collect</span>
+            <span className="text-xl font-mono font-medium text-[#FF5900]">
               {formatINR(finalTotal)}
             </span>
           </div>

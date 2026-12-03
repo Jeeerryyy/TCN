@@ -10,7 +10,6 @@ import {
   formatFriendlyDate,
 } from '../../utils/formatters';
 import {
-  BarChart3,
   CreditCard,
   Banknote,
   QrCode,
@@ -18,7 +17,6 @@ import {
   Printer,
   ShieldCheck,
   Calendar,
-  Sparkles,
   Coffee,
   CheckCircle2,
   Clock,
@@ -209,53 +207,44 @@ export const RevenueReports: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       {/* Executive Header with View Option Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] px-2 py-0.5 rounded-[6px] font-semibold uppercase bg-[#D5E8FB] text-[#006EF5]">
-              Executive Revenue Suite
-            </span>
-            <span className="text-[12px] text-[#60646C] font-mono flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#006EF5]" /> Authorized for {currentUser?.name || 'Administrator'}
-            </span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-medium text-[#000000] flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-[#FF5900]" /> Revenue & Shift Reconciliation
+          <h2 className="text-[20px] sm:text-[22px] font-medium text-[#000000]">
+            Revenue & Shift Reconciliation
           </h2>
-          <p className="text-xs text-[#60646C] mt-0.5">
-            Real-time daily ledger reconciliation and all-time financial business audits
+          <p className="text-[13px] text-[#60646C] mt-0.5">
+            Daily ledger reconciliation and all-time business audits
           </p>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          {/* Top-Level Revenue View Switcher: Per-Day vs Overall */}
-          <div className="inline-flex p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-xs font-semibold shadow-[0px_1px_2px_rgba(0,0,0,0.05)]">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {/* Revenue View Switcher */}
+          <div className="inline-flex p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-[12px]">
             <button
               type="button"
               onClick={() => {
                 setReportView('per_day');
                 setSelectedLedgerDate(todayStr);
               }}
-              className={`px-3 py-1.5 rounded-[6px] flex items-center gap-1.5 transition-all ${reportView === 'per_day'
-                  ? 'bg-[#FFFFFF] text-[#FF5900] shadow-[0px_2px_4px_rgba(0,0,0,0.08)]'
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] flex items-center gap-1.5 transition-colors ${reportView === 'per_day'
+                  ? 'bg-[#FFFFFF] text-[#FF5900] font-medium'
                   : 'text-[#60646C] hover:text-[#000000]'
                 }`}
             >
-              <span className="w-2 h-2 rounded-full bg-[#0D9926] animate-pulse" />
-              Per-Day Revenue (Live)
+              Per-Day
             </button>
             <button
               type="button"
               onClick={() => setReportView('overall')}
-              className={`px-3 py-1.5 rounded-[6px] flex items-center gap-1.5 transition-all ${reportView === 'overall'
-                  ? 'bg-[#FFFFFF] text-[#FF5900] shadow-[0px_2px_4px_rgba(0,0,0,0.08)]'
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] flex items-center gap-1.5 transition-colors ${reportView === 'overall'
+                  ? 'bg-[#FFFFFF] text-[#FF5900] font-medium'
                   : 'text-[#60646C] hover:text-[#000000]'
                 }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              Overall Revenue
+              Overall
             </button>
           </div>
 
@@ -265,42 +254,29 @@ export const RevenueReports: React.FC = () => {
         </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* OPTION 1: PER-DAY REVENUE (LIVE REAL-TIME DAILY AUDIT)                     */}
-      {/* ========================================================================= */}
+      {/* OPTION 1: PER-DAY REVENUE */}
       {reportView === 'per_day' && (
         <div className="space-y-6">
-          {/* Live Indicator Banner */}
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-[8px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20 shrink-0">
-                <Sparkles className="w-5 h-5" />
+          {/* Date Status Banner */}
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="text-[14px] font-medium text-[#15191E]">
+                {formatFriendlyDate(activeInspectRecord.dateStr)} {activeInspectRecord.isToday ? '(Today)' : ''}
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#0D9926] flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-[#0D9926] animate-pulse" /> Live Per-Day Sync
-                  </span>
-                  <span className="text-xs text-[#8B8D98]">·</span>
-                  <span className="text-xs font-medium text-[#15191E]">
-                    {formatFriendlyDate(activeInspectRecord.dateStr)} {activeInspectRecord.isToday ? '(Today)' : ''}
-                  </span>
-                </div>
-                <p className="text-xs text-[#60646C] mt-0.5">
-                  {activeInspectRecord.isToday
-                    ? 'Updating live on a per-day basis as tables are cleared and food bills are settled.'
-                    : `Inspecting past historical ledger for ${formatFriendlyDate(activeInspectRecord.dateStr)}.`}
-                </p>
-              </div>
+              <p className="text-[12px] text-[#60646C] mt-0.5">
+                {activeInspectRecord.isToday
+                  ? 'Updating automatically as tables and food bills are settled.'
+                  : `Inspecting historical ledger for ${formatFriendlyDate(activeInspectRecord.dateStr)}.`}
+              </p>
             </div>
 
             {!activeInspectRecord.isToday && (
               <button
                 type="button"
                 onClick={() => setSelectedLedgerDate(todayStr)}
-                className="px-3 py-1.5 bg-[#D1F4D2] text-[#0D9926] hover:bg-[#B3EDB6] rounded-[6px] text-xs font-semibold flex items-center gap-1.5 transition-colors self-start sm:self-center border border-[#0D9926]/30"
+                className="min-h-[44px] px-3.5 bg-[#D1F4D2] text-[#0D9926] hover:bg-[#B3EDB6] rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 transition-colors self-start sm:self-center border border-[#0D9926]/30"
               >
-                <Clock className="w-3.5 h-3.5" /> Back to Live Today
+                <Clock className="w-3.5 h-3.5" /> Back to Today
               </button>
             )}
           </div>
@@ -381,13 +357,13 @@ export const RevenueReports: React.FC = () => {
           </div>
 
           {/* Daily Payment Channels Breakdown */}
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-6 shadow-[0px_2px_8px_rgba(0,0,0,0.08)] space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#000000] flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-[#FF5900]" /> Payment Channels Breakdown ({formatFriendlyDate(activeInspectRecord.dateStr)})
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-6 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[14px] font-medium text-[#000000] flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-[#FF5900]" /> Payment Channels ({formatFriendlyDate(activeInspectRecord.dateStr)})
               </h3>
-              <span className="text-xs font-mono font-bold text-[#FF5900]">
-                Net Total: {formatINR(activeInspectRecord.totalGross)}
+              <span className="text-[12px] font-mono font-medium text-[#FF5900]">
+                Net: {formatINR(activeInspectRecord.totalGross)}
               </span>
             </div>
 
@@ -473,16 +449,56 @@ export const RevenueReports: React.FC = () => {
                     type="text"
                     value={ledgerSearch}
                     onChange={(e) => setLedgerSearch(e.target.value)}
-                    placeholder="Search by date (YYYY-MM-DD)..."
-                    className="w-full h-9 pl-8 pr-3 text-xs bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] focus:outline-none focus:border-[#FF5900] text-[#15191E]"
+                    placeholder="Search date (YYYY-MM-DD)..."
+                    className="w-full min-h-[44px] pl-9 pr-3 text-xs bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] focus:outline-none focus:border-[#FF5900] text-[#15191E]"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="overflow-x-auto border border-[#B9BBC6] rounded-[6px]">
+            {/* Mobile Historical Ledger Cards (< md) */}
+            <div className="md:hidden divide-y divide-[#B9BBC6] border border-[#B9BBC6] rounded-[6px]">
+              {filteredDailyRecords.map((record) => {
+                const isSelected = record.dateStr === activeInspectRecord.dateStr;
+                return (
+                  <div
+                    key={record.dateStr}
+                    className={`p-3.5 space-y-2 text-[13px] ${isSelected ? 'bg-[#FFF8F0]' : ''}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-medium text-[#15191E]">{formatFriendlyDate(record.dateStr)}</div>
+                        <div className="text-[11px] text-[#8B8D98] font-mono">
+                          {record.dateStr} · {record.billCount} bills
+                        </div>
+                      </div>
+                      <div className="text-right font-mono font-medium text-[#FF5900]">
+                        {formatINR(record.totalGross)}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#60646C]">
+                      <span>Table: {formatINR(record.tableRevenue)} · Café: {formatINR(record.cafeRevenue)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLedgerDate(record.dateStr)}
+                        className={`min-h-[44px] px-3.5 rounded-[4px] text-[12px] font-medium transition-colors ${
+                          isSelected
+                            ? 'bg-[#FF5900] text-white'
+                            : 'bg-[#FFFFFF] border border-[#B9BBC6] text-[#15191E]'
+                        }`}
+                      >
+                        {isSelected ? 'Viewing' : 'Inspect'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Historical Ledger Table (>= md) */}
+            <div className="hidden md:block overflow-x-auto border border-[#B9BBC6] rounded-[6px]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F3F3F7] text-[#60646C] font-semibold uppercase tracking-wider text-[10px] border-b border-[#B9BBC6]">
+                <thead className="bg-[#F3F3F7] text-[#60646C] font-medium text-[11px] border-b border-[#B9BBC6]">
                   <tr>
                     <th className="py-2.5 px-3">Date</th>
                     <th className="py-2.5 px-3">Status</th>
@@ -490,7 +506,7 @@ export const RevenueReports: React.FC = () => {
                     <th className="py-2.5 px-3 text-right">Table Play</th>
                     <th className="py-2.5 px-3 text-right">Café / Drinks</th>
                     <th className="py-2.5 px-3 text-right">Discounts</th>
-                    <th className="py-2.5 px-3 text-right">Day Gross Revenue</th>
+                    <th className="py-2.5 px-3 text-right">Day Gross</th>
                     <th className="py-2.5 px-3 text-center">Audit</th>
                   </tr>
                 </thead>
@@ -507,17 +523,17 @@ export const RevenueReports: React.FC = () => {
                           }`}
                       >
                         <td className="py-2.5 px-3 text-[#15191E]">
-                          <div className="font-semibold">{formatFriendlyDate(record.dateStr)}</div>
+                          <div className="font-medium">{formatFriendlyDate(record.dateStr)}</div>
                           <div className="text-[10px] text-[#8B8D98] font-mono">{record.dateStr}</div>
                         </td>
                         <td className="py-2.5 px-3">
                           {record.isToday ? (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider bg-[#D1F4D2] text-[#0D9926] px-2 py-0.5 rounded-full">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#0D9926] animate-pulse" /> Live Today
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium bg-[#D1F4D2] text-[#0D9926] px-2 py-0.5 rounded-full">
+                              Today
                             </span>
                           ) : (
-                            <span className="inline-flex items-center text-[9px] font-semibold uppercase tracking-wider bg-[#F3F3F7] text-[#60646C] px-2 py-0.5 rounded-full border border-[#B9BBC6]">
-                              Closed Day
+                            <span className="inline-flex items-center text-[10px] font-normal bg-[#F3F3F7] text-[#60646C] px-2 py-0.5 rounded-full border border-[#B9BBC6]">
+                              Closed
                             </span>
                           )}
                         </td>
@@ -533,7 +549,7 @@ export const RevenueReports: React.FC = () => {
                         <td className="py-2.5 px-3 text-right font-mono text-[#CF1322]">
                           {record.discounts > 0 ? `- ${formatINR(record.discounts)}` : '₹ 0'}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#FF5900] text-sm">
+                        <td className="py-2.5 px-3 text-right font-mono font-medium text-[#FF5900] text-sm">
                           {formatINR(record.totalGross)}
                         </td>
                         <td className="py-2.5 px-3 text-center">
@@ -543,7 +559,7 @@ export const RevenueReports: React.FC = () => {
                               e.stopPropagation();
                               setSelectedLedgerDate(record.dateStr);
                             }}
-                            className={`px-2 py-1 rounded-[4px] text-[10px] font-semibold transition-colors ${isSelected
+                            className={`min-h-[44px] px-3.5 py-1 rounded-[4px] text-[11px] font-medium transition-colors ${isSelected
                                 ? 'bg-[#FF5900] text-white'
                                 : 'bg-[#FFFFFF] border border-[#B9BBC6] text-[#15191E] hover:bg-[#F3F3F7]'
                               }`}

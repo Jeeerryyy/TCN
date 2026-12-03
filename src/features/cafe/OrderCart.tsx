@@ -170,9 +170,9 @@ export const OrderCart: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCartDestination('counter')}
-                className={`py-1.5 px-2 rounded-[4px] text-xs transition-colors duration-150 flex items-center justify-center gap-1.5 ${
+                className={`min-h-[44px] py-1.5 px-2 rounded-[4px] text-xs transition-colors duration-150 flex items-center justify-center gap-1.5 ${
                   isStandalone
-                    ? 'bg-[#FF5900] text-white font-medium shadow-sm'
+                    ? 'bg-[#FF5900] text-white font-medium'
                     : 'text-[#60646C] hover:text-[#15191E] font-normal'
                 }`}
               >
@@ -182,9 +182,9 @@ export const OrderCart: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCartDestination('table')}
-                className={`py-1.5 px-2 rounded-[4px] text-xs transition-colors duration-150 flex items-center justify-center gap-1.5 ${
+                className={`min-h-[44px] py-1.5 px-2 rounded-[4px] text-xs transition-colors duration-150 flex items-center justify-center gap-1.5 ${
                   cartDestination === 'table'
-                    ? 'bg-[#FF5900] text-white font-medium shadow-sm'
+                    ? 'bg-[#FF5900] text-white font-medium'
                     : 'text-[#60646C] hover:text-[#15191E] font-normal'
                 }`}
               >
@@ -197,27 +197,27 @@ export const OrderCart: React.FC = () => {
           {/* Standalone Customer Details (No Table required) */}
           {isStandalone && (
             <div className="space-y-2.5 bg-[#FFF4ED]/60 border border-[#FF5900]/25 rounded-[6px] p-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-[#FF5900] uppercase tracking-wider flex items-center gap-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-[#FF5900] flex items-center gap-1">
                   <Coffee className="w-3 h-3" /> Separate Customer
                 </span>
                 {/* Counter vs Takeaway toggle */}
-                <div className="flex bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] p-0.5 text-[10px]">
+                <div className="flex bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] p-0.5 text-[11px]">
                   <button
                     type="button"
                     onClick={() => setCartDestination('counter')}
-                    className={`px-2 py-0.5 rounded-[3px] font-medium transition-colors ${
+                    className={`min-h-[44px] px-2.5 py-1 rounded-[3px] font-medium transition-colors ${
                       cartDestination === 'counter'
                         ? 'bg-[#FF5900] text-white'
                         : 'text-[#60646C]'
                     }`}
                   >
-                    Dine-in Lounge
+                    Dine-in
                   </button>
                   <button
                     type="button"
                     onClick={() => setCartDestination('takeaway')}
-                    className={`px-2 py-0.5 rounded-[3px] font-medium transition-colors ${
+                    className={`min-h-[44px] px-2.5 py-1 rounded-[3px] font-medium transition-colors ${
                       cartDestination === 'takeaway'
                         ? 'bg-[#FF5900] text-white'
                         : 'text-[#60646C]'
@@ -248,9 +248,9 @@ export const OrderCart: React.FC = () => {
                     value={cartCustomerPhone}
                     onChange={(e) => setCartCustomerPhone(e.target.value)}
                     placeholder="Phone Number (for SMS & Invoice)"
-                    className="w-full h-[34px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] pl-7 pr-2.5 text-xs text-[#15191E] font-mono placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5]"
+                    className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] pl-8 pr-2.5 text-xs text-[#15191E] font-mono placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5]"
                   />
-                  <Phone className="w-3 h-3 text-[#8B8D98] absolute left-2.5 top-2.5" />
+                  <Phone className="w-3.5 h-3.5 text-[#8B8D98] absolute left-2.5 top-3.5" />
                 </div>
               </div>
             </div>

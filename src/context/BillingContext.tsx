@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Bill, BillLineItem, BillAuditEntry, PaymentMethod, SplitPaymentShare } from '../types/billing.types';
+import { Bill, BillLineItem, BillAuditEntry, PaymentMethod, SplitPaymentShare, UpdateBillInput } from '../types/billing.types';
 import { INITIAL_BILLS } from '../data/mockBills';
 import { loadFromStorage, saveToStorage, clearBillsStorage } from '../utils/storage';
 import { useTables } from './TableContext';
@@ -90,6 +90,11 @@ interface BillingContextType {
     billId: string,
     updates: { customerName?: string; customerPhone?: string; notes?: string }
   ) => Promise<void>;
+  updateBill: (
+    billId: string,
+    updates: UpdateBillInput,
+    options?: { changedBy?: string; reason?: string }
+  ) => Promise<{ success: boolean; bill?: Bill; queuedOffline?: boolean; error?: string }>;
   getPendingFolioForTable: (tableId: string) => {
     tableCharge: number;
     billedMinutes: number;
@@ -157,9 +162,22 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         .fetchBills()
         .then((remoteBills) => {
           if (remoteBills !== null) {
-            const reconciled = reconcileBillsWithBookings(remoteBills);
-            setBills(reconciled);
-            saveToStorage('bills', reconciled);
+            setBills((prev) => {
+              const localById = new Map(prev.map((b) => [b.id, b]));
+              const merged = remoteBills.map((rb) => {
+                const local = localById.get(rb.id);
+                if (
+                  local?.updatedAt &&
+                  (!rb.updatedAt || new Date(local.updatedAt).getTime() > new Date(rb.updatedAt).getTime())
+                ) {
+                  return local;
+                }
+                return rb;
+              });
+              const reconciled = reconcileBillsWithBookings(merged);
+              saveToStorage('bills', reconciled);
+              return reconciled;
+            });
           }
         })
         .finally(() => {
@@ -429,27 +447,152 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     billId: string,
     updates: { customerName?: string; customerPhone?: string; notes?: string }
   ) => {
-    let targetBill: Bill | null = null;
+    const existing = bills.find((b) => b.id === billId);
+    if (!existing) return;
+
+    const updatedBill: Bill = {
+      ...existing,
+      customerName: updates.customerName !== undefined ? updates.customerName.trim() : existing.customerName,
+      customerPhone: updates.customerPhone !== undefined ? (updates.customerPhone.trim() || undefined) : existing.customerPhone,
+      notes: updates.notes !== undefined ? (updates.notes.trim() || undefined) : existing.notes,
+      updatedAt: new Date().toISOString(),
+    };
+
     setBills((prev) => {
-      const next = prev.map((b) => {
-        if (b.id === billId) {
-          targetBill = {
-            ...b,
-            customerName: updates.customerName !== undefined ? updates.customerName.trim() : b.customerName,
-            customerPhone: updates.customerPhone !== undefined ? (updates.customerPhone.trim() || undefined) : b.customerPhone,
-            notes: updates.notes !== undefined ? updates.notes.trim() : b.notes,
-          };
-          return targetBill;
-        }
-        return b;
-      });
+      const next = prev.map((b) => (b.id === billId ? updatedBill : b));
       saveToStorage('bills', next);
       return next;
     });
+    setActiveBillModal((prev) => (prev && prev.id === billId ? updatedBill : prev));
+    await dbService.syncBill(updatedBill);
+  };
 
-    if (targetBill) {
-      await dbService.syncBill(targetBill);
+  const updateBill = async (
+    billId: string,
+    updates: UpdateBillInput,
+    options?: { changedBy?: string; reason?: string }
+  ): Promise<{ success: boolean; bill?: Bill; queuedOffline?: boolean; error?: string }> => {
+    const targetBill = bills.find((b) => b.id === billId);
+    if (!targetBill) {
+      return { success: false, error: 'Saved bill not found in ledger.' };
     }
+
+    const trimmedName = updates.customerName.trim();
+    if (!trimmedName) {
+      return { success: false, error: 'Customer name is required.' };
+    }
+
+    if (!updates.createdAt || Number.isNaN(new Date(updates.createdAt).getTime())) {
+      return { success: false, error: 'Please enter a valid invoice date and time.' };
+    }
+
+    if (!Array.isArray(updates.items) || updates.items.length === 0) {
+      return { success: false, error: 'Add at least one line item to the invoice.' };
+    }
+
+    for (const item of updates.items) {
+      if (!item.title.trim()) {
+        return { success: false, error: 'Every line item must have a name or description.' };
+      }
+      if (!Number.isFinite(item.quantity) || item.quantity <= 0) {
+        return { success: false, error: `Quantity must be greater than 0 for "${item.title.trim()}".` };
+      }
+      if (!Number.isFinite(item.unitPrice) || item.unitPrice < 0) {
+        return { success: false, error: `Price cannot be negative for "${item.title.trim()}".` };
+      }
+    }
+
+    if (!Number.isFinite(updates.discountAmount) || updates.discountAmount < 0) {
+      return { success: false, error: 'Discount cannot be negative.' };
+    }
+    if (!Number.isFinite(updates.taxGstAmount) || updates.taxGstAmount < 0) {
+      return { success: false, error: 'Tax / GST amount cannot be negative.' };
+    }
+    if (!Number.isFinite(updates.finalTotal) || updates.finalTotal < 0) {
+      return { success: false, error: 'Grand total cannot be negative.' };
+    }
+
+    if (updates.paymentMethod === 'split') {
+      const shares = updates.splitDetails || [];
+      if (shares.length === 0) {
+        return { success: false, error: 'Add at least one split payment entry.' };
+      }
+      const hasInvalidShare = shares.some((s) => !Number.isFinite(s.amount) || s.amount < 0);
+      if (hasInvalidShare) {
+        return { success: false, error: 'Split payment amounts cannot be negative.' };
+      }
+      const splitSum = shares.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
+      if (Math.abs(splitSum - updates.finalTotal) > 0.5) {
+        return {
+          success: false,
+          error: `Split amounts (₹${splitSum.toFixed(2)}) must equal Grand Total (₹${updates.finalTotal.toFixed(2)}).`,
+        };
+      }
+    }
+
+    const normalizedItems: BillLineItem[] = updates.items.map((item, idx) => {
+      const qty = Math.round(item.quantity * 100) / 100;
+      const price = Math.round(item.unitPrice * 100) / 100;
+      return {
+        id: item.id || `li_edit_${Date.now()}_${idx}`,
+        type: item.type,
+        title: item.title.trim(),
+        subtitle: item.subtitle?.trim() || undefined,
+        quantity: qty,
+        unitPrice: price,
+        totalPrice: Math.round(qty * price * 100) / 100,
+      };
+    });
+
+    const nowIso = new Date().toISOString();
+    const auditEntry: BillAuditEntry = {
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      action: 'full_edit',
+      originalAmount: targetBill.finalTotal,
+      newAmount: Math.round(updates.finalTotal * 100) / 100,
+      changedBy: options?.changedBy?.trim() || updates.settledByStaff.trim() || 'Manager',
+      timestamp: nowIso,
+      reason: options?.reason?.trim() || 'Invoice updated',
+    };
+
+    const updatedBill: Bill = {
+      ...targetBill,
+      customerName: trimmedName,
+      customerPhone: updates.customerPhone?.trim() || undefined,
+      tableName: updates.tableName?.trim() || undefined,
+      settledByStaff: updates.settledByStaff.trim() || targetBill.settledByStaff,
+      createdAt: updates.createdAt,
+      settledAt: updates.settledAt || (updates.status === 'settled' ? updates.createdAt : targetBill.settledAt),
+      updatedAt: nowIso,
+      items: normalizedItems,
+      tableCharge: Math.round(updates.tableCharge * 100) / 100,
+      cafeCharge: Math.round(updates.cafeCharge * 100) / 100,
+      subtotal: Math.round(updates.subtotal * 100) / 100,
+      discountAmount: Math.round(updates.discountAmount * 100) / 100,
+      discountReason: updates.discountReason?.trim() || undefined,
+      taxGstAmount: Math.round(updates.taxGstAmount * 100) / 100,
+      finalTotal: Math.round(updates.finalTotal * 100) / 100,
+      paymentMethod: updates.paymentMethod,
+      splitDetails: updates.paymentMethod === 'split' ? updates.splitDetails : undefined,
+      status: updates.status,
+      notes: updates.notes?.trim() || undefined,
+      auditLog: [auditEntry, ...(targetBill.auditLog || [])],
+    };
+
+    setBills((prev) => {
+      const next = prev.map((b) => (b.id === billId ? updatedBill : b));
+      saveToStorage('bills', next);
+      return next;
+    });
+    setActiveBillModal((prev) => (prev && prev.id === billId ? updatedBill : prev));
+
+    const syncResult = await dbService.syncBillWithStatus(updatedBill);
+    return {
+      success: true,
+      bill: updatedBill,
+      queuedOffline: syncResult.queuedOffline,
+      error: syncResult.error,
+    };
   };
 
   /**
@@ -751,19 +894,21 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return { success: false, error: 'Invoice not found in register' };
     }
 
+    const nowIso = new Date().toISOString();
     const auditEntry: BillAuditEntry = {
       id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       action: 'edit_amount',
       originalAmount: targetBill.finalTotal,
       newAmount,
       changedBy: staffName || 'Manager (Admin)',
-      timestamp: new Date().toISOString(),
+      timestamp: nowIso,
       reason: reason.trim(),
     };
 
     const updatedBill: Bill = {
       ...targetBill,
       finalTotal: newAmount,
+      updatedAt: nowIso,
       auditLog: [auditEntry, ...(targetBill.auditLog || [])],
     };
 
@@ -772,6 +917,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       saveToStorage('bills', next);
       return next;
     });
+    setActiveBillModal((prev) => (prev && prev.id === billId ? updatedBill : prev));
 
     await dbService.syncBill(updatedBill);
     return { success: true };
@@ -838,6 +984,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         clearAllBills,
         refreshBills,
         updateBillDetails,
+        updateBill,
         getPendingFolioForTable,
         activeBillModal,
         setActiveBillModal,

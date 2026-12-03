@@ -21,7 +21,6 @@ import {
   Play,
   ArrowRight,
   TrendingUp,
-  Sparkles,
   ChevronRight,
   Sliders,
   Calendar,
@@ -73,32 +72,29 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
   const overallRevenue = overallBills.reduce((sum, b) => sum + b.finalTotal, 0);
 
   return (
-    <div className="space-y-4">
-      {/* Welcome Banner & Quick Shift Summary */}
-      <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
-        <div>
-          <div className="text-xs uppercase font-semibold text-[#FF5900] tracking-wider flex items-center gap-1.5 mb-1">
-            <Sparkles className="w-3.5 h-3.5" /> {isAdmin ? 'Executive Suite Active' : 'Floor Shift Active'}
-          </div>
-          <h1 className="text-xl sm:text-2xl font-medium text-[#000000]">
+    <div className="space-y-6 sm:space-y-8">
+      {/* Header & Quick Shift Summary */}
+      <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
+        <div className="min-w-0">
+          <h1 className="text-[20px] sm:text-[24px] font-medium text-[#000000] tracking-[-0.02em] leading-[1.2]">
             Floor Command & Live Operations
           </h1>
-          <p className="text-xs text-[#60646C] mt-1 max-w-xl leading-relaxed">
-            Real-time billiard session timers, kitchen ticket synchronization, and integrated table folios.
+          <p className="text-[13px] text-[#60646C] mt-1 max-w-xl">
+            Real-time billiard timers, kitchen ticket sync, and table folios.
           </p>
         </div>
 
         {/* Quick Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
               onNavigate('bookings');
               openNewBookingModal();
             }}
-            className="h-[38px] px-3.5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 border border-[#42578A]/15 shrink-0 shadow-sm"
+            className="min-h-[44px] px-4 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-[13px] font-normal transition-colors flex items-center gap-1.5 border border-[#42578A]/15 shrink-0"
           >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" /> + New Booking
+            <Plus className="w-4 h-4" /> New Booking
           </button>
           <button
             type="button"
@@ -106,39 +102,18 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               setViewMode('floor');
               onNavigate('tables');
             }}
-            className="h-[38px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] active:bg-[#15191E]/[0.08] text-[#15191E] border border-[#B9BBC6] text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0"
+            className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-[13px] font-normal transition-colors flex items-center gap-1.5 shrink-0"
           >
-            <Play className="w-3.5 h-3.5 fill-current text-[#006EF5]" /> Manage Floor
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('bookings')}
-            className="h-[38px] px-3 rounded-[6px] bg-transparent hover:bg-[#15191E]/[0.08] text-[#15191E] border border-[#15191E] text-xs font-normal transition-colors flex items-center gap-1.5 shrink-0"
-          >
-            <Calendar className="w-3.5 h-3.5 text-[#006EF5]" /> Bookings
+            <Play className="w-3.5 h-3.5 text-[#006EF5]" /> Manage Floor
           </button>
           {isAdmin && (
-            <>
-              <button
-                type="button"
-                onClick={() => setViewMode('cloth_care')}
-                className={`h-[38px] px-3 rounded-[6px] text-xs font-semibold transition-colors flex items-center gap-1.5 shrink-0 border ${
-                  viewMode === 'cloth_care'
-                    ? 'bg-[#FF5900] text-white border-[#FF5900]'
-                    : 'bg-[#FFF4ED] hover:bg-[#FFE8D6] text-[#FF5900] border-[#FF5900]/40'
-                }`}
-                title="Open Daily Table Hours & Cloth Ironing Tracker"
-              >
-                <Flame className="w-3.5 h-3.5 text-current" /> Table Hours & Ironing
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('table-studio')}
-                className="h-[38px] px-3 rounded-[6px] bg-transparent hover:bg-[#15191E]/[0.08] text-[#15191E] border border-[#15191E] text-xs font-normal transition-colors flex items-center gap-1.5 shrink-0"
-              >
-                <Sliders className="w-3.5 h-3.5 text-[#006EF5]" /> Table Studio
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => onNavigate('table-studio')}
+              className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-[13px] font-normal transition-colors flex items-center gap-1.5 shrink-0"
+            >
+              <Sliders className="w-3.5 h-3.5 text-[#006EF5]" /> Table Studio
+            </button>
           )}
           <button
             type="button"
@@ -147,7 +122,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               setCartDestination('counter');
               onNavigate('cafe');
             }}
-            className="h-[38px] px-3 rounded-[6px] bg-transparent hover:bg-[#15191E]/[0.08] text-[#15191E] border border-[#15191E] text-xs font-normal transition-colors flex items-center gap-1.5 shrink-0"
+            className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-[13px] font-normal transition-colors flex items-center gap-1.5 shrink-0"
             title="Order snacks & drinks separately for walk-in customer"
           >
             <Coffee className="w-3.5 h-3.5 text-[#FFA500]" /> Café Bill
@@ -155,174 +130,160 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
         </div>
       </div>
 
-      {/* Live Running Tables Status Bar (Admin & Staff Real-time Counter) */}
+      {/* Live Running Tables Status Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         {/* Pool Running */}
-        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] shadow-[0px_2px_8px_rgba(0,0,0,0.06)] hover:border-[#FF5900] transition-colors">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[8px] bg-[#FFF4ED] text-[#FF5900] flex items-center justify-center font-bold text-sm border border-[#FF5900]/30 shrink-0">
+            <div className="w-9 h-9 rounded-[8px] bg-[#FFF4ED] text-[#FF5900] flex items-center justify-center font-medium text-sm border border-[#FF5900]/30 shrink-0">
               P
             </div>
             <div>
-              <div className="text-sm font-semibold text-[#15191E]">Pool Tables</div>
-              <div className="text-[11px] text-[#60646C]">
+              <h3 className="text-[14px] font-medium text-[#15191E]">Pool Tables</h3>
+              <div className="text-[12px] text-[#60646C]">
                 {totalPoolCount - runningPoolCount} of {totalPoolCount} tables vacant
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-[#FFF4ED] text-[#FF5900] border border-[#FF5900]/30 shadow-sm">
-              <span className={`w-2 h-2 rounded-full ${runningPoolCount > 0 ? 'bg-[#FF5900] animate-pulse' : 'bg-[#B9BBC6]'}`} />
-              Pool running: {runningPoolCount} / {totalPoolCount}
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-mono font-medium bg-[#FFF4ED] text-[#FF5900] border border-[#FF5900]/30">
+            <span className={`w-2 h-2 rounded-full ${runningPoolCount > 0 ? 'bg-[#FF5900]' : 'bg-[#B9BBC6]'}`} />
+            {runningPoolCount} / {totalPoolCount} active
+          </span>
         </div>
 
         {/* Snooker Running */}
-        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] shadow-[0px_2px_8px_rgba(0,0,0,0.06)] hover:border-[#006EF5] transition-colors">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[8px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center font-bold text-sm border border-[#006EF5]/30 shrink-0">
+            <div className="w-9 h-9 rounded-[8px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center font-medium text-sm border border-[#006EF5]/30 shrink-0">
               S
             </div>
             <div>
-              <div className="text-sm font-semibold text-[#15191E]">Snooker Tables</div>
-              <div className="text-[11px] text-[#60646C]">
+              <h3 className="text-[14px] font-medium text-[#15191E]">Snooker Tables</h3>
+              <div className="text-[12px] text-[#60646C]">
                 {totalSnookerCount - runningSnookerCount} of {totalSnookerCount} tables vacant
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-[#D5E8FB] text-[#006EF5] border border-[#006EF5]/30 shadow-sm">
-              <span className={`w-2 h-2 rounded-full ${runningSnookerCount > 0 ? 'bg-[#006EF5] animate-pulse' : 'bg-[#B9BBC6]'}`} />
-              Snooker running: {runningSnookerCount} / {totalSnookerCount}
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-mono font-medium bg-[#D5E8FB] text-[#006EF5] border border-[#006EF5]/30">
+            <span className={`w-2 h-2 rounded-full ${runningSnookerCount > 0 ? 'bg-[#006EF5]' : 'bg-[#B9BBC6]'}`} />
+            {runningSnookerCount} / {totalSnookerCount} active
+          </span>
         </div>
       </div>
 
       {/* 4 Primary Operational Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* KPI 1: Revenue (Admin-Only with Live Per-Day vs Overall Switcher) OR Vacant Tables (Staff View) */}
+        {/* KPI 1 */}
         {isAdmin ? (
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] flex flex-col justify-between">
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] flex flex-col justify-between text-[13px]">
             <div>
               <div className="flex items-center justify-between text-[#60646C]">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#15191E]">
-                    {adminRevenueMode === 'per_day' ? "Today's Revenue" : 'Overall Revenue'}
-                  </span>
-                  {adminRevenueMode === 'per_day' ? (
-                    <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider bg-[#D1F4D2] text-[#0D9926] px-1.5 py-0.5 rounded-full">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#0D9926] animate-pulse" /> Live Today
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center text-[9px] font-bold uppercase tracking-wider bg-[#F3F3F7] text-[#60646C] px-1.5 py-0.5 rounded-full">
-                      All-Time
-                    </span>
-                  )}
-                </div>
+                <span className="text-[12px] font-medium text-[#60646C]">
+                  {adminRevenueMode === 'per_day' ? "Today's Revenue" : 'Overall Revenue'}
+                </span>
                 <div className="w-7 h-7 rounded-[6px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
                   <Banknote className="w-3.5 h-3.5" />
                 </div>
               </div>
 
               {/* Segmented Mode Switcher */}
-              <div className="mt-2 inline-flex p-0.5 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] text-[10px] font-semibold">
+              <div className="mt-2 inline-flex p-0.5 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] text-[11px]">
                 <button
                   type="button"
                   onClick={() => setAdminRevenueMode('per_day')}
-                  className={`px-2 py-0.5 rounded-[4px] transition-all ${adminRevenueMode === 'per_day'
-                    ? 'bg-[#FFFFFF] text-[#FF5900] shadow-[0px_1px_2px_rgba(0,0,0,0.08)]'
-                    : 'text-[#60646C] hover:text-[#000000]'
-                    }`}
+                  className={`min-h-[44px] px-3 py-1.5 rounded-[4px] transition-colors ${
+                    adminRevenueMode === 'per_day'
+                      ? 'bg-[#FFFFFF] text-[#FF5900] font-medium'
+                      : 'text-[#60646C] hover:text-[#000000]'
+                  }`}
                 >
-                  Per Day (Live)
+                  Today
                 </button>
                 <button
                   type="button"
                   onClick={() => setAdminRevenueMode('overall')}
-                  className={`px-2 py-0.5 rounded-[4px] transition-all ${adminRevenueMode === 'overall'
-                    ? 'bg-[#FFFFFF] text-[#FF5900] shadow-[0px_1px_2px_rgba(0,0,0,0.08)]'
-                    : 'text-[#60646C] hover:text-[#000000]'
-                    }`}
+                  className={`min-h-[44px] px-3 py-1.5 rounded-[4px] transition-colors ${
+                    adminRevenueMode === 'overall'
+                      ? 'bg-[#FFFFFF] text-[#FF5900] font-medium'
+                      : 'text-[#60646C] hover:text-[#000000]'
+                  }`}
                 >
                   Overall
                 </button>
               </div>
 
-              <div className="text-2xl font-mono font-medium text-[#000000] mt-2">
+              <div className="text-2xl font-mono font-medium text-[#000000] mt-2 tracking-[-0.02em]">
                 {formatINR(adminRevenueMode === 'per_day' ? todayRevenue : overallRevenue)}
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#F3F3F7] flex items-center justify-between text-[11px]">
-              <div className="text-[#0D9926] font-semibold flex items-center gap-1">
+            <div className="pt-2 border-t border-[#F3F3F7] flex items-center justify-between text-[12px]">
+              <div className="text-[#0D9926] flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" />
                 {adminRevenueMode === 'per_day'
-                  ? `${todayBills.length} settled tickets today`
-                  : `Across ${overallBills.length} total tickets`}
+                  ? `${todayBills.length} bills today`
+                  : `${overallBills.length} total bills`}
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('reports')}
-                className="text-[10px] font-semibold text-[#006EF5] hover:underline"
+                className="min-h-[44px] px-2 text-[12px] font-medium text-[#006EF5] hover:underline flex items-center"
               >
-                Audit →
+                Reports →
               </button>
             </div>
           </div>
         ) : (
-          /* Staff View: Operational Vacant Tables metric instead of Total Revenue */
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] text-[13px]">
             <div className="flex items-center justify-between text-[#60646C]">
-              <span className="text-xs font-semibold uppercase tracking-wider">Vacant Tables</span>
+              <span className="text-[12px] font-medium">Vacant Tables</span>
               <div className="w-8 h-8 rounded-[6px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-mono font-medium text-[#000000]">
+            <div className="text-2xl font-mono font-medium text-[#000000] tracking-[-0.02em]">
               {availableTables.length} / {tables.length}
             </div>
-            <div className="text-[11px] text-[#0D9926] font-semibold flex items-center gap-1">
-              Ready for immediate game session
+            <div className="text-[12px] text-[#0D9926]">
+              Ready for immediate game
             </div>
           </div>
         )}
 
-        {/* KPI 2: Live Playing Tables */}
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
+        {/* KPI 2 */}
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] text-[13px]">
           <div className="flex items-center justify-between text-[#60646C]">
-            <span className="text-xs font-semibold uppercase tracking-wider">Occupied Tables</span>
+            <span className="text-[12px] font-medium">Occupied Tables</span>
             <div className="w-8 h-8 rounded-[6px] bg-[#FFA500]/15 text-[#FFA500] flex items-center justify-center border border-[#FFA500]/30">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-mono font-medium text-[#FF5900]">
+          <div className="text-2xl font-mono font-medium text-[#FF5900] tracking-[-0.02em]">
             {occupiedTables.length} / {tables.length}
           </div>
-          <div className="text-[11px] text-[#60646C]">
-            {availableTables.length} tables vacant & ready
+          <div className="text-[12px] text-[#60646C]">
+            {availableTables.length} tables vacant
           </div>
         </div>
 
-        {/* KPI 3: Kitchen KOT Tickets */}
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
+        {/* KPI 3 */}
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] text-[13px]">
           <div className="flex items-center justify-between text-[#60646C]">
-            <span className="text-xs font-semibold uppercase tracking-wider">Pending KOTs</span>
+            <span className="text-[12px] font-medium">Pending KOTs</span>
             <div className="w-8 h-8 rounded-[6px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center border border-[#006EF5]/20">
               <Coffee className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-mono font-medium text-[#000000]">
+          <div className="text-2xl font-mono font-medium text-[#000000] tracking-[-0.02em]">
             {activeKitchenOrders.length}
           </div>
-          <div className="text-[11px] text-[#006EF5] font-semibold flex items-center justify-between">
+          <div className="text-[12px] text-[#006EF5] flex items-center justify-between">
             <span>In preparation</span>
             {activeKitchenOrders.length > 0 && (
               <button
                 type="button"
                 onClick={() => onNavigate('kitchen')}
-                className="hover:underline flex items-center text-[11px] font-semibold text-[#006EF5]"
+                className="hover:underline flex items-center text-[12px] font-medium text-[#006EF5]"
               >
                 View KOT <ChevronRight className="w-3 h-3" />
               </button>
@@ -330,94 +291,82 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
           </div>
         </div>
 
-        {/* KPI 4: Registered Customer Base */}
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
+        {/* KPI 4 */}
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] text-[13px]">
           <div className="flex items-center justify-between text-[#60646C]">
-            <span className="text-xs font-semibold uppercase tracking-wider">Club Members</span>
+            <span className="text-[12px] font-medium">Club Members</span>
             <div className="w-8 h-8 rounded-[6px] bg-[#E6E2FF] text-[#3C16D5] flex items-center justify-center border border-[#3C16D5]/20">
               <Users className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-mono font-medium text-[#000000]">
+          <div className="text-2xl font-mono font-medium text-[#000000] tracking-[-0.02em]">
             {customers.length}
           </div>
-          <div className="text-[11px] text-[#60646C]">
-            {customers.filter((c) => c.tier !== 'standard').length} VIP loyalty members
+          <div className="text-[12px] text-[#60646C]">
+            {customers.filter((c) => c.tier !== 'standard').length} VIP members
           </div>
         </div>
       </div>
 
-      {/* Executive Segmented View Mode Switcher (Reduces Endless Scrolling on Admin Dashboard) */}
+      {/* View Mode Switcher (Responsive wrapping on mobile) */}
       {isAdmin && (
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-2 sm:p-2.5 flex flex-wrap items-center justify-between gap-2 shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#60646C] pl-1.5 hidden sm:inline">
-              Dashboard View:
-            </span>
-            <div className="inline-flex p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] text-xs font-semibold gap-1">
-              <button
-                type="button"
-                onClick={() => setViewMode('floor')}
-                className={`px-3 py-1.5 rounded-[4px] transition-all flex items-center gap-1.5 ${
-                  viewMode === 'floor'
-                    ? 'bg-[#FFFFFF] text-[#FF5900] shadow-[0px_1px_2px_rgba(0,0,0,0.10)] font-bold'
-                    : 'text-[#60646C] hover:text-[#000000]'
-                }`}
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Floor & Live Boards</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-[#FFF4ED] text-[#FF5900] border border-[#FF5900]/20 font-bold">
-                  {tables.length}
-                </span>
-              </button>
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-2 sm:p-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
+          <div className="flex flex-wrap items-center gap-1.5 w-full lg:w-auto">
+            <button
+              type="button"
+              onClick={() => setViewMode('floor')}
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-[12px] transition-colors flex items-center gap-1.5 ${
+                viewMode === 'floor'
+                  ? 'bg-[#FF5900] text-white font-medium'
+                  : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'
+              }`}
+            >
+              <Play className="w-3.5 h-3.5" />
+              <span>Floor & Live Boards</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => setViewMode('cloth_care')}
-                className={`px-3 py-1.5 rounded-[4px] transition-all flex items-center gap-1.5 ${
-                  viewMode === 'cloth_care'
-                    ? 'bg-[#FFFFFF] text-[#FF5900] shadow-[0px_1px_2px_rgba(0,0,0,0.10)] font-bold'
-                    : 'text-[#60646C] hover:text-[#000000]'
-                }`}
-              >
-                <Flame className="w-3.5 h-3.5 text-[#FF5900]" />
-                <span>Table Hours & Ironing</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-[#FFF4ED] text-[#FF5900] border border-[#FF5900]/20 font-bold">
-                  Daily
-                </span>
-              </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('cloth_care')}
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-[12px] transition-colors flex items-center gap-1.5 ${
+                viewMode === 'cloth_care'
+                  ? 'bg-[#FF5900] text-white font-medium'
+                  : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5" />
+              <span>Table Hours & Ironing</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => setViewMode('analytics')}
-                className={`px-3 py-1.5 rounded-[4px] transition-all flex items-center gap-1.5 ${
-                  viewMode === 'analytics'
-                    ? 'bg-[#FFFFFF] text-[#006EF5] shadow-[0px_1px_2px_rgba(0,0,0,0.10)] font-bold'
-                    : 'text-[#60646C] hover:text-[#000000]'
-                }`}
-              >
-                <TrendingUp className="w-3.5 h-3.5 text-[#006EF5]" />
-                <span>Revenue & Analytics</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('analytics')}
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-[12px] transition-colors flex items-center gap-1.5 ${
+                viewMode === 'analytics'
+                  ? 'bg-[#006EF5] text-white font-medium'
+                  : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'
+              }`}
+            >
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>Analytics</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => setViewMode('all')}
-                className={`px-2.5 py-1.5 rounded-[4px] transition-all ${
-                  viewMode === 'all'
-                    ? 'bg-[#FFFFFF] text-[#15191E] shadow-[0px_1px_2px_rgba(0,0,0,0.10)] font-bold'
-                    : 'text-[#60646C] hover:text-[#000000]'
-                }`}
-                title="Display all operational widgets stacked together"
-              >
-                All in One
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setViewMode('all')}
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-[12px] transition-colors ${
+                viewMode === 'all'
+                  ? 'bg-[#15191E] text-white font-medium'
+                  : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'
+              }`}
+            >
+              All Views
+            </button>
           </div>
 
-          <div className="text-[11px] text-[#60646C] pr-2 hidden lg:flex items-center gap-1.5">
+          <div className="text-[12px] text-[#60646C] pr-2 hidden lg:flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#0D9926]" />
-            <span>Compact view active • {tables.length} tables online</span>
+            <span>{tables.length} tables active</span>
           </div>
         </div>
       )}
@@ -456,7 +405,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
             <button
               type="button"
               onClick={() => onNavigate('tables')}
-              className="text-[14px] font-normal text-[#006EF5] hover:underline flex items-center gap-1 transition-colors"
+              className="min-h-[44px] px-2 text-[14px] font-normal text-[#006EF5] hover:underline flex items-center gap-1 transition-colors"
             >
               Full Floor View <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -478,16 +427,16 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
       )}
 
       {/* Quick Executive Bottom Action Bar */}
-      <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-3.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
-        <div className="flex items-center gap-2 text-xs text-[#60646C]">
-          <span className="w-2 h-2 rounded-full bg-[#0D9926] animate-pulse" />
-          <span>Floor System Live • {tables.length} tables active • {occupiedTables.length} playing • {activeKitchenOrders.length} kitchen tickets</span>
+      <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
+        <div className="flex items-center gap-2 text-[13px] text-[#60646C]">
+          <span className="w-2 h-2 rounded-full bg-[#0D9926] shrink-0" />
+          <span>{tables.length} tables active · {occupiedTables.length} playing · {activeKitchenOrders.length} kitchen tickets</span>
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => onNavigate('bookings')}
-            className="flex-1 sm:flex-initial h-[36px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
+            className="flex-1 sm:flex-initial min-h-[44px] px-4 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-[12px] font-normal transition-colors flex items-center justify-center gap-1.5"
           >
             <Calendar className="w-3.5 h-3.5 text-[#006EF5]" />
             <span>View Bookings</span>
@@ -498,10 +447,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               onNavigate('bookings');
               openNewBookingModal();
             }}
-            className="flex-1 sm:flex-initial h-[36px] px-4 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+            className="flex-1 sm:flex-initial min-h-[44px] px-4 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-[12px] font-normal transition-colors flex items-center justify-center gap-1.5"
           >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>+ New Booking</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>New Booking</span>
           </button>
         </div>
       </div>

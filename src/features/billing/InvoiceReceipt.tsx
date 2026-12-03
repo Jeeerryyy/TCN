@@ -8,10 +8,10 @@ import { formatINR, formatDateTime, formatTimeOnly } from '../../utils/formatter
 import { printThermalReceipt } from '../../utils/printReceipt';
 import { getReceiptConfig, onReceiptConfigChange } from '../../utils/receiptStorage';
 import { ReceiptConfig } from '../../types/receipt.types';
-import { Printer, CheckCircle, Copy, FileEdit } from 'lucide-react';
+import { Printer, CheckCircle, Copy, Pencil } from 'lucide-react';
 import { useBilling } from '../../context/BillingContext';
-import { useAuth } from '../../context/AuthContext';
-import { EditBillAmountModal } from './EditBillAmountModal';
+import { useToast } from '../../context/ToastContext';
+import { EditBillModal } from './EditBillModal';
 
 interface InvoiceReceiptProps {
   bill: Bill | null;
@@ -26,10 +26,10 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({
 }) => {
   const [config, setConfig] = useState<ReceiptConfig>(getReceiptConfig);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const { editBillAmount, bills } = useBilling();
-  const { currentUser } = useAuth();
+  const { bills } = useBilling();
+  const { addToast } = useToast();
 
-  // Keep live bill reference in case amount was updated
+  // Keep live bill reference in case bill was updated
   const liveBill = bill ? bills.find((b) => b.id === bill.id) || bill : null;
 
   useEffect(() => {
@@ -60,7 +60,7 @@ Total Paid: ${formatINR(currentBill.finalTotal)} via ${currentBill.paymentMethod
 ${config.footerMessage1}`;
 
     navigator.clipboard.writeText(text);
-    alert('Invoice details copied to clipboard!');
+    addToast({ type: 'success', title: 'Copied', message: 'Invoice details copied to clipboard' });
   };
 
   const startTimeStr = currentBill.sessionStartTime ? formatTimeOnly(currentBill.sessionStartTime) : null;
@@ -79,20 +79,41 @@ ${config.footerMessage1}`;
       maxWidth="md"
     >
       <div className="space-y-4">
-        {/* Success Banner */}
-        <div className="bg-[#D1F4D2] border border-[#0D9926]/30 rounded-[6px] p-3 flex items-center gap-2.5 text-xs text-[#0D9926] font-semibold print:hidden">
-          <CheckCircle className="w-5 h-5 shrink-0 text-[#0D9926]" />
-          <span>Payment settled & table session released to floor inventory.</span>
+        {/* Status Banner */}
+        <div
+          className={`rounded-[6px] p-3 flex flex-wrap items-center justify-between gap-2 text-xs print:hidden ${
+            currentBill.status === 'voided'
+              ? 'bg-[rgba(255,61,0,0.10)] border border-[#FF3D00]/30 text-[#FF3D00]'
+              : currentBill.status === 'pending'
+              ? 'bg-[#FFF4ED] border border-[#FF5900]/30 text-[#FF5900]'
+              : 'bg-[#D1F4D2] border border-[#0D9926]/30 text-[#0D9926]'
+          }`}
+        >
+          <div className="flex items-center gap-2 font-medium">
+            <CheckCircle className="w-4 h-4 shrink-0" />
+            <span>
+              {currentBill.status === 'voided'
+                ? 'Invoice marked voided'
+                : currentBill.status === 'pending'
+                ? 'Payment marked pending'
+                : 'Settled invoice'}
+            </span>
+          </div>
+          {currentBill.updatedAt && (
+            <span className="text-[11px] font-mono">
+              Updated: {formatDateTime(currentBill.updatedAt)}
+            </span>
+          )}
         </div>
 
-        {/* Thermal Receipt Paper Card (Matches Attached Image Pixel-for-Pixel) */}
+        {/* Thermal Receipt Paper Card */}
         <div
           id="tcn-thermal-receipt-card"
-          className="bg-[#FFFFFF] text-[#15191E] border border-[#B9BBC6] rounded-[8px] p-6 sm:p-7 font-mono text-xs shadow-[0px_4px_16px_rgba(0,0,0,0.06)] space-y-3.5 max-w-[380px] mx-auto print:border-none print:shadow-none print:p-0 print:m-0 print:w-full"
+          className="bg-[#FFFFFF] text-[#15191E] border border-[#B9BBC6] rounded-[8px] p-5 sm:p-7 font-mono text-xs shadow-[0px_4px_16px_rgba(0,0,0,0.06)] space-y-3.5 max-w-[380px] mx-auto print:border-none print:shadow-none print:p-0 print:m-0 print:w-full"
         >
           {/* Brand Header */}
           <div className="text-center space-y-1">
-            <h2 className="text-base font-extrabold text-[#000000] font-sans tracking-wide uppercase">
+            <h2 className="text-base font-medium text-[#000000] font-sans tracking-wide uppercase">
               {config.venueName}
             </h2>
             {config.tagline && (
@@ -199,21 +220,41 @@ ${config.footerMessage1}`;
             </div>
 
             {currentBill.discountAmount > 0 && (
-              <div className="flex justify-between text-[#0D9926] font-semibold">
+              <div className="flex justify-between text-[#0D9926] font-medium">
                 <span>Discount ({currentBill.discountReason || 'Promo'}):</span>
                 <span>- ₹ {currentBill.discountAmount}</span>
               </div>
             )}
 
-            <div className="flex justify-between text-sm font-extrabold text-[#000000] pt-1.5 font-sans items-baseline">
-              <span>TOTAL PAID:</span>
-              <span className="font-mono font-bold text-[#FF5900] text-base">₹{currentBill.finalTotal}</span>
+            {currentBill.taxGstAmount > 0 && (
+              <div className="flex justify-between text-[#444444]">
+                <span>Tax / GST:</span>
+                <span className="font-medium">+ ₹ {currentBill.taxGstAmount}</span>
+              </div>
+            )}
+
+            <div className="flex justify-between text-sm font-medium text-[#000000] pt-1.5 font-sans items-baseline">
+              <span>{currentBill.status === 'pending' ? 'TOTAL DUE:' : currentBill.status === 'voided' ? 'VOIDED:' : 'TOTAL PAID:'}</span>
+              <span className="font-mono font-medium text-[#FF5900] text-base">₹{currentBill.finalTotal}</span>
             </div>
 
             {config.showPaymentMode && (
               <div className="flex justify-between text-[10px] text-[#555555] pt-0.5">
                 <span>Payment Mode:</span>
-                <span className="uppercase font-semibold text-[#111111]">{currentBill.paymentMethod}</span>
+                <span className="uppercase font-medium text-[#111111]">
+                  {currentBill.paymentMethod} · {currentBill.status}
+                </span>
+              </div>
+            )}
+            {currentBill.notes && (
+              <div className="text-[10px] text-[#555555] pt-1 border-t border-dashed border-[#B9BBC6]">
+                Note: {currentBill.notes}
+              </div>
+            )}
+            {currentBill.updatedAt && (
+              <div className="flex justify-between text-[10px] text-[#666666] pt-0.5">
+                <span>Last Updated:</span>
+                <span>{formatDateTime(currentBill.updatedAt)}</span>
               </div>
             )}
           </div>
@@ -231,65 +272,56 @@ ${config.footerMessage1}`;
         </div>
 
         {/* Modal Action Buttons (Hidden when printing) */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[#B9BBC6] print:hidden">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-3 border-t border-[#B9BBC6] print:hidden">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
-              size="sm"
+              size="md"
               onClick={copyReceiptSummary}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5"
+              className="w-full sm:w-auto min-h-[44px] flex items-center justify-center gap-1.5"
             >
               <Copy className="w-4 h-4 text-[#60646C]" />
               <span>Copy</span>
             </Button>
             <Button
               variant="outline"
-              size="sm"
+              size="md"
               onClick={() => setIsEditModalOpen(true)}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 border-[#FF5900]/40 text-[#FF5900] hover:bg-[#FFF4ED]"
+              className="w-full sm:w-auto min-h-[44px] flex items-center justify-center gap-1.5 border-[#FF5900]/40 text-[#FF5900] hover:bg-[#FFF4ED]"
             >
-              <FileEdit className="w-3.5 h-3.5" />
-              <span>Edit Amount</span>
+              <Pencil className="w-4 h-4" />
+              <span>Edit</span>
             </Button>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
-              size="sm"
+              size="md"
               onClick={onClose}
-              className="flex-1 sm:flex-none"
+              className="min-h-[44px] w-full sm:w-auto"
             >
               Done
             </Button>
             <Button
               variant="primary"
-              size="sm"
+              size="md"
               onClick={handlePrint}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#FF5900] hover:bg-[#E64E00] text-white"
+              className="min-h-[44px] w-full sm:w-auto flex items-center justify-center gap-2 bg-[#FF5900] hover:bg-[#E64E00] text-white"
             >
               <Printer className="w-4 h-4" />
-              <span>Print Thermal Receipt</span>
+              <span>Print</span>
             </Button>
           </div>
         </div>
       </div>
 
-      {/* Edit Bill Amount Modal */}
+      {/* Full Invoice Editor Modal */}
       {isEditModalOpen && (
-        <EditBillAmountModal
+        <EditBillModal
           bill={currentBill}
           isOpen={isEditModalOpen}
           onClose={() => setIsEditModalOpen(false)}
-          onSave={async (newAmount, reason, pin) => {
-            return await editBillAmount(
-              currentBill.id,
-              newAmount,
-              reason,
-              pin,
-              currentUser?.name || 'Administrator'
-            );
-          }}
         />
       )}
     </Modal>

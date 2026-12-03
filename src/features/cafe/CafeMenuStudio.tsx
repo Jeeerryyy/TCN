@@ -6,14 +6,12 @@ import { MenuItem, CafeCategory } from '../../types/cafe.types';
 import { formatINR } from '../../utils/formatters';
 import { SearchInput } from '../../components/ui/SearchInput';
 import {
-  Coffee,
   Plus,
   Trash2,
   Edit2,
   CheckCircle2,
   X,
   RotateCcw,
-  Sparkles,
   AlertCircle,
   Tag,
 } from 'lucide-react';
@@ -194,19 +192,11 @@ export const CafeMenuStudio: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] px-2 py-0.5 rounded-[6px] font-semibold uppercase bg-[#FF5900]/10 text-[#FF5900] border border-[#FF5900]/20">
-              Admin Menu Studio
-            </span>
-            <span className="text-xs text-[#60646C] flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-[#FF5900]" /> Real-time POS Synchronization
-            </span>
-          </div>
-          <h2 className="text-xl font-medium text-[#000000] flex items-center gap-2">
-            <Coffee className="w-5 h-5 text-[#FF5900]" /> Café Menu Studio & Pricing
+          <h2 className="text-[20px] font-medium text-[#000000]">
+            Café Menu Studio & Pricing
           </h2>
-          <p className="text-xs text-[#60646C] mt-0.5">
-            Configure beverages & drinks catalog, set pricing, adjust stock availability, or add custom items
+          <p className="text-[13px] text-[#60646C] mt-0.5">
+            Configure beverages catalog, pricing, and live stock availability.
           </p>
         </div>
 
@@ -214,17 +204,17 @@ export const CafeMenuStudio: React.FC = () => {
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="h-10 px-3.5 bg-[#FFFFFF] border border-[#B9BBC6] hover:bg-[#F3F3F7] rounded-[8px] text-xs font-semibold text-[#60646C] hover:text-[#15191E] flex items-center gap-1.5 transition-colors shadow-sm"
+            className="min-h-[44px] px-3.5 bg-[#FFFFFF] border border-[#B9BBC6] hover:bg-[#F3F3F7] rounded-[8px] text-[12px] font-normal text-[#60646C] hover:text-[#15191E] flex items-center gap-1.5 transition-colors"
             title="Reset to the 6 default beverages"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset to Standard Drinks</span>
+            <span>Reset Defaults</span>
           </button>
 
           <button
             type="button"
             onClick={openAddModal}
-            className="h-10 px-4 bg-[#FF5900] hover:bg-[#E64E00] text-white rounded-[8px] text-xs font-semibold flex items-center gap-2 shadow-[0px_2px_8px_rgba(255,89,0,0.3)] transition-all active:scale-[0.98]"
+            className="min-h-[44px] px-4 bg-[#FF5900] hover:bg-[#E64E00] text-white rounded-[8px] text-[13px] font-normal flex items-center gap-2 transition-colors active:scale-[0.98]"
           >
             <Plus className="w-4 h-4" />
             <span>Add Menu Item</span>
@@ -263,13 +253,13 @@ export const CafeMenuStudio: React.FC = () => {
         </div>
       </div>
 
-      {/* 1-Line Quick Add Bar: Simplest Way to Add Any Beverage / Snack */}
+      {/* Quick Add Bar */}
       <form
         onSubmit={handleQuickAdd}
-        className="bg-[#FFFFFF] border-2 border-[#FF5900]/30 rounded-[10px] p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+        className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-3 sm:p-4 shadow-sm flex flex-wrap lg:flex-nowrap items-stretch sm:items-center gap-2.5"
       >
-        <div className="flex items-center gap-1.5 text-xs font-bold text-[#FF5900] whitespace-nowrap shrink-0">
-          <Sparkles className="w-4 h-4 text-[#FF5900]" />
+        <div className="flex items-center gap-1.5 text-xs font-medium text-[#FF5900] whitespace-nowrap shrink-0">
+          <Plus className="w-4 h-4 text-[#FF5900]" />
           <span>Quick Add:</span>
         </div>
 
@@ -277,12 +267,12 @@ export const CafeMenuStudio: React.FC = () => {
           type="text"
           value={quickName}
           onChange={(e) => setQuickName(e.target.value)}
-          placeholder="Item Name (e.g. Sprite, Thums Up, Lays Chips)..."
-          className="flex-1 h-[40px] px-3.5 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[6px] text-xs text-[#15191E] placeholder-[#8B8D98] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors"
+          placeholder="Item Name (e.g. Sprite, Thums Up, Lays)..."
+          className="flex-1 min-w-[160px] min-h-[44px] px-3.5 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[6px] text-xs text-[#15191E] placeholder-[#8B8D98] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors"
         />
 
         <div className="relative w-full sm:w-28 shrink-0">
-          <span className="absolute left-3 top-2.5 text-xs font-mono font-bold text-[#8B8D98]">₹</span>
+          <span className="absolute left-3 top-3 text-xs font-mono text-[#8B8D98]">₹</span>
           <input
             type="number"
             min="0"
@@ -290,14 +280,14 @@ export const CafeMenuStudio: React.FC = () => {
             value={quickPrice}
             onChange={(e) => setQuickPrice(e.target.value)}
             placeholder="Price"
-            className="w-full h-[40px] pl-7 pr-3 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[6px] text-xs font-mono font-bold text-[#15191E] placeholder-[#8B8D98] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors"
+            className="w-full min-h-[44px] pl-7 pr-3 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[6px] text-xs font-mono text-[#15191E] placeholder-[#8B8D98] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors"
           />
         </div>
 
         <select
           value={quickCategory}
           onChange={(e) => setQuickCategory(e.target.value as CafeCategory)}
-          className="h-[40px] px-3 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[6px] text-xs text-[#15191E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors shrink-0"
+          className="min-h-[44px] px-3 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[6px] text-xs text-[#15191E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors shrink-0"
         >
           <option value="beverages">Beverages (Cold Drinks)</option>
           <option value="snacks">Snacks & Munchies</option>
@@ -307,7 +297,7 @@ export const CafeMenuStudio: React.FC = () => {
 
         <button
           type="submit"
-          className="h-[40px] px-5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shrink-0 shadow-sm"
+          className="min-h-[44px] px-5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-xs font-normal flex items-center justify-center gap-1.5 transition-colors shrink-0"
         >
           <Plus className="w-4 h-4" /> Add Item
         </button>
@@ -315,11 +305,11 @@ export const CafeMenuStudio: React.FC = () => {
 
       {/* Search & Category Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full no-scrollbar">
+        <div className="flex flex-wrap items-center gap-1.5 max-w-full">
           <button
             type="button"
             onClick={() => setSelectedCat('all')}
-            className={`px-3.5 py-1.5 rounded-[6px] text-xs font-normal whitespace-nowrap transition-colors ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-[6px] text-xs font-normal whitespace-nowrap transition-colors ${
               selectedCat === 'all'
                 ? 'bg-[#FF5900] text-white font-medium'
                 : 'bg-[#FFFFFF] hover:bg-[#15191E]/[0.04] text-[#15191E] border border-[#B9BBC6]'
@@ -330,7 +320,7 @@ export const CafeMenuStudio: React.FC = () => {
           <button
             type="button"
             onClick={() => setSelectedCat('beverages')}
-            className={`px-3.5 py-1.5 rounded-[6px] text-xs font-normal whitespace-nowrap transition-colors ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-[6px] text-xs font-normal whitespace-nowrap transition-colors ${
               selectedCat === 'beverages'
                 ? 'bg-[#FF5900] text-white font-medium'
                 : 'bg-[#FFFFFF] hover:bg-[#15191E]/[0.04] text-[#15191E] border border-[#B9BBC6]'
@@ -348,11 +338,73 @@ export const CafeMenuStudio: React.FC = () => {
         />
       </div>
 
-      {/* Menu Items Table */}
+      {/* Menu Items List (Mobile Cards + Desktop Table) */}
       <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[650px] text-left text-xs">
-            <thead className="bg-[#F3F3F7] text-[#60646C] font-semibold border-b border-[#B9BBC6] uppercase tracking-wider text-[11px]">
+        {/* Mobile Cards (< md) */}
+        <div className="md:hidden divide-y divide-[#B9BBC6]">
+          {filteredItems.length === 0 ? (
+            <div className="p-8 text-center text-[13px] text-[#8B8D98]">
+              No menu items found. Click "Add Menu Item" above to create one.
+            </div>
+          ) : (
+            filteredItems.map((item) => (
+              <div key={item.id} className="p-4 space-y-3 text-[13px]">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-[#15191E]">{item.name}</span>
+                      {item.isVegetarian && (
+                        <span className="w-3.5 h-3.5 border border-[#0D9926] flex items-center justify-center rounded-[3px]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#0D9926]" />
+                        </span>
+                      )}
+                    </div>
+                    {item.description && (
+                      <div className="text-[12px] text-[#60646C] mt-0.5">{item.description}</div>
+                    )}
+                    <div className="text-[11px] text-[#60646C] capitalize mt-1">{item.category}</div>
+                  </div>
+                  <div className="font-mono text-[15px] font-medium text-[#15191E]">
+                    {formatINR(item.price)}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => updateMenuItem(item.id, { isAvailable: !item.isAvailable })}
+                    className={`flex-1 min-h-[44px] px-3 rounded-[6px] text-[12px] font-medium transition-colors ${
+                      item.isAvailable
+                        ? 'bg-[#D1F4D2] text-[#0D9926] hover:bg-[#B7EBB9]'
+                        : 'bg-[#F3F3F7] text-[#8B8D98] hover:bg-[#E5E5EB]'
+                    }`}
+                  >
+                    {item.isAvailable ? 'In Stock' : 'Sold Out'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(item)}
+                    className="min-w-[44px] min-h-[44px] px-3 rounded-[6px] bg-[#F3F3F7] border border-[#B9BBC6] text-[#15191E] text-[12px] inline-flex items-center justify-center gap-1"
+                  >
+                    <Edit2 className="w-4 h-4" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteItem(item)}
+                    className="min-w-[44px] min-h-[44px] rounded-[6px] bg-[#FFF1F0] border border-[#FFCCC7] text-[#CF1322] inline-flex items-center justify-center"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full min-w-[650px] text-left text-[13px]">
+            <thead className="bg-[#F3F3F7] text-[#60646C] font-medium border-b border-[#B9BBC6] text-[12px]">
               <tr>
                 <th className="p-4">Item Name & Details</th>
                 <th className="p-4">Category</th>
@@ -373,7 +425,7 @@ export const CafeMenuStudio: React.FC = () => {
                   <tr key={item.id} className="hover:bg-[#15191E]/[0.02] transition-colors">
                     <td className="p-4">
                       <div className="flex items-center gap-2">
-                        <div className="font-semibold text-sm text-[#15191E]">{item.name}</div>
+                        <div className="font-medium text-[#15191E]">{item.name}</div>
                         {item.isVegetarian && (
                           <span className="w-3.5 h-3.5 border border-[#0D9926] flex items-center justify-center rounded-[3px]">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#0D9926]" />
@@ -381,15 +433,15 @@ export const CafeMenuStudio: React.FC = () => {
                         )}
                       </div>
                       {item.description && (
-                        <div className="text-[11px] text-[#60646C] mt-0.5">{item.description}</div>
+                        <div className="text-[12px] text-[#60646C] mt-0.5">{item.description}</div>
                       )}
                     </td>
                     <td className="p-4">
-                      <span className="px-2 py-0.5 rounded-[4px] bg-[#F3F3F7] border border-[#B9BBC6] text-[11px] font-medium capitalize text-[#15191E]">
+                      <span className="px-2 py-0.5 rounded-[4px] bg-[#F3F3F7] border border-[#B9BBC6] text-[11px] font-normal capitalize text-[#15191E]">
                         {item.category}
                       </span>
                     </td>
-                    <td className="p-4 font-mono font-bold text-sm text-[#15191E]">
+                    <td className="p-4 font-mono font-medium text-[#15191E]">
                       {formatINR(item.price)}
                     </td>
                     <td className="p-4 text-center">
@@ -398,7 +450,7 @@ export const CafeMenuStudio: React.FC = () => {
                         onClick={() =>
                           updateMenuItem(item.id, { isAvailable: !item.isAvailable })
                         }
-                        className={`px-2.5 py-1 rounded-[6px] text-[11px] font-semibold transition-colors ${
+                        className={`min-h-[44px] px-3 py-1 rounded-[6px] text-[12px] font-medium transition-colors ${
                           item.isAvailable
                             ? 'bg-[#D1F4D2] text-[#0D9926] hover:bg-[#B7EBB9]'
                             : 'bg-[#F3F3F7] text-[#8B8D98] hover:bg-[#E5E5EB]'
@@ -413,18 +465,18 @@ export const CafeMenuStudio: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="w-8 h-8 rounded-[6px] bg-[#F3F3F7] border border-[#B9BBC6] hover:bg-[#FFFFFF] inline-flex items-center justify-center text-[#60646C] hover:text-[#15191E] transition-colors"
+                          className="min-w-[44px] min-h-[44px] rounded-[6px] bg-[#F3F3F7] border border-[#B9BBC6] hover:bg-[#FFFFFF] inline-flex items-center justify-center text-[#60646C] hover:text-[#15191E] transition-colors"
                           title="Edit item"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteItem(item)}
-                          className="w-8 h-8 rounded-[6px] bg-[#FFF1F0] border border-[#FFCCC7] hover:bg-[#FF4D4F] hover:text-[#FFFFFF] inline-flex items-center justify-center text-[#CF1322] transition-colors"
+                          className="min-w-[44px] min-h-[44px] rounded-[6px] bg-[#FFF1F0] border border-[#FFCCC7] hover:bg-[#FF4D4F] hover:text-[#FFFFFF] inline-flex items-center justify-center text-[#CF1322] transition-colors"
                           title="Delete this item"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </td>
@@ -438,27 +490,27 @@ export const CafeMenuStudio: React.FC = () => {
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-[1300] bg-black/60 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-[#B9BBC6] flex items-center justify-between bg-[#F3F3F7]">
-              <div className="flex items-center gap-2">
-                <Tag className="w-4 h-4 text-[#FF5900]" />
-                <h3 className="text-sm font-semibold text-[#15191E]">
+            <div className="px-4 sm:px-6 py-3.5 border-b border-[#B9BBC6] flex items-center justify-between bg-[#F3F3F7] shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <Tag className="w-4 h-4 text-[#FF5900] shrink-0" />
+                <h3 className="text-[15px] font-medium text-[#15191E] truncate">
                   {editingItem ? `Edit Menu Item: ${editingItem.name}` : 'Add New Menu Item'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="w-7 h-7 rounded-[4px] hover:bg-[#E5E5EB] flex items-center justify-center text-[#60646C] hover:text-[#15191E]"
+                className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#E5E5EB] flex items-center justify-center text-[#60646C] hover:text-[#15191E] shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Form */}
-            <form onSubmit={handleSaveItem} className="p-6 space-y-4">
+            <form onSubmit={handleSaveItem} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
               {formError && (
                 <div className="p-3 rounded-[6px] bg-[#FFF1F0] border border-[#FFCCC7] text-[#CF1322] text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -480,15 +532,15 @@ export const CafeMenuStudio: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#15191E] mb-1">
+                  <label className="block text-xs font-medium text-[#15191E] mb-1">
                     Category *
                   </label>
                   <select
                     value={itemCategory}
                     onChange={(e) => setItemCategory(e.target.value as CafeCategory)}
-                    className="w-full h-10 px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                   >
                     {CATEGORY_OPTIONS.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -499,7 +551,7 @@ export const CafeMenuStudio: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#15191E] mb-1">
+                  <label className="block text-xs font-medium text-[#15191E] mb-1">
                     Price (₹) *
                   </label>
                   <input
@@ -509,14 +561,14 @@ export const CafeMenuStudio: React.FC = () => {
                     value={itemPrice}
                     onChange={(e) => setItemPrice(e.target.value)}
                     placeholder="e.g. 40"
-                    className="w-full h-10 px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] font-mono focus:outline-none focus:border-[#FF5900] focus:ring-1 focus:ring-[#FF5900]"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] font-mono focus:outline-none focus:border-[#FF5900]"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#15191E] mb-1">
+                <label className="block text-xs font-medium text-[#15191E] mb-1">
                   Description (Optional)
                 </label>
                 <input
@@ -524,22 +576,22 @@ export const CafeMenuStudio: React.FC = () => {
                   value={itemDesc}
                   onChange={(e) => setItemDesc(e.target.value)}
                   placeholder="e.g. Chilled sparkling orange soda (250ml)"
-                  className="w-full h-10 px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
                   <input
                     type="checkbox"
                     checked={isAvailable}
                     onChange={(e) => setIsAvailable(e.target.checked)}
                     className="w-4 h-4 text-[#FF5900] rounded focus:ring-0"
                   />
-                  <span>In Stock & Available for Sale</span>
+                  <span>In Stock & Available</span>
                 </label>
 
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium">
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
                   <input
                     type="checkbox"
                     checked={isVegetarian}
@@ -550,17 +602,17 @@ export const CafeMenuStudio: React.FC = () => {
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-4 border-t border-[#B9BBC6]">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-4 border-t border-[#B9BBC6]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="h-10 px-4 rounded-[6px] border border-[#B9BBC6] hover:bg-[#F3F3F7] text-xs font-medium text-[#60646C]"
+                  className="min-h-[44px] px-4 rounded-[6px] border border-[#B9BBC6] hover:bg-[#F3F3F7] text-xs font-normal text-[#60646C]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-10 px-5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-xs font-semibold shadow-sm transition-colors"
+                  className="min-h-[44px] px-5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-xs font-normal transition-colors"
                 >
                   {editingItem ? 'Save Changes' : 'Create Item'}
                 </button>

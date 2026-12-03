@@ -23,12 +23,33 @@ export interface BillLineItem {
 
 export interface BillAuditEntry {
   id: string;
-  action: 'edit_amount' | 'soft_delete' | 'discount_change';
+  action: 'edit_amount' | 'soft_delete' | 'discount_change' | 'full_edit';
   originalAmount: number;
   newAmount: number;
   changedBy: string;
   timestamp: string;
   reason: string;
+}
+
+export interface UpdateBillInput {
+  customerName: string;
+  customerPhone?: string;
+  tableName?: string;
+  settledByStaff: string;
+  createdAt: string;
+  settledAt?: string;
+  items: BillLineItem[];
+  tableCharge: number;
+  cafeCharge: number;
+  subtotal: number;
+  discountAmount: number;
+  discountReason?: string;
+  taxGstAmount: number;
+  finalTotal: number;
+  paymentMethod: PaymentMethod;
+  splitDetails?: SplitPaymentShare[];
+  status: 'pending' | 'settled' | 'voided';
+  notes?: string;
 }
 
 export interface Bill {
@@ -65,6 +86,7 @@ export interface Bill {
   
   createdAt: string;
   settledAt?: string;
+  updatedAt?: string;
   settledByStaff: string;
 
   // Manual / Notebook backdated entry

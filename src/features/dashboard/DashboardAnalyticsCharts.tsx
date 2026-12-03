@@ -274,33 +274,27 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
       {/* Section Header & Responsive Time Range Filters */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#B9BBC6]">
         <div>
-          <div className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-[#FF5900]" />
-            <h3 className="text-lg font-semibold text-[#000000]">
-              Performance & Revenue Analytics
-            </h3>
-            <span className="text-[10px] font-bold uppercase tracking-wider bg-[#FFF4ED] text-[#FF5900] px-2 py-0.5 rounded-full border border-[#FF5900]/20">
-              Admin Exclusive
-            </span>
-          </div>
-          <p className="text-xs text-[#60646C] mt-0.5">
-            Real-time charts powered by Recharts. All soft-deleted entries are automatically excluded.
+          <h3 className="text-[16px] sm:text-[18px] font-medium text-[#000000]">
+            Performance & Revenue Analytics
+          </h3>
+          <p className="text-[13px] text-[#60646C] mt-0.5">
+            Live revenue trends, table utilization, and peak hours.
           </p>
         </div>
 
         {/* Filter Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-xs font-medium">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-[12px]">
           {(['today', '7days', '30days', 'custom'] as TimeRangeFilter[]).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setTimeFilter(tab)}
-              className={`px-3 py-1.5 rounded-[6px] transition-all ${timeFilter === tab
-                  ? 'bg-[#FFFFFF] text-[#FF5900] font-bold shadow-[0px_1px_3px_rgba(0,0,0,0.08)]'
+              className={`min-h-[40px] px-3 py-1.5 rounded-[6px] transition-colors ${timeFilter === tab
+                  ? 'bg-[#FFFFFF] text-[#FF5900] font-medium shadow-[0px_1px_2px_rgba(0,0,0,0.08)]'
                   : 'text-[#60646C] hover:text-[#000000]'
                 }`}
             >
-              {tab === 'today' ? 'Today' : tab === '7days' ? 'Last 7 Days' : tab === '30days' ? 'Last 30 Days' : 'Custom'}
+              {tab === 'today' ? 'Today' : tab === '7days' ? '7 Days' : tab === '30days' ? '30 Days' : 'Custom'}
             </button>
           ))}
         </div>
@@ -428,16 +422,16 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
 
         {/* Chart 3: Café Sales vs Table Sales */}
         <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-5 space-y-3 shadow-[0px_1px_4px_rgba(0,0,0,0.04)]">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <UtensilsCrossed className="w-4 h-4 text-[#0D9926]" />
-              <h4 className="text-sm font-semibold text-[#15191E]">Café Sales vs Table Sales</h4>
+              <h4 className="text-[14px] font-medium text-[#15191E]">Café vs Table Sales</h4>
             </div>
-            <div className="flex items-center gap-3 text-[11px] font-mono">
-              <span className="flex items-center gap-1 text-[#FF5900] font-bold">
+            <div className="flex flex-wrap items-center gap-3 text-[12px] font-mono">
+              <span className="flex items-center gap-1 text-[#FF5900]">
                 <span className="w-2 h-2 rounded-full bg-[#FF5900]" /> Table: {formatINR(salesSplitData[0]?.value || 0)}
               </span>
-              <span className="flex items-center gap-1 text-[#006EF5] font-bold">
+              <span className="flex items-center gap-1 text-[#006EF5]">
                 <span className="w-2 h-2 rounded-full bg-[#006EF5]" /> Café: {formatINR(salesSplitData[1]?.value || 0)}
               </span>
             </div>

@@ -282,7 +282,7 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
               setCustomerPhone(e.target.value);
             }}
             placeholder="Auto-filled from customer name..."
-            className={`w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border text-sm text-[#15191E] font-mono placeholder-[#8B8D98] focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all ${
+            className={`w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border text-sm text-[#15191E] font-mono placeholder-[#8B8D98] focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all ${
               selectedCustomer
                 ? 'border-[#0D9926] bg-[#F2FAF3]'
                 : 'border-[#B9BBC6] focus:border-[#006EF5]'
@@ -293,14 +293,14 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
 
       {/* Verified Returning Customer Status Pill */}
       {selectedCustomer && (
-        <div className="bg-[#D1F4D2]/40 border border-[#0D9926]/30 rounded-[6px] px-3 py-2 flex items-center justify-between text-xs animate-in fade-in duration-200">
-          <div className="flex items-center gap-2">
+        <div className="bg-[#D1F4D2]/40 border border-[#0D9926]/30 rounded-[6px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-[#0D9926] shrink-0" />
-            <span className="font-semibold text-[#0D9926]">Auto-Fetched Customer Details:</span>
-            <span className="font-bold text-[#15191E]">{selectedCustomer.name}</span>
-            <span className="text-[#60646C] font-mono font-medium">({selectedCustomer.phone})</span>
+            <span className="font-medium text-[#0D9926]">Customer:</span>
+            <span className="font-medium text-[#15191E]">{selectedCustomer.name}</span>
+            <span className="text-[#60646C] font-mono">({selectedCustomer.phone})</span>
             <span
-              className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase border ${getTierColor(
+              className={`text-[10px] px-1.5 py-0.5 rounded font-medium uppercase border ${getTierColor(
                 selectedCustomer.tier
               )}`}
             >
@@ -311,7 +311,7 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
           <button
             type="button"
             onClick={handleClear}
-            className="text-[11px] text-[#60646C] hover:text-[#FF3D00] flex items-center gap-1 transition-colors"
+            className="min-h-[36px] px-2 text-[12px] text-[#60646C] hover:text-[#FF3D00] flex items-center gap-1 transition-colors"
           >
             <X className="w-3.5 h-3.5" /> Remove
           </button>
@@ -320,20 +320,20 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
 
       {/* Quick Prompt if Phone Matches an Existing Record */}
       {!selectedCustomer && matchedPhoneCustomer && (
-        <div className="bg-[#FFF8E6] border border-[#B25E00]/30 rounded-[6px] p-2.5 flex items-center justify-between text-xs animate-in fade-in duration-150">
+        <div className="bg-[#FFF8E6] border border-[#B25E00]/30 rounded-[6px] p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#B25E00] shrink-0" />
             <span className="text-[#B25E00]">
-              Phone matches returning customer:{' '}
-              <strong className="text-[#15191E]">{matchedPhoneCustomer.name}</strong> ({matchedPhoneCustomer.totalVisits} visits)
+              Returning customer:{' '}
+              <strong className="text-[#15191E] font-medium">{matchedPhoneCustomer.name}</strong> ({matchedPhoneCustomer.totalVisits} visits)
             </span>
           </div>
           <button
             type="button"
             onClick={() => handleSelect(matchedPhoneCustomer)}
-            className="px-2.5 py-1 bg-[#FF5900] hover:bg-[#E64E00] text-white rounded-[4px] text-[11px] font-semibold transition-colors flex items-center gap-1 shadow-sm"
+            className="min-h-[38px] px-3 bg-[#FF5900] hover:bg-[#E64E00] text-white rounded-[4px] text-[12px] font-medium transition-colors flex items-center gap-1"
           >
-            Auto-fill Details <ChevronRight className="w-3 h-3" />
+            Auto-fill <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       )}

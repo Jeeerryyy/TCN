@@ -118,7 +118,7 @@ export const TableCard: React.FC<TableCardProps> = ({
       <div className="flex items-center justify-between px-4 py-3 border-b border-[#B9BBC6] bg-[#FFFFFF]">
         <div className="flex items-center gap-2">
           <div
-            className={`w-8 h-8 rounded-[6px] flex items-center justify-center font-bold text-xs ${
+            className={`w-8 h-8 rounded-[6px] flex items-center justify-center font-medium text-xs ${
               isSnooker
                 ? 'bg-[#D5E8FB] text-[#006EF5] border border-[#006EF5]/20'
                 : 'bg-[#FF5900]/15 text-[#FF5900] border border-[#FF5900]/30'
@@ -126,23 +126,23 @@ export const TableCard: React.FC<TableCardProps> = ({
           >
             {table.shortCode}
           </div>
-          <div>
-            <h4 className="text-sm font-medium text-[#000000]">
+          <div className="min-w-0">
+            <h4 className="text-[14px] font-medium text-[#000000] truncate">
               {table.name}
             </h4>
             <span className="text-[11px] text-[#60646C] font-mono">
-              {table.size} · {formatINR(table.ratePerHour)}/hr (₹{ratePerMinute.toFixed(2)}/min)
+              {table.size} · {formatINR(table.ratePerHour)}/hr
             </span>
           </div>
         </div>
 
-        {/* Brex Status Chip & Admin Action */}
-        <div className="flex items-center gap-1.5">
+        {/* Status Chip & Admin Action */}
+        <div className="flex items-center gap-1.5 shrink-0">
           {table.status === 'available' && (
             <Badge variant="emerald" dot size="sm">Available</Badge>
           )}
           {table.status === 'occupied' && (
-            <Badge variant="rose" dot size="sm">Live Game</Badge>
+            <Badge variant="rose" dot size="sm">In Play</Badge>
           )}
           {table.status === 'paused' && (
             <Badge variant="amber" dot size="sm">Paused</Badge>
@@ -154,51 +154,32 @@ export const TableCard: React.FC<TableCardProps> = ({
             <button
               type="button"
               onClick={() => setIsDeletingSession(true)}
-              className="w-6 h-6 rounded hover:bg-[#FFF1F0] text-[#8B8D98] hover:text-[#CF1322] flex items-center justify-center transition-colors ml-0.5"
+              className="min-w-[44px] min-h-[44px] -mr-2 rounded hover:bg-[#FFF1F0] text-[#8B8D98] hover:text-[#CF1322] flex items-center justify-center transition-colors"
               title="Delete / Void this session (Admin PIN required)"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="w-4 h-4" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Main Card Body (Brex 16px padding: p-4) */}
-      <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
+      {/* Main Card Body */}
+      <div className="p-4 flex-1 flex flex-col justify-between space-y-4 text-[13px]">
         <div className="space-y-4">
-          {/* Top-Down Pool Table Visual Representation (6px radius, Brex border) */}
-          <div className="relative w-full h-36 rounded-[6px] overflow-hidden bg-[#F3F3F7] border border-[#B9BBC6] flex items-center justify-center">
+          {/* High-Resolution Real Table Photo (Rule 13) */}
+          <div className="relative w-full h-36 rounded-[6px] overflow-hidden bg-[#15191E] border border-[#B9BBC6]">
             <img
-              src="/pool-table.png"
-              alt={table.name}
-              className="w-full h-full object-contain filter select-none"
+              src={
+                isSnooker
+                  ? '/images/Cinematic_Snooker_Hall_Break_Shot.png_20261024005214.jpg'
+                  : '/images/Cinematic%20Overhead%20Pool%20Table%20Scene.png'
+              }
+              alt={`${table.name} ${table.type} table`}
+              className="w-full h-full object-cover select-none"
             />
-
-            {/* Bold TAKEN / NOT TAKEN Status Overlay (Toggles between Brex Green #0D9926 & Error Red #FF3D00) */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              {table.status === 'occupied' && (
-                <span className="px-4 py-1.5 rounded-[6px] bg-[#FFFFFF] border-2 border-[#FF3D00] text-[#FF3D00] font-bold text-xs tracking-wider shadow-[0px_2px_8px_rgba(255,61,0,0.25)] uppercase flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#FF3D00]"></span>
-                  TAKEN
-                </span>
-              )}
-              {table.status === 'available' && (
-                <span className="px-4 py-1.5 rounded-[6px] bg-[#FFFFFF] border-2 border-[#0D9926] text-[#0D9926] font-bold text-xs tracking-wider shadow-[0px_2px_8px_rgba(13,153,38,0.25)] uppercase flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#0D9926]"></span>
-                  NOT TAKEN
-                </span>
-              )}
-              {table.status === 'paused' && (
-                <span className="px-4 py-1.5 rounded-[6px] bg-[#FFFFFF] border-2 border-[#FFA500] text-[#CC8400] font-bold text-xs tracking-wider shadow-[0px_2px_8px_rgba(255,165,0,0.25)] uppercase flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#FFA500]"></span>
-                  PAUSED
-                </span>
-              )}
-              {table.status === 'maintenance' && (
-                <span className="px-4 py-1.5 rounded-[6px] bg-[#FFFFFF] border-2 border-[#8B8D98] text-[#8B8D98] font-bold text-xs tracking-wider shadow-sm uppercase flex items-center gap-2">
-                  MAINTENANCE
-                </span>
-              )}
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-3 py-2 flex items-center justify-between text-[11px] text-white">
+              <span className="font-mono">{table.clothColor} Felt</span>
+              <span className="font-mono">₹{ratePerMinute.toFixed(2)}/min</span>
             </div>
           </div>
 
@@ -275,17 +256,17 @@ export const TableCard: React.FC<TableCardProps> = ({
                     )}
                   </div>
                   {session.primaryCustomerPhone ? (
-                    <div className="flex items-center gap-1 text-[11px] font-mono text-[#006EF5] font-semibold bg-[#D5E8FB]/70 px-1.5 py-0.5 rounded shrink-0 border border-[#006EF5]/20">
+                    <div className="flex items-center gap-1 text-[11px] font-mono text-[#006EF5] bg-[#D5E8FB]/70 px-1.5 py-0.5 rounded shrink-0 border border-[#006EF5]/20">
                       <Phone className="w-3 h-3 text-[#006EF5]" />
                       <span>{session.primaryCustomerPhone}</span>
                     </div>
                   ) : (
-                    <span className="text-[10px] text-[#8B8D98] italic font-mono">No phone</span>
+                    <span className="text-[11px] text-[#8B8D98] font-mono">No phone</span>
                   )}
                 </div>
                 {session.notes && (
-                  <p className="text-[11px] text-[#60646C] italic truncate pl-5">
-                    "{session.notes}"
+                  <p className="text-[11px] text-[#60646C] truncate pl-5">
+                    {session.notes}
                   </p>
                 )}
               </div>

@@ -136,8 +136,18 @@ export function buildReceiptHtml(bill: Bill, customConfig?: Partial<ReceiptConfi
             : ''
         }
 
+        ${
+          bill.taxGstAmount > 0
+            ? `
+        <div class="total-row">
+          <span>Tax / GST:</span>
+          <span class="right">+ ₹ ${bill.taxGstAmount}</span>
+        </div>`
+            : ''
+        }
+
         <div class="total-row grand-total">
-          <span class="grand-label">TOTAL PAID:</span>
+          <span class="grand-label">${bill.status === 'pending' ? 'TOTAL DUE:' : bill.status === 'voided' ? 'VOIDED TOTAL:' : 'TOTAL PAID:'}</span>
           <span class="grand-amt right">₹${bill.finalTotal}</span>
         </div>
 
@@ -146,7 +156,15 @@ export function buildReceiptHtml(bill: Bill, customConfig?: Partial<ReceiptConfi
             ? `
         <div class="total-row payment-mode">
           <span>Payment Mode:</span>
-          <span class="right uppercase">${escapeHtml(bill.paymentMethod)}</span>
+          <span class="right uppercase">${escapeHtml(bill.paymentMethod)} (${escapeHtml(bill.status)})</span>
+        </div>`
+            : ''
+        }
+        ${
+          bill.notes
+            ? `
+        <div class="total-row payment-mode">
+          <span>Notes: ${escapeHtml(bill.notes)}</span>
         </div>`
             : ''
         }

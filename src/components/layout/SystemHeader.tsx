@@ -19,7 +19,7 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
 }) => {
   const { tables } = useTables();
   const { activeKitchenOrders } = useCafe();
-  const { currentUser, role, isAdmin, logout } = useAuth();
+  const { currentUser, isAdmin, logout } = useAuth();
   const [timeString, setTimeString] = useState('');
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => dbService.getSyncStatus());
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -77,46 +77,45 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
   const occupiedCount = tables.filter((t) => t.status === 'occupied').length;
 
   return (
-    <header className="sticky top-0 z-[1000] min-h-[60px] h-[calc(60px+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] bg-[#FFFFFF] border-b border-[#B9BBC6] px-3 sm:px-6 flex items-center justify-between shrink-0 shadow-[0px_2px_8px_rgba(0,0,0,0.08)] select-none">
-      {/* Left: Branding & Status (Brex Action Orange Accent) */}
-      <div className="flex items-center gap-2 sm:gap-4">
+    <header className="sticky top-0 z-[1000] min-h-[60px] h-[calc(60px+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] bg-[#FFFFFF] border-b border-[#B9BBC6] px-2.5 sm:px-6 flex items-center justify-between gap-2 shrink-0 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] select-none max-w-full overflow-hidden">
+      {/* Left: Branding & Status */}
+      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         {onToggleMobileMenu && (
           <button
             type="button"
             onClick={onToggleMobileMenu}
-            className="md:hidden p-2 -ml-1 rounded-[6px] text-[#15191E] hover:bg-[#15191E]/[0.08] transition-colors"
+            className="md:hidden min-w-[44px] min-h-[44px] -ml-1 rounded-[6px] text-[#15191E] hover:bg-[#15191E]/[0.08] inline-flex items-center justify-center transition-colors shrink-0"
             aria-label="Toggle Navigation Menu"
           >
             {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         )}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-2 min-w-0">
           <div className="w-8 h-8 rounded-[8px] bg-[#FF5900] text-white font-medium text-xs flex items-center justify-center shrink-0">
             TCN
           </div>
-          <div>
-            <span className="text-xs sm:text-sm font-medium text-[#15191E] tracking-tight">OPERATIONS SUITE</span>
-            <span className="hidden sm:inline text-[11px] text-[#60646C] ml-2 font-mono">v2.4</span>
-          </div>
+          <span className="text-[13px] sm:text-[14px] font-medium text-[#15191E] tracking-[-0.01em] truncate">
+            The Cue Nation
+          </span>
         </div>
 
         <div className="hidden md:flex items-center gap-2 pl-4 border-l border-[#B9BBC6]">
           <Badge variant={occupiedCount > 0 ? 'rose' : 'emerald'} dot size="sm">
-            {occupiedCount} / {tables.length} Tables Active
+            {occupiedCount} / {tables.length} Active
           </Badge>
           {activeKitchenOrders.length > 0 && (
             <Badge variant="amber" dot size="sm">
-              {activeKitchenOrders.length} Kitchen KOTs
+              {activeKitchenOrders.length} KOTs
             </Badge>
           )}
         </div>
       </div>
 
-      {/* Right: Cloud Sync Status, Live Clock, Authenticated Operator Badge, and Lock Terminal Action */}
-      <div className="flex items-center gap-3 sm:gap-4">
+      {/* Right: Sync Status, Clock, User & Lock */}
+      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         {/* Live Multi-Terminal Cloud Sync Indicator */}
         <div
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] border text-[11px] font-medium transition-colors ${
+          className={`flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-[6px] border text-[12px] font-normal transition-colors ${
             syncStatus === 'connected'
               ? 'bg-[#D1F4D2]/60 border-[#0D9926]/30 text-[#0D9926]'
               : syncStatus === 'syncing'
@@ -125,7 +124,7 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
           }`}
           title={
             syncStatus === 'connected'
-              ? 'Supabase live multi-terminal sync active (Staff & Admin synced)'
+              ? 'Supabase live multi-terminal sync active'
               : syncStatus === 'syncing'
               ? 'Syncing with cloud database...'
               : 'Operating in local offline cache mode'
@@ -134,7 +133,7 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
           <div
             className={`w-2 h-2 rounded-full ${
               syncStatus === 'connected'
-                ? 'bg-[#0D9926] animate-pulse'
+                ? 'bg-[#0D9926]'
                 : syncStatus === 'syncing'
                 ? 'bg-[#006EF5] animate-ping'
                 : 'bg-[#FFA500]'
@@ -142,10 +141,10 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
           />
           <span className="hidden sm:inline">
             {syncStatus === 'connected'
-              ? 'Cloud Synced'
+              ? 'Synced'
               : syncStatus === 'syncing'
               ? 'Syncing...'
-              : 'Offline Cache'}
+              : 'Offline'}
           </span>
         </div>
 
@@ -159,10 +158,10 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
               setIsRefreshing(false);
             }}
             title="Pending offline changes waiting to sync with cloud. Click to sync immediately."
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-[#FF5900]/10 border border-[#FF5900]/30 text-[#FF5900] text-[11px] font-medium hover:bg-[#FF5900]/20 transition-colors animate-pulse"
+            className="flex items-center gap-1.5 px-2.5 min-h-[44px] rounded-[6px] bg-[#FF5900]/10 border border-[#FF5900]/30 text-[#FF5900] text-[12px] font-medium hover:bg-[#FF5900]/20 transition-colors"
           >
             <UploadCloud className="w-3.5 h-3.5" />
-            <span>{pendingQueueCount} Offline Queued</span>
+            <span className="hidden sm:inline">{pendingQueueCount} Queued</span>
           </button>
         )}
 
@@ -172,19 +171,19 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
           onClick={handleManualSync}
           disabled={isRefreshing}
           title="Force refresh & sync with cloud"
-          className="h-[32px] w-[32px] rounded-[6px] bg-[#FFFFFF] hover:bg-[#15191E]/[0.05] border border-[#B9BBC6] text-[#60646C] hover:text-[#15191E] flex items-center justify-center transition-colors active:scale-95"
+          className="min-h-[44px] min-w-[44px] rounded-[6px] bg-[#FFFFFF] hover:bg-[#15191E]/[0.05] border border-[#B9BBC6] text-[#60646C] hover:text-[#15191E] flex items-center justify-center transition-colors active:scale-95"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#FF5900]' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#FF5900]' : ''}`} />
         </button>
 
         {/* Live Clock */}
-        <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-[#15191E] bg-[#F3F3F7] border border-[#B9BBC6] px-3 py-1.5 rounded-[6px]">
+        <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-[#15191E] bg-[#F3F3F7] border border-[#B9BBC6] px-3 min-h-[40px] rounded-[6px]">
           <Clock className="w-3.5 h-3.5 text-[#FF5900]" />
           <span>{timeString}</span>
         </div>
 
         {/* User Identity Profile */}
-        <div className="flex items-center gap-2 pl-4 border-l border-[#B9BBC6]">
+        <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-[#B9BBC6]">
           <div
             className={`w-8 h-8 rounded-full border flex items-center justify-center text-xs font-medium ${
               isAdmin
@@ -195,24 +194,17 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
             {currentUser?.initials || 'OP'}
           </div>
           <div className="hidden lg:block text-left">
-            <div className="text-xs font-medium text-[#15191E] leading-tight flex items-center gap-1.5">
-              <span>{currentUser?.name || 'Operator'}</span>
-              <span
-                className={`text-[9px] px-1.5 py-0.5 rounded-[4px] font-semibold uppercase ${
-                  isAdmin ? 'bg-[#FF5900]/15 text-[#FF5900]' : 'bg-[#D1F4D2] text-[#0D9926]'
-                }`}
-              >
-                {role || 'Staff'}
-              </span>
+            <div className="text-[13px] font-medium text-[#15191E] leading-tight">
+              {currentUser?.name || 'Operator'}
             </div>
             <div className="text-[11px] text-[#60646C] flex items-center gap-1">
               {isAdmin ? (
                 <>
-                  <ShieldCheck className="w-3 h-3 text-[#FF5900]" /> {currentUser?.designation}
+                  <ShieldCheck className="w-3 h-3 text-[#FF5900]" /> {currentUser?.designation || 'Admin'}
                 </>
               ) : (
                 <>
-                  <UserCheck className="w-3 h-3 text-[#0D9926]" /> {currentUser?.designation}
+                  <UserCheck className="w-3 h-3 text-[#0D9926]" /> {currentUser?.designation || 'Staff'}
                 </>
               )}
             </div>
@@ -224,9 +216,9 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
           type="button"
           onClick={logout}
           title="Lock Terminal"
-          className="h-[36px] px-3 rounded-[6px] bg-[#FFFFFF] hover:bg-[#15191E]/[0.08] text-[#60646C] hover:text-[#FF3D00] text-xs font-normal transition-colors flex items-center gap-1.5 border border-[#B9BBC6]"
+          className="min-h-[44px] min-w-[44px] px-3 rounded-[6px] bg-[#FFFFFF] hover:bg-[#15191E]/[0.08] text-[#60646C] hover:text-[#FF3D00] text-[12px] font-normal transition-colors flex items-center justify-center gap-1.5 border border-[#B9BBC6]"
         >
-          <Lock className="w-3.5 h-3.5" />
+          <Lock className="w-4 h-4" />
           <span className="hidden sm:inline">Lock</span>
         </button>
       </div>

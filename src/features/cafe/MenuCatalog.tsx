@@ -123,15 +123,16 @@ export const MenuCatalog: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Category Pills & Search & Admin Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full no-scrollbar">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5 max-w-full">
           {categories.map((cat) => (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3.5 py-1.5 rounded-[6px] text-xs font-normal whitespace-nowrap transition-colors duration-150 ${
+              className={`min-h-[44px] px-3.5 py-1.5 rounded-[6px] text-xs font-normal whitespace-nowrap transition-colors duration-150 ${
                 selectedCategory === cat.id
-                  ? 'bg-[#FF5900] text-white font-medium shadow-none'
+                  ? 'bg-[#FF5900] text-white font-medium'
                   : 'bg-[#FFFFFF] hover:bg-[#15191E]/[0.04] text-[#15191E] border border-[#B9BBC6]'
               }`}
             >
@@ -152,10 +153,10 @@ export const MenuCatalog: React.FC = () => {
             <button
               type="button"
               onClick={openAddModal}
-              className="h-9 px-3 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 shadow-sm transition-colors"
+              className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-xs font-normal flex items-center gap-1.5 shrink-0 transition-colors"
               title="Admin: Add new drink or menu item"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               <span>Add Item</span>
             </button>
           )}
@@ -170,9 +171,9 @@ export const MenuCatalog: React.FC = () => {
             <button
               type="button"
               onClick={openAddModal}
-              className="mt-3 px-4 py-2 bg-[#FF5900] text-white rounded-[6px] text-xs font-semibold hover:bg-[#E64E00]"
+              className="mt-3 min-h-[44px] px-4 py-2 bg-[#FF5900] text-white rounded-[6px] text-xs font-normal hover:bg-[#E64E00]"
             >
-              + Add First Item
+              Add First Item
             </button>
           )}
         </div>
@@ -183,15 +184,15 @@ export const MenuCatalog: React.FC = () => {
               key={item.id}
               className={`flex flex-col justify-between p-4 rounded-[8px] border transition-colors duration-150 relative group ${
                 item.isAvailable
-                  ? 'bg-[#FFFFFF] border-[#B9BBC6] shadow-[0px_2px_8px_rgba(0,0,0,0.08)]'
-                  : 'bg-[#F3F3F7] border-[#B9BBC6] opacity-50'
+                  ? 'bg-[#FFFFFF] border-[#B9BBC6] shadow-[0px_2px_8px_rgba(0,0,0,0.06)]'
+                  : 'bg-[#F3F3F7] border-[#B9BBC6] opacity-60'
               }`}
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="text-sm font-medium text-[#000000] leading-snug">{item.name}</h4>
                   
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1 shrink-0">
                     {item.isVegetarian ? (
                       <span className="w-3.5 h-3.5 border border-[#0D9926] flex items-center justify-center rounded-[3px]">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#0D9926]" />
@@ -200,28 +201,6 @@ export const MenuCatalog: React.FC = () => {
                       <span className="w-3.5 h-3.5 border border-[#FF3D00] flex items-center justify-center rounded-[3px]">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#FF3D00]" />
                       </span>
-                    )}
-
-                    {/* Admin Item Management Controls */}
-                    {isAdmin && (
-                      <div className="flex items-center gap-1 ml-1 opacity-80 group-hover:opacity-100">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(item)}
-                          className="w-5 h-5 rounded hover:bg-[#E5E5EB] flex items-center justify-center text-[#60646C] hover:text-[#15191E]"
-                          title="Edit item"
-                        >
-                          <Edit2 className="w-3 h-3" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteItem(item)}
-                          className="w-5 h-5 rounded hover:bg-[#FFF1F0] flex items-center justify-center text-[#CF1322]"
-                          title="Remove item from menu"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      </div>
                     )}
                   </div>
                 </div>
@@ -233,22 +212,45 @@ export const MenuCatalog: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#B9BBC6]">
-                <span className="text-sm font-mono font-semibold text-[#15191E]">
+              <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[#B9BBC6]">
+                <span className="text-sm font-mono font-medium text-[#15191E]">
                   {formatINR(item.price)}
                 </span>
 
-                {item.isAvailable ? (
-                  <button
-                    type="button"
-                    onClick={() => addToCart(item)}
-                    className="h-[36px] px-3.5 rounded-[6px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#FF5900] hover:border-[#FF5900] hover:text-white text-[#15191E] font-normal text-xs flex items-center gap-1.5 transition-colors duration-150"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Add
-                  </button>
-                ) : (
-                  <span className="text-xs text-[#8B8D98] font-normal">Sold Out</span>
-                )}
+                <div className="flex items-center gap-1">
+                  {isAdmin && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(item)}
+                        className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#F3F3F7] flex items-center justify-center text-[#60646C] hover:text-[#15191E]"
+                        title="Edit item"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteItem(item)}
+                        className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#FFF1F0] flex items-center justify-center text-[#CF1322]"
+                        title="Remove item from menu"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+
+                  {item.isAvailable ? (
+                    <button
+                      type="button"
+                      onClick={() => addToCart(item)}
+                      className="min-h-[44px] px-3.5 rounded-[6px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#FF5900] hover:border-[#FF5900] hover:text-white text-[#15191E] font-normal text-xs flex items-center gap-1.5 transition-colors duration-150"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add
+                    </button>
+                  ) : (
+                    <span className="text-xs text-[#8B8D98] font-normal">Sold Out</span>
+                  )}
+                </div>
               </div>
             </div>
           ))}
@@ -257,22 +259,22 @@ export const MenuCatalog: React.FC = () => {
 
       {/* Admin Quick Add/Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] w-full max-w-md shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="px-6 py-4 border-b border-[#B9BBC6] flex items-center justify-between bg-[#F3F3F7]">
-              <h3 className="text-sm font-semibold text-[#15191E]">
+        <div className="fixed inset-0 z-[1300] bg-black/60 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
+            <div className="px-4 sm:px-6 py-3.5 border-b border-[#B9BBC6] flex items-center justify-between bg-[#F3F3F7] shrink-0">
+              <h3 className="text-[15px] font-medium text-[#15191E] truncate">
                 {editingItem ? `Edit Menu Item: ${editingItem.name}` : 'Add New Drink or Item'}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="w-7 h-7 rounded-[4px] hover:bg-[#E5E5EB] flex items-center justify-center text-[#60646C]"
+                className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#E5E5EB] flex items-center justify-center text-[#60646C]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveItem} className="p-6 space-y-4">
+            <form onSubmit={handleSaveItem} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
               {formError && (
                 <div className="p-3 rounded-[6px] bg-[#FFF1F0] border border-[#FFCCC7] text-[#CF1322] text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -294,15 +296,15 @@ export const MenuCatalog: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#15191E] mb-1">
+                  <label className="block text-xs font-medium text-[#15191E] mb-1">
                     Category *
                   </label>
                   <select
                     value={itemCategory}
                     onChange={(e) => setItemCategory(e.target.value as CafeCategory)}
-                    className="w-full h-10 px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                   >
                     <option value="beverages">Beverages</option>
                     <option value="coffee">Coffee</option>
@@ -315,7 +317,7 @@ export const MenuCatalog: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#15191E] mb-1">
+                  <label className="block text-xs font-medium text-[#15191E] mb-1">
                     Price (₹) *
                   </label>
                   <input
@@ -325,14 +327,14 @@ export const MenuCatalog: React.FC = () => {
                     value={itemPrice}
                     onChange={(e) => setItemPrice(e.target.value)}
                     placeholder="e.g. 40"
-                    className="w-full h-10 px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] font-mono focus:outline-none focus:border-[#FF5900]"
+                    className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] font-mono focus:outline-none focus:border-[#FF5900]"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#15191E] mb-1">
+                <label className="block text-xs font-medium text-[#15191E] mb-1">
                   Description (Optional)
                 </label>
                 <input
@@ -340,12 +342,12 @@ export const MenuCatalog: React.FC = () => {
                   value={itemDesc}
                   onChange={(e) => setItemDesc(e.target.value)}
                   placeholder="e.g. Chilled sparkling orange soda"
-                  className="w-full h-10 px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
 
               <div className="flex items-center justify-between pt-2">
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium">
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
                   <input
                     type="checkbox"
                     checked={isAvailable}
@@ -355,7 +357,7 @@ export const MenuCatalog: React.FC = () => {
                   <span>In Stock</span>
                 </label>
 
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium">
+                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
                   <input
                     type="checkbox"
                     checked={isVegetarian}
@@ -366,17 +368,17 @@ export const MenuCatalog: React.FC = () => {
                 </label>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-4 border-t border-[#B9BBC6]">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-4 border-t border-[#B9BBC6]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="h-9 px-4 rounded-[6px] border border-[#B9BBC6] hover:bg-[#F3F3F7] text-xs font-medium text-[#60646C]"
+                  className="min-h-[44px] px-4 rounded-[6px] border border-[#B9BBC6] hover:bg-[#F3F3F7] text-xs font-normal text-[#60646C]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-9 px-5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-xs font-semibold shadow-sm transition-colors"
+                  className="min-h-[44px] px-5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-xs font-normal transition-colors"
                 >
                   {editingItem ? 'Save Changes' : 'Add Item'}
                 </button>
