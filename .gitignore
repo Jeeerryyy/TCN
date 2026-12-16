@@ -37,3 +37,6 @@ Thumbs.db
 
 # Supabase CLI temp files
 supabase/.temp/
+
+# Temporary headless browser audit profiles
+docs/audit/tool-output/_edge_tmp_profile*/

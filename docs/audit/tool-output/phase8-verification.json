@@ -1,0 +1,266 @@
+{
+  "generatedAt": "2026-12-16T16:20:47.527Z",
+  "loginAudit": {
+    "loginMetrics": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overflow": false,
+      "hasKeypad": true,
+      "minButtonHeight": 48
+    },
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  "metaCheck": {
+    "viewportAllowsZoom": true,
+    "hasOgTitle": true,
+    "hasOgImage": true,
+    "hasFooterContact": true
+  },
+  "modalCheck": {
+    "hasDialogRole": true,
+    "headingText": "New Table Reservation",
+    "modalUnlabeled": 0
+  },
+  "reducedMotionCheck": {
+    "animDur": "1e-05s",
+    "transDur": "1e-05s"
+  },
+  "zoomCheck": {
+    "label": "Zoom-200pct",
+    "bodyOverflow": false,
+    "scrollWidth": 1428,
+    "clientWidth": 1428,
+    "imageCount": 2,
+    "brokenImages": [],
+    "unlabeledInputs": [],
+    "smallTargetsCount": 0,
+    "smallTargets": []
+  },
+  "desktop": [
+    {
+      "label": "Dashboard",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 2,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Floor & Tables",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 2,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Bookings",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Café POS",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Kitchen KOT",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Billing & History",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Revenue Reports",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Customers & VIP",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Table Studio",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Menu Studio",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Receipt Template",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Cloud Database",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Security & PINs",
+      "bodyOverflow": false,
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    }
+  ],
+  "mobile": [
+    {
+      "label": "Dashboard",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "imageCount": 2,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Floor & Tables",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "imageCount": 2,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Bookings",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Café POS",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Kitchen KOT",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Revenue Reports",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    },
+    {
+      "label": "Security & PINs",
+      "bodyOverflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "imageCount": 0,
+      "brokenImages": [],
+      "unlabeledInputs": [],
+      "smallTargetsCount": 0,
+      "smallTargets": []
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": []
+}
