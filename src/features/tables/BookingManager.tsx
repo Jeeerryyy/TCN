@@ -640,18 +640,29 @@ export const BookingManager: React.FC = () => {
 
       {/* New Reservation Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[1300] bg-black/50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-          <div className="w-full max-w-lg bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] shadow-[0px_12px_32px_rgba(0,0,0,0.20)] overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
+        <div
+          className="fixed inset-0 z-[1300] bg-[#15191E]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') handleCloseModal();
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="booking-modal-heading"
+            className="w-full max-w-lg bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] shadow-[0px_14px_36px_rgba(21,25,30,0.22)] overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh] tcn-reveal"
+          >
             <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#B9BBC6] flex items-center justify-between shrink-0">
-              <h3 className="text-[16px] font-medium text-[#000000]">
+              <h3 id="booking-modal-heading" className="text-[16px] font-medium text-[#000000]">
                 New Table Reservation
               </h3>
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#15191E]/[0.08] text-[#60646C] inline-flex items-center justify-center transition-colors"
+                aria-label="Close new reservation dialog"
+                className="min-w-[44px] min-h-[44px] rounded-[8px] [@media(hover:hover)]:hover:bg-[#15191E]/[0.08] text-[#60646C] inline-flex items-center justify-center transition-colors"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 

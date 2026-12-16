@@ -220,16 +220,16 @@ export const ReceiptSettings: React.FC = () => {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#15191E] mb-1.5">
+                <span className="block text-xs font-medium text-[#15191E] mb-1.5">
                   Thermal Paper Width
-                </label>
-                <div className="grid grid-cols-2 gap-2 bg-[#F3F3F7] p-1 rounded-[6px] border border-[#B9BBC6]">
+                </span>
+                <div className="grid grid-cols-2 gap-2 bg-[#F3F3F7] p-1 rounded-[8px] border border-[#B9BBC6]">
                   <button
                     type="button"
                     onClick={() => handleChange('paperWidth', '80mm')}
-                    className={`h-[36px] rounded-[4px] text-xs font-medium transition-colors ${
+                    className={`min-h-[44px] rounded-[6px] text-xs font-medium transition-colors ${
                       config.paperWidth === '80mm'
-                        ? 'bg-[#FFFFFF] text-[#FF5900] shadow-[0px_2px_8px_rgba(0,0,0,0.08)]'
+                        ? 'bg-[#FFFFFF] text-[#C44200] shadow-[0px_2px_8px_rgba(21,25,30,0.08)]'
                         : 'text-[#60646C] hover:text-[#15191E]'
                     }`}
                   >
@@ -238,9 +238,9 @@ export const ReceiptSettings: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleChange('paperWidth', '58mm')}
-                    className={`h-[36px] rounded-[4px] text-xs font-medium transition-colors ${
+                    className={`min-h-[44px] rounded-[6px] text-xs font-medium transition-colors ${
                       config.paperWidth === '58mm'
-                        ? 'bg-[#FFFFFF] text-[#FF5900] shadow-[0px_2px_8px_rgba(0,0,0,0.08)]'
+                        ? 'bg-[#FFFFFF] text-[#C44200] shadow-[0px_2px_8px_rgba(21,25,30,0.08)]'
                         : 'text-[#60646C] hover:text-[#15191E]'
                     }`}
                   >

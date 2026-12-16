@@ -150,7 +150,7 @@ export const DatabaseSettings: React.FC = () => {
             type="button"
             disabled={isTesting}
             onClick={handleTestConnection}
-            className="h-[44px] sm:h-[36px] px-3.5 rounded-[6px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#15191E]/[0.05] text-xs font-normal text-[#15191E] transition-colors flex items-center justify-center gap-2 w-full sm:w-auto active:scale-[0.98]"
+            className="min-h-[44px] px-3.5 rounded-[8px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#15191E]/[0.05] text-xs font-normal text-[#15191E] transition-colors flex items-center justify-center gap-2 w-full sm:w-auto active:scale-[0.98]"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isTesting ? 'animate-spin' : ''}`} />
             <span>Test Connection</span>
@@ -223,7 +223,7 @@ export const DatabaseSettings: React.FC = () => {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
             <button
               type="submit"
-              className="h-[44px] sm:h-[40px] px-5 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white font-normal transition-colors border border-[rgba(66,87,138,0.15)] flex items-center justify-center gap-2 shadow-none w-full sm:w-auto"
+              className="min-h-[44px] px-5 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white font-normal transition-colors border border-[rgba(66,87,138,0.15)] flex items-center justify-center gap-2 shadow-none w-full sm:w-auto"
             >
               <Save className="w-4 h-4" /> Save & Connect Database
             </button>
@@ -233,7 +233,7 @@ export const DatabaseSettings: React.FC = () => {
                 type="button"
                 disabled={isSyncing}
                 onClick={handleSyncTablesToLiveDb}
-                className="h-[44px] sm:h-[40px] px-4 rounded-[6px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#15191E]/[0.05] text-[#15191E] font-normal transition-colors flex items-center justify-center gap-2 w-full sm:w-auto active:scale-[0.98]"
+                className="min-h-[44px] px-4 rounded-[8px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#15191E]/[0.05] text-[#15191E] font-normal transition-colors flex items-center justify-center gap-2 w-full sm:w-auto active:scale-[0.98]"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
                 <span>Upload Sanitized Tables to Cloud</span>
@@ -308,7 +308,7 @@ export const DatabaseSettings: React.FC = () => {
           <button
             type="button"
             onClick={handleWipeData}
-            className="h-[44px] sm:h-[36px] px-4 rounded-[6px] bg-[rgba(255,61,0,0.10)] hover:bg-[rgba(255,61,0,0.20)] text-[#FF3D00] text-xs font-medium transition-colors flex items-center justify-center gap-1.5 w-full sm:w-auto active:scale-[0.98]"
+            className="min-h-[44px] px-4 rounded-[8px] bg-[rgba(255,61,0,0.10)] hover:bg-[rgba(255,61,0,0.20)] text-[#FF3D00] text-xs font-medium transition-colors flex items-center justify-center gap-1.5 w-full sm:w-auto active:scale-[0.98]"
           >
             <Trash2 className="w-3.5 h-3.5" /> Purge Cache & Reset
           </button>

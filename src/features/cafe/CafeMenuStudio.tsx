@@ -496,22 +496,33 @@ export const CafeMenuStudio: React.FC = () => {
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[1300] bg-black/60 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh]">
+        <div
+          className="fixed inset-0 z-[1300] bg-[#15191E]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setIsModalOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cms-modal-heading"
+            className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] w-full max-w-md shadow-[0px_14px_36px_rgba(21,25,30,0.22)] overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh] tcn-reveal"
+          >
             {/* Modal Header */}
             <div className="px-4 sm:px-6 py-3.5 border-b border-[#B9BBC6] flex items-center justify-between bg-[#F3F3F7] shrink-0">
               <div className="flex items-center gap-2 min-w-0">
-                <Tag className="w-4 h-4 text-[#FF5900] shrink-0" />
-                <h3 className="text-[15px] font-medium text-[#15191E] truncate">
+                <Tag className="w-4 h-4 text-[#FF5900] shrink-0" aria-hidden="true" />
+                <h3 id="cms-modal-heading" className="text-[15px] font-medium text-[#15191E] truncate">
                   {editingItem ? `Edit Menu Item: ${editingItem.name}` : 'Add New Menu Item'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#E5E5EB] flex items-center justify-center text-[#60646C] hover:text-[#15191E] shrink-0"
+                aria-label="Close menu item modal"
+                className="min-w-[44px] min-h-[44px] rounded-[8px] [@media(hover:hover)]:hover:bg-[#E5E5EB] flex items-center justify-center text-[#60646C] hover:text-[#15191E] shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 

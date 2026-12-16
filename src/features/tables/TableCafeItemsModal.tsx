@@ -115,13 +115,21 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
   const availableMenuItems = menu.filter((m) => m.isAvailable);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-[1300] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#15191E]/60 backdrop-blur-sm"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
+    >
       {/* Backdrop click */}
-      <div className="fixed inset-0" onClick={onClose} />
+      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
 
       {/* Modal / Bottom Sheet Box */}
       <div
-        className="relative z-10 w-full sm:max-w-xl bg-[#FFFFFF] rounded-t-[16px] sm:rounded-[12px] border border-[#B9BBC6] shadow-[0px_8px_32px_rgba(0,0,0,0.16)] max-h-[90vh] sm:max-h-[85vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="table-cafe-items-heading"
+        className="relative z-10 w-full sm:max-w-xl bg-[#FFFFFF] rounded-t-[16px] sm:rounded-[12px] border border-[#B9BBC6] shadow-[0px_14px_36px_rgba(21,25,30,0.22)] max-h-[90vh] sm:max-h-[85vh] flex flex-col overflow-hidden tcn-reveal"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
@@ -138,7 +146,7 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-semibold text-[#000000]">{table.name}</h3>
+                <h3 id="table-cafe-items-heading" className="text-base font-semibold text-[#000000]">{table.name}</h3>
                 <span
                   className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
                     isSnooker ? 'bg-[#D5E8FB] text-[#006EF5]' : 'bg-[#FFF4ED] text-[#FF5900]'

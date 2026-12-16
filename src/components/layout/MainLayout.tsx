@@ -99,7 +99,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
               {venueConfig.contactPhone && (
                 <a
                   href={`tel:${venueConfig.contactPhone.replace(/[^+\d]/g, '')}`}
-                  className="inline-flex items-center gap-1 text-[#15191E] hover:text-[#FF5900] font-mono tabular-nums whitespace-nowrap transition-colors"
+                  className="min-h-[44px] px-1.5 inline-flex items-center gap-1 text-[#15191E] hover:text-[#FF5900] font-mono tabular-nums whitespace-nowrap transition-colors"
                 >
                   <Phone className="w-3.5 h-3.5 shrink-0 text-[#FF5900]" aria-hidden="true" />
                   <span>{venueConfig.contactPhone}</span>
@@ -112,7 +112,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
               <button
                 type="button"
                 onClick={() => mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="min-h-[44px] sm:min-h-[36px] px-2.5 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-[#15191E] [@media(hover:hover)]:hover:border-[#FF5900] [@media(hover:hover)]:hover:text-[#FF5900] inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+                className="min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-[#15191E] [@media(hover:hover)]:hover:border-[#FF5900] [@media(hover:hover)]:hover:text-[#FF5900] inline-flex items-center gap-1 whitespace-nowrap transition-colors"
                 aria-label="Scroll back to top"
               >
                 <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
