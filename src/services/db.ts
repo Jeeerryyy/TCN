@@ -1,13 +1,20 @@
 /* Apple UI Design System – Verified: 8pt Grid, SF Pro Typography, Material-Depth, Natural Spring Motion */
 
 import { getSupabaseClient } from './supabaseClient';
-import { Table, TableSession, TableBooking } from '../types/table.types';
-import { Customer } from '../types/customer.types';
-import { Bill } from '../types/billing.types';
-import { CafeOrder, MenuItem } from '../types/cafe.types';
+import { Table, TableSession, TableBooking, TableStatus } from '../types/table.types';
+import { Customer, MembershipTier } from '../types/customer.types';
+import { Bill, BillLineItem, BillAuditEntry, SplitPaymentShare, PaymentMethod } from '../types/billing.types';
+import { CafeOrder, MenuItem, OrderItem, OrderDestination, KitchenStatus } from '../types/cafe.types';
 import { INITIAL_TABLES } from '../data/initialTables';
 import { logger } from '../utils/logger';
 import { getLocalDateString } from '../utils/formatters';
+
+export const HEALTHY_POLL_INTERVAL_MS = 20_000;
+export const FALLBACK_POLL_INTERVAL_MS = 4_000;
+
+export function getAdaptivePollMs(): number {
+  return currentSyncStatus === 'connected' ? HEALTHY_POLL_INTERVAL_MS : FALLBACK_POLL_INTERVAL_MS;
+}
 
 export type SyncAction = 'INSERT' | 'UPDATE' | 'DELETE';
 export type SyncStatus = 'connected' | 'syncing' | 'offline' | 'error';
@@ -225,11 +232,20 @@ function notifyStatus(status: SyncStatus, message?: string) {
 }
 
 // --- ENTERPRISE OFFLINE MUTATIONS QUEUE ---
+export type QueuedMutationPayload =
+  | Table
+  | TableSession
+  | TableBooking
+  | Bill
+  | Customer
+  | CafeOrder
+  | { id: string; items?: MenuItem[] };
+
 export interface QueuedMutation {
   id: string;
   type: 'table' | 'session' | 'booking' | 'bill' | 'customer' | 'order' | 'menu';
   action: 'UPSERT' | 'DELETE';
-  payload: any;
+  payload: QueuedMutationPayload;
   timestamp: number;
 }
 
@@ -303,13 +319,14 @@ export function mergeRemoteWithPending<T extends { id: string }>(
 }
 
 // Data Mappers from Supabase snake_case rows to TypeScript models
-function mapRowToTable(row: Record<string, any>): Table {
+function mapRowToTable(row: Record<string, unknown>): Table {
+  const nameStr = String(row.name || '');
   return {
     id: String(row.id),
-    name: String(row.name || ''),
-    shortCode: String(row.short_code || row.name?.slice(0, 2) || 'T1'),
+    name: nameStr,
+    shortCode: String(row.short_code || nameStr.slice(0, 2) || 'T1'),
     type: (row.type as 'pool' | 'snooker') || 'pool',
-    status: (row.status as any) || 'available',
+    status: (row.status as TableStatus) || 'available',
     ratePerHour: Number(row.rate_per_hour) || 240,
     ratePerMinute: row.rate_per_minute !== undefined ? Number(row.rate_per_minute) : Number(((Number(row.rate_per_hour) || 240) / 60).toFixed(2)),
     minMinutes: Number(row.min_minutes) || 0,
@@ -320,7 +337,7 @@ function mapRowToTable(row: Record<string, any>): Table {
   };
 }
 
-function mapRowToSession(row: Record<string, any>): TableSession {
+function mapRowToSession(row: Record<string, unknown>): TableSession {
   let playerNames: string[] = [String(row.customer_name || 'Player 1')];
   let linkedCafeOrderIds: string[] = [];
   let userNotes: string | undefined = row.notes ? String(row.notes) : undefined;
@@ -331,25 +348,25 @@ function mapRowToSession(row: Record<string, any>): TableSession {
 
   if (row.notes && typeof row.notes === 'string' && row.notes.trim().startsWith('{')) {
     try {
-      const parsed = JSON.parse(row.notes);
+      const parsed = JSON.parse(row.notes) as Record<string, unknown>;
       if (parsed && typeof parsed === 'object') {
         if (Array.isArray(parsed.playerNames) && parsed.playerNames.length > 0) {
-          playerNames = parsed.playerNames;
+          playerNames = parsed.playerNames.map(String);
         }
         if (Array.isArray(parsed.linkedCafeOrderIds)) {
-          linkedCafeOrderIds = parsed.linkedCafeOrderIds;
+          linkedCafeOrderIds = parsed.linkedCafeOrderIds.map(String);
         }
         if (parsed.isDeleted) isDeleted = true;
-        if (parsed.deletedAt) deletedAt = parsed.deletedAt;
-        if (parsed.deletedBy) deletedBy = parsed.deletedBy;
-        if (parsed.deleteReason) deleteReason = parsed.deleteReason;
-        userNotes = parsed.notes || undefined;
+        if (parsed.deletedAt) deletedAt = String(parsed.deletedAt);
+        if (parsed.deletedBy) deletedBy = String(parsed.deletedBy);
+        if (parsed.deleteReason) deleteReason = String(parsed.deleteReason);
+        userNotes = parsed.notes ? String(parsed.notes) : undefined;
       }
     } catch {
       // plain text note
     }
   } else if (Array.isArray(row.player_names)) {
-    playerNames = row.player_names;
+    playerNames = row.player_names.map(String);
   }
 
   return {
@@ -378,7 +395,7 @@ function mapRowToSession(row: Record<string, any>): TableSession {
   };
 }
 
-function mapRowToBooking(row: Record<string, any>): TableBooking {
+function mapRowToBooking(row: Record<string, unknown>): TableBooking {
   return {
     id: String(row.id),
     tableId: String(row.table_id || ''),
@@ -390,38 +407,38 @@ function mapRowToBooking(row: Record<string, any>): TableBooking {
     durationMinutes: Number(row.duration_minutes) || 60,
     advanceDeposit: Number(row.advance_deposit) || 0,
     playersCount: Number(row.players_count) || 2,
-    status: (row.status as any) || 'confirmed',
+    status: (row.status as TableBooking['status']) || 'confirmed',
     notes: row.notes ? String(row.notes) : undefined,
     createdAt: String(row.created_at || new Date().toISOString()),
   };
 }
 
-function mapRowToCustomer(row: Record<string, any>): Customer {
+function mapRowToCustomer(row: Record<string, unknown>): Customer {
   return {
     id: String(row.id),
     name: String(row.name || ''),
     phone: String(row.phone || ''),
     email: row.email ? String(row.email) : undefined,
-    tier: (row.tier as any) || 'standard',
+    tier: (row.tier as MembershipTier) || 'standard',
     walletBalance: Number(row.wallet_balance) || 0,
     totalVisits: Number(row.total_visits) || 1,
     totalSpent: Number(row.total_spent) || 0,
-    preferredGame: (row.preferred_game as any) || 'both',
+    preferredGame: (row.preferred_game as Customer['preferredGame']) || 'both',
     memberSince: row.created_at ? getLocalDateString(String(row.created_at)) : getLocalDateString(),
     lastVisit: row.created_at ? getLocalDateString(String(row.created_at)) : getLocalDateString(),
     notes: row.notes ? String(row.notes) : undefined,
   };
 }
 
-function mapRowToBill(row: Record<string, any>): Bill {
-  let items: any[] = [];
+function mapRowToBill(row: Record<string, unknown>): Bill {
+  let items: BillLineItem[] = [];
   let discountReason: string | undefined = row.discount_reason ? String(row.discount_reason) : undefined;
-  let splitDetails: any = undefined;
+  let splitDetails: SplitPaymentShare[] | undefined = undefined;
   let sessionStartTime = String(row.created_at || new Date().toISOString());
   let sessionEndTime = row.settled_at ? String(row.settled_at) : undefined;
   let isManualEntry = false;
   let notes: string | undefined = undefined;
-  let auditLog: any[] = [];
+  let auditLog: BillAuditEntry[] = [];
   let updatedAt: string | undefined = row.updated_at ? String(row.updated_at) : undefined;
   let isDeleted = false;
   let deletedAt: string | undefined = undefined;
@@ -430,43 +447,43 @@ function mapRowToBill(row: Record<string, any>): Bill {
 
   if (row.discount_reason && typeof row.discount_reason === 'string' && row.discount_reason.trim().startsWith('{')) {
     try {
-      const parsed = JSON.parse(row.discount_reason);
+      const parsed = JSON.parse(row.discount_reason) as Record<string, unknown>;
       if (parsed && typeof parsed === 'object') {
-        if (Array.isArray(parsed.items) && parsed.items.length > 0) items = parsed.items;
-        if (parsed.splitDetails) splitDetails = parsed.splitDetails;
-        if (parsed.sessionStartTime) sessionStartTime = parsed.sessionStartTime;
-        if (parsed.sessionEndTime) sessionEndTime = parsed.sessionEndTime;
+        if (Array.isArray(parsed.items) && parsed.items.length > 0) items = parsed.items as BillLineItem[];
+        if (Array.isArray(parsed.splitDetails)) splitDetails = parsed.splitDetails as SplitPaymentShare[];
+        if (parsed.sessionStartTime) sessionStartTime = String(parsed.sessionStartTime);
+        if (parsed.sessionEndTime) sessionEndTime = String(parsed.sessionEndTime);
         if (parsed.isManualEntry) isManualEntry = true;
-        if (parsed.notes) notes = parsed.notes;
-        if (Array.isArray(parsed.auditLog)) auditLog = parsed.auditLog;
+        if (parsed.notes) notes = String(parsed.notes);
+        if (Array.isArray(parsed.auditLog)) auditLog = parsed.auditLog as BillAuditEntry[];
         if (parsed.updatedAt && !updatedAt) updatedAt = String(parsed.updatedAt);
         if (parsed.isDeleted) isDeleted = true;
-        if (parsed.deletedAt) deletedAt = parsed.deletedAt;
-        if (parsed.deletedBy) deletedBy = parsed.deletedBy;
-        if (parsed.deleteReason) deleteReason = parsed.deleteReason;
-        discountReason = parsed.reason || undefined;
+        if (parsed.deletedAt) deletedAt = String(parsed.deletedAt);
+        if (parsed.deletedBy) deletedBy = String(parsed.deletedBy);
+        if (parsed.deleteReason) deleteReason = String(parsed.deleteReason);
+        discountReason = parsed.reason ? String(parsed.reason) : undefined;
       }
     } catch {
       // plain text discount reason
     }
   } else if (typeof row.items === 'string') {
     try {
-      items = JSON.parse(row.items);
+      items = JSON.parse(row.items) as BillLineItem[];
     } catch {
       items = [];
     }
   } else if (Array.isArray(row.items)) {
-    items = row.items;
+    items = row.items as BillLineItem[];
   }
 
   // Fallback if no items saved
   if (items.length === 0) {
     items = [
       {
-        id: `li_${row.id}_table`,
+        id: `li_${String(row.id)}_table`,
         type: 'table_time',
         title: String(row.table_name || 'Table Session'),
-        subtitle: `Table Charge (${row.table_name || 'Session'})`,
+        subtitle: `Table Charge (${String(row.table_name || 'Session')})`,
         quantity: 1,
         unitPrice: Number(row.table_charge) || 0,
         totalPrice: Number(row.table_charge) || 0,
@@ -474,7 +491,7 @@ function mapRowToBill(row: Record<string, any>): Bill {
     ];
     if (Number(row.cafe_charge) > 0) {
       items.push({
-        id: `li_${row.id}_cafe`,
+        id: `li_${String(row.id)}_cafe`,
         type: 'cafe_item',
         title: 'Café & Drinks',
         subtitle: 'Food and beverages tab',
@@ -503,8 +520,8 @@ function mapRowToBill(row: Record<string, any>): Bill {
     discountReason,
     taxGstAmount: Number(row.tax_gst_amount) || 0,
     finalTotal: Number(row.final_total) || 0,
-    status: (row.status as any) || 'settled',
-    paymentMethod: (row.payment_method as any) || 'cash',
+    status: (row.status as Bill['status']) || 'settled',
+    paymentMethod: (row.payment_method as PaymentMethod) || 'cash',
     splitDetails,
     createdAt: String(row.created_at || new Date().toISOString()),
     settledAt: row.settled_at ? String(row.settled_at) : new Date().toISOString(),
@@ -520,8 +537,8 @@ function mapRowToBill(row: Record<string, any>): Bill {
   };
 }
 
-function mapRowToOrder(row: Record<string, any>): CafeOrder {
-  let items: any[] = [];
+function mapRowToOrder(row: Record<string, unknown>): CafeOrder {
+  let items: OrderItem[] = [];
   let isDeleted = false;
   let deletedAt: string | undefined = undefined;
   let deletedBy: string | undefined = undefined;
@@ -531,34 +548,36 @@ function mapRowToOrder(row: Record<string, any>): CafeOrder {
 
   if (typeof row.items === 'string') {
     try {
-      const parsed = JSON.parse(row.items);
+      const parsed = JSON.parse(row.items) as Record<string, unknown> | OrderItem[];
       if (parsed && typeof parsed === 'object') {
-        if (Array.isArray(parsed.items)) items = parsed.items;
+        if (!Array.isArray(parsed) && Array.isArray(parsed.items)) items = parsed.items as OrderItem[];
         else if (Array.isArray(parsed)) items = parsed;
-        if (parsed.isDeleted) isDeleted = true;
-        if (parsed.deletedAt) deletedAt = parsed.deletedAt;
-        if (parsed.deletedBy) deletedBy = parsed.deletedBy;
-        if (parsed.deleteReason) deleteReason = parsed.deleteReason;
-        if (parsed.billId) billId = parsed.billId;
-        if (parsed.servedAt) servedAt = parsed.servedAt;
+        if (!Array.isArray(parsed)) {
+          if (parsed.isDeleted) isDeleted = true;
+          if (parsed.deletedAt) deletedAt = String(parsed.deletedAt);
+          if (parsed.deletedBy) deletedBy = String(parsed.deletedBy);
+          if (parsed.deleteReason) deleteReason = String(parsed.deleteReason);
+          if (parsed.billId) billId = String(parsed.billId);
+          if (parsed.servedAt) servedAt = String(parsed.servedAt);
+        }
       }
     } catch {
       items = [];
     }
   } else if (Array.isArray(row.items)) {
-    items = row.items;
+    items = row.items as OrderItem[];
   }
 
   return {
     id: String(row.id),
     orderNumber: String(row.order_number || ''),
-    destination: (row.destination as any) || 'table',
+    destination: (row.destination as OrderDestination) || 'table',
     tableId: row.table_id ? String(row.table_id) : undefined,
     tableName: row.table_name ? String(row.table_name) : undefined,
     customerName: String(row.customer_name || 'Guest'),
     items,
     subtotal: Number(row.subtotal) || 0,
-    status: (row.status as any) || 'pending',
+    status: (row.status as KitchenStatus) || 'pending',
     isBilled: Boolean(row.is_billed),
     billId,
     servedAt,
@@ -1401,7 +1420,8 @@ export const dbService = {
             if (error) throw error;
           }
         } else if (item.type === 'menu') {
-          const menuItems = Array.isArray(item.payload?.items) ? item.payload.items : [];
+          const payloadObj = item.payload as { id: string; items?: MenuItem[] };
+          const menuItems = Array.isArray(payloadObj?.items) ? payloadObj.items : [];
           const { error } = await supabase.from('orders').upsert({
             id: '__TCN_MENU_CONFIG__',
             order_number: 'CONFIG-MENU',

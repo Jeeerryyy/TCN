@@ -73,8 +73,9 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
         setErrorMessage(res.error || 'Failed to delete record.');
         toastError(res.error || 'Deletion failed', 'Action Rejected');
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'An unexpected error occurred.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'An unexpected error occurred.';
+      setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
     }

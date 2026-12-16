@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useMemo } from '
 import { Table, TableSession, TableStatus, TableBooking } from '../types/table.types';
 import { INITIAL_TABLES, INITIAL_SESSIONS, INITIAL_BOOKINGS } from '../data/initialTables';
 import { loadFromStorage, saveToStorage, clearBookingsStorage } from '../utils/storage';
-import { dbService, mergeRemoteWithPending } from '../services/db';
+import { dbService, mergeRemoteWithPending, getAdaptivePollMs } from '../services/db';
 import { useAuth } from './AuthContext';
 import { generateEntityId } from '../utils/formatters';
 
@@ -147,8 +147,24 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Initial fetch on mount
     syncFromCloud();
 
-    // Background cloud polling every 4 seconds to guarantee multi-device sync
-    const pollTimer = setInterval(syncFromCloud, 4000);
+    // Adaptive cloud sync: 20s pulse while Realtime WebSocket is live, 4s fallback otherwise
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleNext = () => {
+      pollTimer = setTimeout(() => {
+        if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+          syncFromCloud();
+        }
+        scheduleNext();
+      }, getAdaptivePollMs());
+    };
+    scheduleNext();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') syncFromCloud();
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibility);
+    }
 
     // Listen to live table changes
     const unsubTable = dbService.onTableChange((tbl, action) => {
@@ -202,7 +218,8 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
 
     return () => {
-      clearInterval(pollTimer);
+      if (pollTimer) clearTimeout(pollTimer);
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', handleVisibility);
       unsubRealtime();
       unsubTable();
       unsubSession();

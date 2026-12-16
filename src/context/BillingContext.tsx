@@ -9,7 +9,7 @@ import { useAuth } from './AuthContext';
 import { calculateElapsedSeconds, calculateSessionCharge } from '../utils/timer';
 import { formatTimeOnly, getLocalDateString, generateEntityId, computeNextInvoiceNumber } from '../utils/formatters';
 import { MEMBERSHIP_BENEFITS } from '../data/initialCustomers';
-import { dbService, mergeRemoteWithPending } from '../services/db';
+import { dbService, mergeRemoteWithPending, getAdaptivePollMs } from '../services/db';
 
 export interface SettleSessionOptions {
   tableId: string;
@@ -203,8 +203,23 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     // Initial fetch on mount
     syncBillsFromCloud();
 
-    // Background cloud polling every 4 seconds to guarantee multi-device live sync
-    const pollTimer = setInterval(syncBillsFromCloud, 4000);
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleNext = () => {
+      pollTimer = setTimeout(() => {
+        if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+          syncBillsFromCloud();
+        }
+        scheduleNext();
+      }, getAdaptivePollMs());
+    };
+    scheduleNext();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') syncBillsFromCloud();
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibility);
+    }
 
     // Listen to live bill settlements and deletions (Staff POS settlements streaming to Admin)
     const unsubBill = dbService.onBillChange((bill, action) => {
@@ -238,7 +253,8 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
 
     return () => {
-      clearInterval(pollTimer);
+      if (pollTimer) clearTimeout(pollTimer);
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', handleVisibility);
       unsubBill();
     };
   }, [currentUser?.id]);

@@ -354,7 +354,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
                 <XAxis dataKey="label" stroke="#8B8D98" fontSize={11} tickLine={false} />
                 <YAxis stroke="#8B8D98" fontSize={11} tickLine={false} tickFormatter={(val) => `₹${val}`} />
                 <Tooltip
-                  formatter={(val: any) => [formatINR(Number(val) || 0), 'Settled Revenue']}
+                  formatter={(val) => [formatINR(Number(val) || 0), 'Settled Revenue']}
                   labelFormatter={(lbl) => `Date: ${lbl}`}
                   contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '11px' }}
                 />
@@ -407,7 +407,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
                 <XAxis dataKey="name" stroke="#8B8D98" fontSize={11} tickLine={false} />
                 <YAxis stroke="#8B8D98" fontSize={11} tickLine={false} tickFormatter={(val) => `${val}h`} />
                 <Tooltip
-                  formatter={(val: any) => [`${val} Hours`, 'Game Playtime']}
+                  formatter={(val) => [`${val ?? 0} Hours`, 'Game Playtime']}
                   contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '11px' }}
                 />
                 <Bar dataKey="hours" radius={[6, 6, 0, 0]} barSize={tableChartMode === 'individual' ? 28 : 48}>
@@ -444,7 +444,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
                 <XAxis type="number" stroke="#8B8D98" fontSize={11} tickLine={false} tickFormatter={(val) => `₹${val}`} />
                 <YAxis dataKey="name" type="category" stroke="#8B8D98" fontSize={11} tickLine={false} width={90} />
                 <Tooltip
-                  formatter={(val: any) => [formatINR(Number(val) || 0), 'Total Share']}
+                  formatter={(val) => [formatINR(Number(val) || 0), 'Total Share']}
                   contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '11px' }}
                 />
                 <Bar dataKey="value" radius={[0, 6, 6, 0]} barSize={28}>
@@ -474,7 +474,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
                 <XAxis dataKey="label" stroke="#8B8D98" fontSize={10} tickLine={false} interval={1} />
                 <YAxis stroke="#8B8D98" fontSize={11} tickLine={false} />
                 <Tooltip
-                  formatter={(val: any, name: any) => [val, name === 'sessions' ? 'Game / Ticket Count' : 'Total Revenue']}
+                  formatter={(val, name) => [val ?? 0, name === 'sessions' ? 'Game / Ticket Count' : 'Total Revenue']}
                   contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '11px' }}
                 />
                 <Bar dataKey="sessions" fill="#3C16D5" radius={[4, 4, 0, 0]} barSize={16} />

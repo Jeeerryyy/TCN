@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/01-characterization-utils.test.mjs tests/02-service-and-db-bugs.test.mjs",
+    "test:e2e": "node --test tests/03-contexts-e2e-edge.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",

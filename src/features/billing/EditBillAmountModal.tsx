@@ -82,8 +82,9 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
         setErrorMessage(res.error || 'Failed to update bill amount.');
         toastError(res.error || 'Update failed', 'Action Rejected');
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'An unexpected error occurred.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'An unexpected error occurred.';
+      setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
     }

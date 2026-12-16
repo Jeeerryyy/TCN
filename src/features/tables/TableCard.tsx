@@ -74,19 +74,20 @@ export const TableCard: React.FC<TableCardProps> = ({
   }, [session, sessions, table.id]);
 
   // Dynamic recalculation triggered by tickCounter
+  const sessionRatePerHour = session?.ratePerHour;
+  const sessionRatePerMinute = session?.ratePerMinute;
   const { elapsedSeconds, liveCharge, billedMinutes, ratePerMinute } = useMemo(() => {
     const tableRatePerMinute = table.ratePerMinute ?? Number((table.ratePerHour / 60).toFixed(2));
     if (!session) return { elapsedSeconds: 0, liveCharge: 0, billedMinutes: 0, ratePerMinute: tableRatePerMinute };
     const secs = calculateElapsedSeconds(session);
-    const { billedMinutes, amount, ratePerMinute } = calculateSessionCharge(
+    const { billedMinutes: mins, amount, ratePerMinute: computedRate } = calculateSessionCharge(
       secs,
-      session.ratePerHour,
+      sessionRatePerHour ?? table.ratePerHour,
       table.minMinutes,
-      session.ratePerMinute
+      sessionRatePerMinute
     );
-    return { elapsedSeconds: secs, liveCharge: amount, billedMinutes, ratePerMinute };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, tickCounter, table.minMinutes, table.ratePerHour, session?.ratePerMinute]);
+    return { elapsedSeconds: secs, liveCharge: amount, billedMinutes: mins, ratePerMinute: computedRate };
+  }, [session, tickCounter, table.minMinutes, table.ratePerHour, sessionRatePerHour, sessionRatePerMinute]);
 
   const [isCafeModalOpen, setIsCafeModalOpen] = useState(false);
 

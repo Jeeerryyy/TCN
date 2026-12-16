@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { Customer, WalletTransaction, MembershipTier } from '../types/customer.types';
 import { INITIAL_CUSTOMERS } from '../data/initialCustomers';
 import { loadFromStorage, saveToStorage, clearCustomersStorage } from '../utils/storage';
-import { dbService, mergeRemoteWithPending } from '../services/db';
+import { dbService, mergeRemoteWithPending, getAdaptivePollMs } from '../services/db';
 import { useAuth } from './AuthContext';
 import { getLocalDateString, generateEntityId } from '../utils/formatters';
 
@@ -36,7 +36,7 @@ interface CustomerContextType {
 const CustomerContext = createContext<CustomerContextType | undefined>(undefined);
 
 export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, isAdmin } = useAuth();
   const [customers, setCustomers] = useState<Customer[]>(() =>
     loadFromStorage('customers', INITIAL_CUSTOMERS)
   );
@@ -80,8 +80,23 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     // Initial fetch from cloud on mount
     syncCustomersFromCloud();
 
-    // Background cloud polling every 4 seconds to guarantee multi-device live sync
-    const pollTimer = setInterval(syncCustomersFromCloud, 4000);
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleNext = () => {
+      pollTimer = setTimeout(() => {
+        if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+          syncCustomersFromCloud();
+        }
+        scheduleNext();
+      }, getAdaptivePollMs());
+    };
+    scheduleNext();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') syncCustomersFromCloud();
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibility);
+    }
 
     // Listen to live customer changes
     const unsubCustomer = dbService.onCustomerChange((cust, action) => {
@@ -108,7 +123,8 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
 
     return () => {
-      clearInterval(pollTimer);
+      if (pollTimer) clearTimeout(pollTimer);
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', handleVisibility);
       unsubCustomer();
     };
   }, [currentUser?.id]);
@@ -253,6 +269,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const clearAllCustomers = () => {
+    if (!isAdmin) return;
     setCustomers([]);
     setWalletTransactions([]);
     clearCustomersStorage();

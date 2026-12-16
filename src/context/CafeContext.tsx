@@ -3,7 +3,7 @@ import { MenuItem, CafeOrder, OrderItem, KitchenStatus } from '../types/cafe.typ
 import { INITIAL_MENU_ITEMS, INITIAL_ORDERS } from '../data/initialMenu';
 import { loadFromStorage, saveToStorage } from '../utils/storage';
 import { useTables } from './TableContext';
-import { dbService, mergeRemoteWithPending } from '../services/db';
+import { dbService, mergeRemoteWithPending, getAdaptivePollMs } from '../services/db';
 import { useAuth } from './AuthContext';
 import { generateEntityId } from '../utils/formatters';
 
@@ -121,8 +121,23 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Initial mount sync
     syncFromCloud();
 
-    // Background 4-second cloud polling across all devices
-    const pollTimer = setInterval(syncFromCloud, 4000);
+    let pollTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleNext = () => {
+      pollTimer = setTimeout(() => {
+        if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+          syncFromCloud();
+        }
+        scheduleNext();
+      }, getAdaptivePollMs());
+    };
+    scheduleNext();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') syncFromCloud();
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibility);
+    }
 
     // Listen to live cafe orders
     const unsubOrder = dbService.onOrderChange((order, action) => {
@@ -157,7 +172,8 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     return () => {
-      clearInterval(pollTimer);
+      if (pollTimer) clearTimeout(pollTimer);
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', handleVisibility);
       unsubOrder();
       unsubMenu();
     };

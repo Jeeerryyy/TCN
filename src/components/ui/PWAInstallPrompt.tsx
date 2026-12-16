@@ -21,7 +21,7 @@ export const PWAInstallPrompt: React.FC = () => {
 
     // Check if running in standalone mode (already installed)
     const isStandalone =
-      (window.navigator as any).standalone === true ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
       window.matchMedia('(display-mode: standalone)').matches;
 
     if (isStandalone) {

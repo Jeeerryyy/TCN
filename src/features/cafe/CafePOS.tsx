@@ -149,7 +149,7 @@ export const CafePOS: React.FC = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {unbilledStandaloneOrders.map((order) => {
-                    const statusBadgeVariant =
+                    const statusBadgeVariant: 'emerald' | 'amber' | 'blue' | 'slate' =
                       order.status === 'ready'
                         ? 'emerald'
                         : order.status === 'cooking'
@@ -170,7 +170,7 @@ export const CafePOS: React.FC = () => {
                                 <span className="font-mono font-bold text-sm text-[#000000]">
                                   {order.orderNumber}
                                 </span>
-                                <Badge variant={statusBadgeVariant as any} size="sm">
+                                <Badge variant={statusBadgeVariant} size="sm">
                                   {order.status.toUpperCase()}
                                 </Badge>
                               </div>
