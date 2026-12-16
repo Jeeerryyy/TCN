@@ -1,4 +1,7 @@
-const apiKey = '21st_sk_c360c7d58ac50b46e207c498034ff02708821ce103786113c8038ee8dc6301ef';
+const apiKey = process.env.TWENTYFIRST_API_KEY || '';
+if (!apiKey) {
+  throw new Error('TWENTYFIRST_API_KEY environment variable is required.');
+}
 
 async function call21st(method, params = {}) {
   const res = await fetch('https://21st.dev/api/mcp', {
