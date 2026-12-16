@@ -6,6 +6,7 @@ import { Customer } from '../types/customer.types';
 import { Bill } from '../types/billing.types';
 import { CafeOrder, MenuItem } from '../types/cafe.types';
 import { INITIAL_TABLES } from '../data/initialTables';
+import { logger } from '../utils/logger';
 
 export type SyncAction = 'INSERT' | 'UPDATE' | 'DELETE';
 export type SyncStatus = 'connected' | 'syncing' | 'offline' | 'error';
@@ -691,9 +692,13 @@ export const dbService = {
       return;
     }
     try {
-      await supabase.from('game_tables').delete().eq('id', tableId);
+      const { error } = await supabase.from('game_tables').delete().eq('id', tableId);
+      if (error) {
+        logger.warn('DB Sync', 'Table delete error, queued offline', error.message);
+        enqueueOfflineMutation({ type: 'table', action: 'DELETE', payload: { id: tableId } });
+      }
     } catch (e) {
-      console.warn('[DB Sync] Table delete deferred, queued offline:', e);
+      logger.warn('DB Sync', 'Table delete deferred, queued offline', e);
       enqueueOfflineMutation({ type: 'table', action: 'DELETE', payload: { id: tableId } });
     }
   },
@@ -754,9 +759,13 @@ export const dbService = {
       return;
     }
     try {
-      await supabase.from('game_sessions').delete().eq('id', sessionId);
+      const { error } = await supabase.from('game_sessions').delete().eq('id', sessionId);
+      if (error) {
+        logger.warn('DB Sync', 'Session delete error, queued offline', error.message);
+        enqueueOfflineMutation({ type: 'session', action: 'DELETE', payload: { id: sessionId } });
+      }
     } catch (e) {
-      console.warn('[DB Sync] Session delete deferred, queued offline:', e);
+      logger.warn('DB Sync', 'Session delete deferred, queued offline', e);
       enqueueOfflineMutation({ type: 'session', action: 'DELETE', payload: { id: sessionId } });
     }
   },
@@ -803,9 +812,13 @@ export const dbService = {
       return;
     }
     try {
-      await supabase.from('bookings').delete().eq('id', bookingId);
+      const { error } = await supabase.from('bookings').delete().eq('id', bookingId);
+      if (error) {
+        logger.warn('DB Sync', 'Booking delete error, queued offline', error.message);
+        enqueueOfflineMutation({ type: 'booking', action: 'DELETE', payload: { id: bookingId } });
+      }
     } catch (e) {
-      console.warn('[DB Sync] Booking delete deferred, queued offline:', e);
+      logger.warn('DB Sync', 'Booking delete deferred, queued offline', e);
       enqueueOfflineMutation({ type: 'booking', action: 'DELETE', payload: { id: bookingId } });
     }
   },
@@ -814,9 +827,12 @@ export const dbService = {
     const supabase = getSupabaseClient();
     if (!supabase) return;
     try {
-      await supabase.from('bookings').delete().neq('id', 'non_existent_key');
+      const { error } = await supabase.from('bookings').delete().neq('id', 'non_existent_key');
+      if (error) {
+        logger.warn('DB Sync', 'Clear bookings remote error', error.message);
+      }
     } catch (e) {
-      console.warn('[DB Sync] Clear bookings deferred:', e);
+      logger.warn('DB Sync', 'Clear bookings deferred', e);
     }
   },
 
@@ -879,9 +895,13 @@ export const dbService = {
       return;
     }
     try {
-      await supabase.from('bills').delete().eq('id', billId);
+      const { error } = await supabase.from('bills').delete().eq('id', billId);
+      if (error) {
+        logger.warn('DB Sync', 'Bill delete error, queued offline', error.message);
+        enqueueOfflineMutation({ type: 'bill', action: 'DELETE', payload: { id: billId } });
+      }
     } catch (e) {
-      console.warn('[DB Sync] Bill delete deferred, queued offline:', e);
+      logger.warn('DB Sync', 'Bill delete deferred, queued offline', e);
       enqueueOfflineMutation({ type: 'bill', action: 'DELETE', payload: { id: billId } });
     }
   },
@@ -891,9 +911,12 @@ export const dbService = {
     const supabase = getSupabaseClient();
     if (!supabase) return;
     try {
-      await supabase.from('bills').delete().neq('id', 'non_existent_key');
+      const { error } = await supabase.from('bills').delete().neq('id', 'non_existent_key');
+      if (error) {
+        logger.warn('DB Sync', 'Clear bills remote error', error.message);
+      }
     } catch (e) {
-      console.warn('[DB Sync] Clear bills deferred:', e);
+      logger.warn('DB Sync', 'Clear bills deferred', e);
     }
   },
 
@@ -906,7 +929,7 @@ export const dbService = {
       return;
     }
     try {
-      await supabase.from('customers').upsert({
+      const { error } = await supabase.from('customers').upsert({
         id: customer.id,
         name: customer.name,
         phone: customer.phone,
@@ -918,8 +941,12 @@ export const dbService = {
         preferred_game: customer.preferredGame,
         notes: customer.notes || null,
       });
+      if (error) {
+        logger.warn('DB Sync', 'Customer sync error, queued offline', error.message);
+        enqueueOfflineMutation({ type: 'customer', action: 'UPSERT', payload: customer });
+      }
     } catch (e) {
-      console.warn('[DB Sync] Customer sync deferred, queued offline:', e);
+      logger.warn('DB Sync', 'Customer sync deferred, queued offline', e);
       enqueueOfflineMutation({ type: 'customer', action: 'UPSERT', payload: customer });
     }
   },
@@ -932,9 +959,13 @@ export const dbService = {
       return;
     }
     try {
-      await supabase.from('customers').delete().eq('id', customerId);
+      const { error } = await supabase.from('customers').delete().eq('id', customerId);
+      if (error) {
+        logger.warn('DB Sync', 'Customer delete error, queued offline', error.message);
+        enqueueOfflineMutation({ type: 'customer', action: 'DELETE', payload: { id: customerId } });
+      }
     } catch (e) {
-      console.warn('[DB Sync] Customer delete deferred, queued offline:', e);
+      logger.warn('DB Sync', 'Customer delete deferred, queued offline', e);
       enqueueOfflineMutation({ type: 'customer', action: 'DELETE', payload: { id: customerId } });
     }
   },
@@ -943,9 +974,12 @@ export const dbService = {
     const supabase = getSupabaseClient();
     if (!supabase) return;
     try {
-      await supabase.from('customers').delete().neq('id', 'non_existent_key');
+      const { error } = await supabase.from('customers').delete().neq('id', 'non_existent_key');
+      if (error) {
+        logger.warn('DB Sync', 'Clear customers remote error', error.message);
+      }
     } catch (e) {
-      console.warn('[DB Sync] Clear customers deferred:', e);
+      logger.warn('DB Sync', 'Clear customers deferred', e);
     }
   },
 
@@ -968,7 +1002,7 @@ export const dbService = {
         servedAt: order.servedAt || null,
       };
 
-      await supabase.from('orders').upsert({
+      const { error } = await supabase.from('orders').upsert({
         id: order.id,
         order_number: order.orderNumber,
         destination: order.destination,
@@ -981,8 +1015,12 @@ export const dbService = {
         is_billed: order.isBilled,
         created_at: order.createdAt,
       });
+      if (error) {
+        logger.warn('DB Sync', 'Order sync error, queued offline', error.message);
+        enqueueOfflineMutation({ type: 'order', action: 'UPSERT', payload: order });
+      }
     } catch (e) {
-      console.warn('[DB Sync] Order sync deferred, queued offline:', e);
+      logger.warn('DB Sync', 'Order sync deferred, queued offline', e);
       enqueueOfflineMutation({ type: 'order', action: 'UPSERT', payload: order });
     }
   },
@@ -995,9 +1033,13 @@ export const dbService = {
       return;
     }
     try {
-      await supabase.from('orders').delete().eq('id', orderId);
+      const { error } = await supabase.from('orders').delete().eq('id', orderId);
+      if (error) {
+        logger.warn('DB Sync', 'Order delete error, queued offline', error.message);
+        enqueueOfflineMutation({ type: 'order', action: 'DELETE', payload: { id: orderId } });
+      }
     } catch (e) {
-      console.warn('[DB Sync] Order delete deferred, queued offline:', e);
+      logger.warn('DB Sync', 'Order delete deferred, queued offline', e);
       enqueueOfflineMutation({ type: 'order', action: 'DELETE', payload: { id: orderId } });
     }
   },
