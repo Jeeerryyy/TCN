@@ -2,10 +2,10 @@
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-// Default live Supabase credentials for project ruzdhrnltaftxtkgymtk
-export const DEFAULT_SUPABASE_PROJECT_ID = 'ruzdhrnltaftxtkgymtk';
-export const DEFAULT_SUPABASE_URL = 'https://ruzdhrnltaftxtkgymtk.supabase.co';
-export const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_EdKudDk0zJLXpoPa9v5z4g__BP7nnBP';
+// Supabase connection must come from environment variables (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY) or runtime settings
+export const DEFAULT_SUPABASE_PROJECT_ID = '';
+export const DEFAULT_SUPABASE_URL = '';
+export const DEFAULT_SUPABASE_ANON_KEY = '';
 
 // Environment variables or localStorage runtime overrides
 const getSupabaseConfig = () => {
@@ -29,8 +29,8 @@ const getSupabaseConfig = () => {
     // Ignore in non-browser env
   }
 
-  const url = localUrl || envUrl || DEFAULT_SUPABASE_URL;
-  const key = localKey || envKey || DEFAULT_SUPABASE_ANON_KEY;
+  const url = (localUrl || envUrl || '').trim();
+  const key = (localKey || envKey || '').trim();
 
   const isConfigured =
     url.length > 0 &&
@@ -110,7 +110,7 @@ export const testDatabaseConnection = async (
         return {
           success: true,
           latencyMs,
-          message: `Connected to Supabase project ruzdhrnltaftxtkgymtk successfully (${latencyMs}ms)! Database online and syncing.`,
+          message: `Connected to Supabase database successfully (${latencyMs}ms)! Database online and syncing.`,
         };
       }
       return {

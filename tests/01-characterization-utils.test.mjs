@@ -198,11 +198,9 @@ describe('Phase 3.2: Known Bug Reproductions (Expected-Fail Static/Client Suite)
     });
   });
 
-  test('EXPECTED-FAIL [F-01]: supabaseClient does not hardcode live production project credentials', async (t) => {
-    await expectBugFailure(t, 'F-01', 'Live prod Supabase URL and anon key hardcoded in client module', () => {
-      assert.equal(supaMod.mod.DEFAULT_SUPABASE_PROJECT_ID, '', 'Prod project ID must come from env');
-      assert.equal(supaMod.mod.DEFAULT_SUPABASE_ANON_KEY, '', 'Prod anon key must come from env');
-    });
+  test('FIXED [F-01]: supabaseClient does not hardcode live production project credentials', () => {
+    assert.equal(supaMod.mod.DEFAULT_SUPABASE_PROJECT_ID, '', 'Prod project ID must come from env');
+    assert.equal(supaMod.mod.DEFAULT_SUPABASE_ANON_KEY, '', 'Prod anon key must come from env');
   });
 
   test('FIXED [F-04]: repo config and helper scripts contain zero hardcoded 21st_sk secrets', () => {
