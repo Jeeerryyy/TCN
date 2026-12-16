@@ -27,6 +27,30 @@ let currentSyncStatus: SyncStatus = 'offline';
 let realtimeChannel: ReturnType<NonNullable<ReturnType<typeof getSupabaseClient>>['channel']> | null = null;
 let broadcastChannel: BroadcastChannel | null = null;
 let billsTableSupportsUpdatedAt: boolean | null = null;
+let billsProbeCheckedAt = 0;
+let tablesExtendedColumnsSupported: boolean | null = null;
+let tablesProbeCheckedAt = 0;
+const SCHEMA_PROBE_TTL_MS = 5 * 60_000;
+
+function buildTableUpsertPayload(table: Table, includeExtended: boolean): Record<string, unknown> {
+  const row: Record<string, unknown> = {
+    id: table.id,
+    name: table.name,
+    type: table.type,
+    status: table.status,
+    rate_per_hour: table.ratePerHour,
+    size: table.size,
+    cloth_color: table.clothColor,
+  };
+  if (includeExtended) {
+    row.short_code = table.shortCode;
+    row.rate_per_minute = table.ratePerMinute;
+    row.min_minutes = table.minMinutes ?? 0;
+    row.current_session_id = table.currentSessionId || null;
+    row.location_zone = table.locationZone || null;
+  }
+  return row;
+}
 
 function buildBillUpsertPayload(bill: Bill, includeUpdatedAt: boolean): Record<string, unknown> {
   // Pack extended bill metadata safely into discount_reason JSON for PostgREST schema compatibility
@@ -627,15 +651,27 @@ export const dbService = {
       return;
     }
     try {
-      const { error } = await supabase.from('game_tables').upsert({
-        id: table.id,
-        name: table.name,
-        type: table.type,
-        status: table.status,
-        rate_per_hour: table.ratePerHour,
-        size: table.size,
-        cloth_color: table.clothColor,
-      });
+      const probeExpired = Date.now() - tablesProbeCheckedAt > SCHEMA_PROBE_TTL_MS;
+      const includeExtended = tablesExtendedColumnsSupported !== false || probeExpired;
+      let { error } = await supabase
+        .from('game_tables')
+        .upsert(buildTableUpsertPayload(table, includeExtended));
+
+      if (
+        error &&
+        includeExtended &&
+        (error.code === 'PGRST204' || error.message?.includes('schema cache') || error.message?.includes('column'))
+      ) {
+        tablesExtendedColumnsSupported = false;
+        tablesProbeCheckedAt = Date.now();
+        const retry = await supabase
+          .from('game_tables')
+          .upsert(buildTableUpsertPayload(table, false));
+        error = retry.error;
+      } else if (!error && includeExtended) {
+        tablesExtendedColumnsSupported = true;
+        tablesProbeCheckedAt = Date.now();
+      }
 
       if (error) {
         console.warn('[DB Sync] Table upsert error, queued offline:', error.message);
@@ -793,7 +829,8 @@ export const dbService = {
       return { success: true, queuedOffline: true };
     }
     try {
-      const includeUpdatedAtCol = billsTableSupportsUpdatedAt !== false;
+      const billProbeExpired = Date.now() - billsProbeCheckedAt > SCHEMA_PROBE_TTL_MS;
+      const includeUpdatedAtCol = billsTableSupportsUpdatedAt !== false || billProbeExpired;
       let { error } = await supabase
         .from('bills')
         .upsert(buildBillUpsertPayload(bill, includeUpdatedAtCol));
@@ -805,12 +842,14 @@ export const dbService = {
         (error.message?.includes('updated_at') || error.code === 'PGRST204')
       ) {
         billsTableSupportsUpdatedAt = false;
+        billsProbeCheckedAt = Date.now();
         const retry = await supabase
           .from('bills')
           .upsert(buildBillUpsertPayload(bill, false));
         error = retry.error;
       } else if (!error && includeUpdatedAtCol && bill.updatedAt) {
         billsTableSupportsUpdatedAt = true;
+        billsProbeCheckedAt = Date.now();
       }
 
       if (error) {

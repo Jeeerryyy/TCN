@@ -300,9 +300,16 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setSessions((prev) =>
       prev.map((s) => (s.id === active.id ? updatedSession : s))
     );
-    setTables((prev) =>
-      prev.map((t) => (t.id === tableId ? { ...t, status: 'paused' } : t))
-    );
+    const targetTable = tables.find((t) => t.id === tableId);
+    const updatedTable: Table | undefined = targetTable
+      ? { ...targetTable, status: 'paused', currentSessionId: active.id }
+      : undefined;
+    if (updatedTable) {
+      setTables((prev) =>
+        prev.map((t) => (t.id === tableId ? updatedTable : t))
+      );
+      dbService.syncTable(updatedTable);
+    }
     dbService.syncSession(updatedSession);
   };
 
@@ -324,9 +331,16 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setSessions((prev) =>
       prev.map((s) => (s.id === active.id ? updatedSession : s))
     );
-    setTables((prev) =>
-      prev.map((t) => (t.id === tableId ? { ...t, status: 'occupied' } : t))
-    );
+    const targetTable = tables.find((t) => t.id === tableId);
+    const updatedTable: Table | undefined = targetTable
+      ? { ...targetTable, status: 'occupied', currentSessionId: active.id }
+      : undefined;
+    if (updatedTable) {
+      setTables((prev) =>
+        prev.map((t) => (t.id === tableId ? updatedTable : t))
+      );
+      dbService.syncTable(updatedTable);
+    }
     dbService.syncSession(updatedSession);
   };
 
