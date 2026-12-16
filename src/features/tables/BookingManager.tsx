@@ -25,6 +25,7 @@ import { useCustomers } from '../../context/CustomerContext';
 import { CustomerAutoSuggestInput } from '../../components/ui/CustomerAutoSuggestInput';
 import { KnownCustomerSummary } from '../../hooks/useCustomerLookup';
 import { exportBookingsToCSV, exportBookingsToPDF } from '../../utils/exportBookings';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 export const BookingManager: React.FC = () => {
   const {
@@ -132,6 +133,8 @@ export const BookingManager: React.FC = () => {
     setIsAddModalOpen(false);
     closeNewBookingModal();
   };
+
+  useEscapeKey(isModalOpen, handleCloseModal);
 
   // Sync when opened externally via global footer CTA
   React.useEffect(() => {

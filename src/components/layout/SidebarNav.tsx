@@ -186,7 +186,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
   const navContent = (
     <>
-      <nav aria-label="Workspace Sections" className="p-3 sm:p-4 flex-1 space-y-5 overflow-y-auto">
+      <nav aria-label="Workspace Sections" className="p-2.5 sm:p-3 flex-1 min-h-0 space-y-3 overflow-y-auto">
         {/* Operations Section */}
         <div className="space-y-0.5">
           <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#60646C] px-3 mb-1.5">
@@ -197,8 +197,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
         {/* Management Section (Admin Only) */}
         {isAdmin && (
-          <div className="space-y-0.5 pt-3 border-t border-[#B9BBC6]/50">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#60646C] px-3 mb-1.5">
+          <div className="space-y-0.5 pt-2.5 border-t border-[#B9BBC6]/50">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#60646C] px-3 mb-1">
               Management
             </div>
             {managementItems.map(renderNavItem)}
@@ -207,8 +207,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
         {/* System Settings Section (Admin Only) */}
         {isAdmin && (
-          <div className="space-y-0.5 pt-3 border-t border-[#B9BBC6]/50">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#60646C] px-3 mb-1.5">
+          <div className="space-y-0.5 pt-2.5 border-t border-[#B9BBC6]/50">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#60646C] px-3 mb-1">
               Settings
             </div>
             {settingsItems.map(renderNavItem)}
@@ -270,7 +270,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   return (
     <>
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden md:flex w-60 bg-[#FFFFFF] border-r border-[#B9BBC6] flex-col shrink-0 select-none z-10">
+      <aside className="hidden md:flex w-60 bg-[#FFFFFF] border-r border-[#B9BBC6] flex-col shrink-0 overflow-hidden select-none z-10">
         {navContent}
       </aside>
 

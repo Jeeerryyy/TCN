@@ -322,18 +322,19 @@ export const TableCard: React.FC<TableCardProps> = ({
           )}
         </div>
 
-        {/* Action Controls (Brex 40px primary CTA + 31px secondary buttons) */}
+        {/* Action Controls: 2-up secondary controls + full-width café & settle CTAs */}
         <div className="pt-3 border-t border-[#B9BBC6]">
           {session ? (
             <div className="space-y-2">
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {session.status === 'active' ? (
                   <Button
                     variant="secondary"
                     size="sm"
                     onClick={() => pauseSession(table.id)}
-                    icon={<Pause className="w-3.5 h-3.5 text-[#FFA500]" />}
+                    icon={<Pause className="w-3.5 h-3.5 text-[#C44200]" aria-hidden="true" />}
                     title="Pause timer"
+                    className="w-full"
                   >
                     Pause
                   </Button>
@@ -342,34 +343,42 @@ export const TableCard: React.FC<TableCardProps> = ({
                     variant="primary"
                     size="sm"
                     onClick={() => resumeSession(table.id)}
-                    icon={<Play className="w-3.5 h-3.5 fill-white" />}
+                    icon={<Play className="w-3.5 h-3.5 fill-white" aria-hidden="true" />}
                     title="Resume timer"
+                    className="w-full"
                   >
                     Resume
                   </Button>
                 )}
 
                 <Button
-                  variant={totalCafeItemsCount > 0 ? "secondary" : "secondary"}
-                  size="sm"
-                  onClick={() => setIsCafeModalOpen(true)}
-                  icon={<Utensils className={`w-3.5 h-3.5 ${totalCafeItemsCount > 0 ? 'text-[#FF5900]' : 'text-[#15191E]'}`} />}
-                  title="View, add, or edit café items attached to this table"
-                  className={totalCafeItemsCount > 0 ? "border-[#FF5900]/40 bg-[#FFF4ED] text-[#FF5900] font-semibold" : ""}
-                >
-                  Café Items{totalCafeItemsCount > 0 ? ` (${totalCafeItemsCount})` : ''}
-                </Button>
-
-                <Button
                   variant="secondary"
                   size="sm"
                   onClick={() => onTransfer(table)}
-                  icon={<ArrowRightLeft className="w-3.5 h-3.5 text-[#15191E]" />}
+                  icon={<ArrowRightLeft className="w-3.5 h-3.5 text-[#15191E]" aria-hidden="true" />}
                   title="Transfer game to another table"
+                  className="w-full"
                 >
                   Shift
                 </Button>
               </div>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setIsCafeModalOpen(true)}
+                icon={<Utensils className={`w-3.5 h-3.5 ${totalCafeItemsCount > 0 ? 'text-[#C44200]' : 'text-[#15191E]'}`} aria-hidden="true" />}
+                title="View, add, or edit café items attached to this table"
+                className={
+                  totalCafeItemsCount > 0
+                    ? 'w-full border-[#FF5900]/45 bg-[#FFF4ED] text-[#C44200] font-semibold [@media(hover:hover)]:hover:bg-[#FFE6D6]'
+                    : 'w-full'
+                }
+              >
+                <span className="tabular-nums">
+                  Café Items{totalCafeItemsCount > 0 ? ` (${totalCafeItemsCount})` : ''}
+                </span>
+              </Button>
 
               {/* Stop Timer & Preview Bill Primary Action */}
               <Button

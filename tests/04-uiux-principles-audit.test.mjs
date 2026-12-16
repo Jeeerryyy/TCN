@@ -228,7 +228,34 @@ test('Phase 8 UI/UX 45-Principle Audit across Desktop (1440px), Mobile (390px), 
               return { tag: el.tagName, text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 32), width: Math.round(r.width), height: Math.round(r.height) };
             })
             .filter((x) => x.width > 0 && x.height > 0 && x.height < 40);
-          return { label: ${JSON.stringify(label)}, bodyOverflow, scrollWidth: docEl.scrollWidth, clientWidth: docEl.clientWidth, imageCount: imgs.length, brokenImages, unlabeledInputs, smallTargetsCount: smallTargets.length, smallTargets: smallTargets.slice(0, 5) };
+          const visBtns = [...document.querySelectorAll('button')]
+            .filter((b) => b.offsetParent !== null)
+            .map((b) => {
+              let r = b.getBoundingClientRect();
+              const scroller = b.closest('nav[aria-label="Workspace Sections"], main');
+              if (scroller) {
+                const sr = scroller.getBoundingClientRect();
+                r = { left: Math.max(r.left, sr.left), right: Math.min(r.right, sr.right), top: Math.max(r.top, sr.top), bottom: Math.min(r.bottom, sr.bottom), width: Math.max(0, Math.min(r.right, sr.right) - Math.max(r.left, sr.left)), height: Math.max(0, Math.min(r.bottom, sr.bottom) - Math.max(r.top, sr.top)) };
+              }
+              return { el: b, rect: r, layer: b.closest('[role="dialog"]') ? 'modal' : b.closest('nav[aria-label="Mobile Bottom Navigation"], header') ? 'chrome' : 'page', text: (b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 32) };
+            })
+            .filter((x) => x.rect.width > 0 && x.rect.height > 0);
+          const clippedButtons = visBtns
+            .filter((x) => x.el.scrollWidth > x.el.clientWidth + 2)
+            .map((x) => ({ text: x.text, scrollWidth: x.el.scrollWidth, clientWidth: x.el.clientWidth }));
+          const overlappingButtons = [];
+          for (let i = 0; i < visBtns.length; i++) {
+            for (let j = i + 1; j < visBtns.length; j++) {
+              if (visBtns[i].layer !== visBtns[j].layer) continue;
+              const a = visBtns[i].rect, b = visBtns[j].rect;
+              const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+              const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              if (overlapX > 2 && overlapY > 2) {
+                overlappingButtons.push({ a: visBtns[i].text, b: visBtns[j].text, overlapX: Math.round(overlapX), overlapY: Math.round(overlapY) });
+              }
+            }
+          }
+          return { label: ${JSON.stringify(label)}, bodyOverflow, scrollWidth: docEl.scrollWidth, clientWidth: docEl.clientWidth, imageCount: imgs.length, brokenImages, unlabeledInputs, smallTargetsCount: smallTargets.length, smallTargets: smallTargets.slice(0, 5), clippedButtons, overlappingButtons };
         `);
       };
 
@@ -286,13 +313,13 @@ test('Phase 8 UI/UX 45-Principle Audit across Desktop (1440px), Mobile (390px), 
       `);
       await cdp('Emulation.setEmulatedMedia', { features: [] });
 
-      // 3. Zoom 200% stress check on Floor & Tables at Desktop 1440px (equivalent 720px CSS layout)
+      // 3. True Browser 200% Zoom on Desktop 1440x900 (720x450 CSS viewport @ 2x DPR)
       await evalJs(`[...document.querySelectorAll('aside button')].find((b) => b.textContent?.includes('Floor & Tables'))?.click()`);
       await new Promise((r) => setTimeout(r, 250));
-      await evalJs(`document.documentElement.style.zoom = '2'`);
+      await cdp('Emulation.setDeviceMetricsOverride', { width: 720, height: 450, deviceScaleFactor: 2, mobile: false });
       await new Promise((r) => setTimeout(r, 250));
       const zoomCheck = await collectMetrics('Zoom-200pct');
-      await evalJs(`document.documentElement.style.zoom = '1'`);
+      await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
       // 4. Mobile 390x844 pass across primary tabs
       await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
@@ -348,6 +375,8 @@ test('Phase 8 UI/UX 45-Principle Audit across Desktop (1440px), Mobile (390px), 
       assert.deepEqual(r.brokenImages, [], `Broken images on ${r.label}: ${r.brokenImages}`);
       assert.deepEqual(r.unlabeledInputs, [], `Unlabeled controls on ${r.label}: ${r.unlabeledInputs}`);
       assert.equal(r.smallTargetsCount, 0, `Controls < 40px on ${r.label}: ${JSON.stringify(r.smallTargets)}`);
+      assert.deepEqual(r.clippedButtons, [], `Clipped/overflowing buttons on ${r.label}: ${JSON.stringify(r.clippedButtons)}`);
+      assert.deepEqual(r.overlappingButtons, [], `Overlapping buttons on ${r.label}: ${JSON.stringify(r.overlappingButtons)}`);
     }
   } finally {
     mockSrv.close();

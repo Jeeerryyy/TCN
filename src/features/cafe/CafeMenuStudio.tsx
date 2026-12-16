@@ -5,6 +5,7 @@ import { useCafe } from '../../context/CafeContext';
 import { MenuItem, CafeCategory } from '../../types/cafe.types';
 import { formatINR } from '../../utils/formatters';
 import { SearchInput } from '../../components/ui/SearchInput';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import {
   Plus,
   Trash2,
@@ -33,6 +34,8 @@ export const CafeMenuStudio: React.FC = () => {
   const [selectedCat, setSelectedCat] = useState<string>('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+
+  useEscapeKey(isModalOpen, () => setIsModalOpen(false));
 
   // Form state
   const [itemName, setItemName] = useState('');

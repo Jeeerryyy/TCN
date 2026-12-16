@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { useToast } from '../../context/ToastContext';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 interface TableCafeItemsModalProps {
   table: Table;
@@ -38,6 +39,8 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
   const [customPrice, setCustomPrice] = useState<number | ''>('');
   const [menuSearch, setMenuSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'beverages' | 'snacks'>('all');
+
+  useEscapeKey(isOpen, onClose);
 
   // Collect all unbilled active orders explicitly linked to this session/table
   const linkedOrders = useMemo(() => {

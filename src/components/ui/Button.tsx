@@ -20,7 +20,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   // Brex high-contrast minimalist interactive styling with eased transitions & touch feedback
-  const baseStyles = 'inline-flex items-center justify-center whitespace-nowrap shrink-0 font-normal select-none transition-[background-color,color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:opacity-50 disabled:bg-[#B9BBC6] disabled:text-[#60646C] disabled:active:scale-100 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5900] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+  const baseStyles = 'inline-flex items-center justify-center max-w-full min-w-0 whitespace-nowrap font-normal select-none transition-[background-color,color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:opacity-50 disabled:bg-[#B9BBC6] disabled:text-[#60646C] disabled:active:scale-100 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5900] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
   const sizeStyles = {
     sm: 'h-[44px] min-h-[44px] text-[12px] px-3.5 gap-1.5 rounded-[6px]',

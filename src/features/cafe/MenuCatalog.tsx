@@ -5,6 +5,7 @@ import { CafeCategory, MenuItem } from '../../types/cafe.types';
 import { useCafe } from '../../context/CafeContext';
 import { useAuth } from '../../context/AuthContext';
 import { SearchInput } from '../../components/ui/SearchInput';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { formatINR } from '../../utils/formatters';
 import { Plus, Trash2, Edit2, X, AlertCircle } from 'lucide-react';
 
@@ -18,6 +19,8 @@ export const MenuCatalog: React.FC = () => {
   // Admin Quick Item Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+
+  useEscapeKey(isModalOpen, () => setIsModalOpen(false));
   const [itemName, setItemName] = useState('');
   const [itemCategory, setItemCategory] = useState<CafeCategory>('beverages');
   const [itemPrice, setItemPrice] = useState('');

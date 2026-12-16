@@ -14,12 +14,18 @@ import {
   X,
 } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 export const TableStudio: React.FC = () => {
   const { tables, addTable, updateTable, deleteTable, activeSessionsMap } = useTables();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingTable, setEditingTable] = useState<Table | null>(null);
+
+  useEscapeKey(Boolean(isAddModalOpen || editingTable), () => {
+    setIsAddModalOpen(false);
+    setEditingTable(null);
+  });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T16:20:47.527Z",
+  "generatedAt": "2026-12-16T16:59:53.170Z",
   "loginAudit": {
     "loginMetrics": {
       "scrollWidth": 390,
@@ -29,13 +29,15 @@
   "zoomCheck": {
     "label": "Zoom-200pct",
     "bodyOverflow": false,
-    "scrollWidth": 1428,
-    "clientWidth": 1428,
+    "scrollWidth": 720,
+    "clientWidth": 720,
     "imageCount": 2,
     "brokenImages": [],
     "unlabeledInputs": [],
     "smallTargetsCount": 0,
-    "smallTargets": []
+    "smallTargets": [],
+    "clippedButtons": [],
+    "overlappingButtons": []
   },
   "desktop": [
     {
@@ -43,22 +45,26 @@
       "bodyOverflow": false,
       "scrollWidth": 1440,
       "clientWidth": 1440,
-      "imageCount": 2,
+      "imageCount": 0,
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Floor & Tables",
       "bodyOverflow": false,
       "scrollWidth": 1440,
       "clientWidth": 1440,
-      "imageCount": 2,
+      "imageCount": 0,
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Bookings",
@@ -69,7 +75,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Café POS",
@@ -80,7 +88,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Kitchen KOT",
@@ -91,7 +101,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Billing & History",
@@ -102,7 +114,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Revenue Reports",
@@ -113,7 +127,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Customers & VIP",
@@ -124,7 +140,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Table Studio",
@@ -135,7 +153,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Menu Studio",
@@ -146,7 +166,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Receipt Template",
@@ -157,7 +179,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Cloud Database",
@@ -168,7 +192,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Security & PINs",
@@ -179,7 +205,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     }
   ],
   "mobile": [
@@ -192,7 +220,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Floor & Tables",
@@ -203,7 +233,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Bookings",
@@ -214,7 +246,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Café POS",
@@ -225,7 +259,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Kitchen KOT",
@@ -236,7 +272,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Revenue Reports",
@@ -247,7 +285,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     },
     {
       "label": "Security & PINs",
@@ -258,7 +298,9 @@
       "brokenImages": [],
       "unlabeledInputs": [],
       "smallTargetsCount": 0,
-      "smallTargets": []
+      "smallTargets": [],
+      "clippedButtons": [],
+      "overlappingButtons": []
     }
   ],
   "pageErrors": [],
