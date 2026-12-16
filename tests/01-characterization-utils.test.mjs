@@ -192,12 +192,10 @@ describe('Phase 3.2: Known Bug Reproductions (Expected-Fail Static/Client Suite)
     }
   });
 
-  test('EXPECTED-FAIL [F-03]: initialBookings bundle does not embed real 10-digit customer phone PII', async (t) => {
-    await expectBugFailure(t, 'F-03', 'Frontend bundle contains unmasked real customer phone numbers', () => {
-      const records = bookingsDataMod.mod.ALL_VENUE_BOOKINGS;
-      const realPhoneCount = records.filter((b) => /^[6-9]\d{9}$/.test(String(b.customerPhone || ''))).length;
-      assert.equal(realPhoneCount, 0, `Found ${realPhoneCount} real Indian mobile numbers in client bundle`);
-    });
+  test('FIXED [F-03]: initialBookings bundle does not embed real 10-digit customer phone PII', () => {
+    const records = bookingsDataMod.mod.ALL_VENUE_BOOKINGS;
+    const realPhoneCount = records.filter((b) => /^[6-9]\d{9}$/.test(String(b.customerPhone || ''))).length;
+    assert.equal(realPhoneCount, 0, `Found ${realPhoneCount} real Indian mobile numbers in client bundle`);
   });
 
   test('FIXED [F-01]: supabaseClient does not hardcode live production project credentials', () => {

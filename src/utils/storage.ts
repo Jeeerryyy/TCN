@@ -53,6 +53,9 @@ export function clearBookingsStorage(): void {
     localStorage.removeItem('bookings');
     localStorage.removeItem('tcn_bookings');
     localStorage.removeItem('tcn_tcn_bookings');
+    localStorage.removeItem('tcn_bookings_backup');
+    localStorage.removeItem('tcn_bookings_archive');
+    localStorage.removeItem('bookings_backup');
   } catch (e) {
     console.warn('[TCN Storage] Error clearing bookings storage:', e);
   }

@@ -5,6 +5,7 @@ import { Table, TableSession, TableStatus, TableBooking } from '../types/table.t
 import { INITIAL_TABLES, INITIAL_SESSIONS, INITIAL_BOOKINGS } from '../data/initialTables';
 import { loadFromStorage, saveToStorage, clearBookingsStorage } from '../utils/storage';
 import { dbService } from '../services/db';
+import { useAuth } from './AuthContext';
 
 interface StartSessionParams {
   tableId: string;
@@ -49,6 +50,7 @@ interface TableContextType {
 const TableContext = createContext<TableContextType | undefined>(undefined);
 
 export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { currentUser } = useAuth();
   const [tables, setTables] = useState<Table[]>(() =>
     loadFromStorage('tables', INITIAL_TABLES)
   );
@@ -99,8 +101,14 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => clearInterval(timer);
   }, []);
 
-  // Real-time synchronization between Staff and Admin terminals
+  // Real-time synchronization between Staff and Admin terminals (authenticated sessions only)
   useEffect(() => {
+    if (!currentUser) {
+      setIsLoading(false);
+      setIsSyncing(false);
+      return;
+    }
+
     // Initialize realtime WebSocket listener
     const unsubRealtime = dbService.initRealtimeSubscription();
 
@@ -118,30 +126,9 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           }
         }),
         dbService.fetchBookings().then((remoteBookings) => {
-          if (remoteBookings && remoteBookings.length > 0) {
-            setBookings((current) => {
-              // Merge remote bookings with existing local bookings by id so local entries are preserved
-              const map = new Map<string, TableBooking>();
-              current.forEach((b) => map.set(b.id, b));
-              remoteBookings.forEach((b) => map.set(b.id, b));
-              const merged = Array.from(map.values());
-              saveToStorage('bookings', merged);
-              try {
-                localStorage.setItem('tcn_bookings_backup', JSON.stringify(merged));
-              } catch (_) {}
-              return merged;
-            });
-          } else if (remoteBookings && remoteBookings.length === 0) {
-            // Cloud has 0 bookings. DO NOT clear local bookings!
-            // Instead, upload local bookings to cloud so Supabase stays synchronized!
-            setBookings((current) => {
-              if (current && current.length > 0) {
-                current.forEach((b) => {
-                  dbService.syncBooking(b);
-                });
-              }
-              return current;
-            });
+          if (remoteBookings !== null) {
+            setBookings(remoteBookings);
+            saveToStorage('bookings', remoteBookings);
           }
         }),
       ]).finally(() => {
@@ -214,7 +201,7 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       unsubSession();
       unsubBooking();
     };
-  }, []);
+  }, [currentUser?.id]);
 
   // Sync to local storage
   useEffect(() => {
@@ -226,12 +213,7 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [sessions]);
 
   useEffect(() => {
-    if (bookings && bookings.length > 0) {
-      saveToStorage('bookings', bookings);
-      try {
-        localStorage.setItem('tcn_bookings_backup', JSON.stringify(bookings));
-      } catch (_) {}
-    }
+    saveToStorage('bookings', bookings);
   }, [bookings]);
 
   // Fast hashmap of active table sessions with guaranteed fallback for occupied/paused tables
