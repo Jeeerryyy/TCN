@@ -151,24 +151,24 @@ export const LoginScreen: React.FC = () => {
 
         {/* Lockout Warning Banner */}
         {isLocked ? (
-          <div className="w-full bg-[#FF3D00]/[0.12] border border-[#FF3D00]/30 rounded-[8px] p-3 text-center space-y-1">
-            <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#FF3D00]">
+          <div className="w-full bg-[#FFF1F0] border border-[#CF1322]/30 rounded-[8px] p-3 text-center space-y-1">
+            <div className="flex items-center justify-center gap-1.5 text-[12px] font-semibold text-[#CF1322]">
               <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Terminal Locked (5 Failed Attempts)</span>
             </div>
-            <p className="text-[11px] text-[#FF3D00]/90">
-              Please wait <span className="font-mono tabular-nums slashed-zero font-bold text-sm">{secondsRemaining}s</span> before retrying.
+            <p className="text-[12px] text-[#820014]">
+              Please wait <span className="font-mono tabular-nums slashed-zero font-bold text-sm text-[#CF1322]">{secondsRemaining}s</span> before retrying.
             </p>
           </div>
         ) : (
           /* Error & Attempts Warning Alert */
           authError && (
-            <div className="w-full bg-[#FF3D00]/[0.10] border border-[#FF3D00]/25 rounded-[8px] p-2.5 text-center space-y-0.5" role="alert">
-              <div className="text-xs font-medium text-[#FF3D00]">
+            <div className="w-full bg-[#FFF1F0] border border-[#CF1322]/30 rounded-[8px] p-2.5 text-center space-y-0.5" role="alert">
+              <div className="text-[12px] font-semibold text-[#CF1322]">
                 {authError}
               </div>
               {failedAttempts > 0 && failedAttempts < MAX_ATTEMPTS && (
-                <div className="text-[11px] font-semibold text-[#FF3D00]/80 tabular-nums">
+                <div className="text-[12px] font-medium text-[#820014] tabular-nums">
                   {attemptsLeft} attempt{attemptsLeft === 1 ? '' : 's'} remaining before security lockout
                 </div>
               )}
@@ -177,7 +177,7 @@ export const LoginScreen: React.FC = () => {
         )}
 
         {/* Numeric Keypad */}
-        <div className="w-full grid grid-cols-3 gap-2 sm:gap-2.5">
+        <div className="w-full grid grid-cols-3 gap-2.5">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
             <button
               key={digit}
@@ -193,7 +193,7 @@ export const LoginScreen: React.FC = () => {
             type="button"
             disabled={isLocked || isSubmitting || pin.length === 0}
             onClick={handleClear}
-            className="min-h-[48px] rounded-[8px] bg-[#F3F3F7] [@media(hover:hover)]:hover:bg-[#FFFFFF] active:scale-[0.97] disabled:opacity-40 text-xs font-medium text-[#60646C] transition-all border border-[#B9BBC6] flex items-center justify-center select-none whitespace-nowrap"
+            className="min-h-[48px] rounded-[8px] bg-[#F3F3F7] [@media(hover:hover)]:hover:bg-[#FFFFFF] active:scale-[0.97] disabled:opacity-40 text-[13px] font-medium text-[#60646C] transition-all border border-[#B9BBC6] flex items-center justify-center select-none whitespace-nowrap"
           >
             Clear
           </button>
@@ -218,11 +218,11 @@ export const LoginScreen: React.FC = () => {
 
         {/* Clean Security & Venue Footer */}
         <div className="w-full pt-3 border-t border-[#B9BBC6]/60 text-center space-y-1">
-          <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#60646C] font-medium">
-            <ShieldAlert className="w-3.5 h-3.5 text-[#FF5900] shrink-0" aria-hidden="true" />
+          <div className="flex items-center justify-center gap-1.5 text-[12px] text-[#60646C] font-medium">
+            <ShieldAlert className="w-3.5 h-3.5 text-[#C44200] shrink-0" aria-hidden="true" />
             <span>Authorized staff &amp; management terminal only</span>
           </div>
-          <div className="text-[11px] text-[#60646C]">
+          <div className="text-[12px] text-[#60646C]">
             {venueConfig.venueName} &middot; {venueConfig.addressLine}
           </div>
         </div>

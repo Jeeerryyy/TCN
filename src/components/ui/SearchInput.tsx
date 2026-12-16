@@ -27,7 +27,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel || placeholder}
-        className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] focus:border-[#006EF5] rounded-[8px] pl-9 pr-11 text-sm sm:text-xs text-[#15191E] placeholder-[#60646C] focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-colors duration-150"
+        className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] focus:border-[#FF5900] rounded-[8px] pl-9 pr-11 text-[16px] md:text-[13px] text-[#15191E] placeholder-[#60646C] focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.22)] transition-colors duration-150"
       />
       {value && (
         <button
@@ -37,7 +37,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           title="Clear search"
           aria-label="Clear search input"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       )}
     </div>

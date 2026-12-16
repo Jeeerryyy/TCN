@@ -136,37 +136,37 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
   const getTierColor = (tier: string) => {
     switch (tier?.toLowerCase()) {
       case 'platinum':
-        return 'bg-[#EBF3FF] text-[#006EF5] border-[#006EF5]/30';
+        return 'bg-[#D5E8FB] text-[#0052CC] border-[#006EF5]/30';
       case 'gold':
-        return 'bg-[#FFF8E6] text-[#B25E00] border-[#B25E00]/30';
+        return 'bg-[#FFF8E6] text-[#875200] border-[#FFA500]/40';
       case 'silver':
-        return 'bg-[#F1F3F5] text-[#495057] border-[#CED4DA]';
+        return 'bg-[#F3F3F7] text-[#15191E] border-[#B9BBC6]';
       case 'standard':
-        return 'bg-[#F3F3F7] text-[#60646C] border-[#B9BBC6]/40';
+        return 'bg-[#F3F3F7] text-[#60646C] border-[#B9BBC6]';
       default:
-        return 'bg-[#FFF4ED] text-[#FF5900] border-[#FF5900]/30';
+        return 'bg-[#FFF4ED] text-[#C44200] border-[#FF5900]/30';
     }
   };
 
   return (
-    <div ref={containerRef} className="space-y-2">
+    <div ref={containerRef} className="space-y-2.5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Customer Name Input with Live Auto-Suggest */}
         <div className="relative">
-          <label htmlFor="suggest-customer-name" className="block font-medium text-xs text-[#15191E] mb-1 flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-[#FF5900]" aria-hidden="true" /> {nameLabel} {required && '*'}
-            </span>
+          <div className="flex items-center justify-between gap-2 mb-1 min-h-[28px]">
+            <label htmlFor="suggest-customer-name" className="font-medium text-xs text-[#15191E] flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-[#C44200]" aria-hidden="true" /> {nameLabel} {required && '*'}
+            </label>
             {selectedCustomer && (
               <button
                 type="button"
                 onClick={handleClear}
-                className="min-h-[36px] px-1.5 text-[11px] text-[#006EF5] hover:underline flex items-center gap-0.5"
+                className="min-h-[44px] -my-2 px-2 text-[12px] font-medium text-[#0052CC] hover:underline flex items-center gap-1 shrink-0"
               >
                 Clear / Change
               </button>
             )}
-          </label>
+          </div>
 
           <div className="relative">
             <input
@@ -190,93 +190,94 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
               onBlur={handleNameBlur}
               onKeyDown={handleKeyDown}
               placeholder="Start typing name (e.g. Kushal, Rohit)..."
-              className={`w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all ${
+              className={`w-full min-h-[44px] px-3 pr-9 rounded-[8px] bg-[#FFFFFF] border text-[16px] md:text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#FF5900] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.22)] transition-all ${
                 selectedCustomer
-                  ? 'border-[#0D9926] bg-[#F2FAF3]'
-                  : 'border-[#B9BBC6] focus:border-[#006EF5]'
+                  ? 'border-[#0D9926] bg-[#D1F4D2]/25'
+                  : 'border-[#B9BBC6]'
               }`}
             />
 
             {selectedCustomer && (
-              <span className="absolute right-2.5 top-2.5 text-[#0D9926]" title="Existing customer profile verified">
-                <CheckCircle2 className="w-5 h-5 fill-[#0D9926]/10" />
+              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#096B1A]" title="Existing customer profile verified">
+                <CheckCircle2 className="w-5 h-5 fill-[#D1F4D2]" aria-hidden="true" />
               </span>
             )}
+
+            {/* Autocomplete Dropdown Menu anchored reliably to input wrapper */}
+            {isDropdownOpen && suggestions.length > 0 && (
+              <div className="absolute top-full mt-1.5 left-0 right-0 z-[60] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] shadow-tcn-overlay overflow-hidden divide-y divide-[#F3F3F7]">
+                <div className="px-3 py-1.5 bg-[#F3F3F7] text-[12px] font-semibold text-[#60646C] flex items-center justify-between">
+                  <span>Matches ({suggestions.length})</span>
+                  <span className="font-normal">Tab / Enter</span>
+                </div>
+
+                <div className="max-h-[220px] overflow-y-auto">
+                  {suggestions.map((cust, idx) => {
+                    const isHighlighted = idx === highlightedIndex;
+                    return (
+                      <button
+                        key={cust.id || `${cust.phone}_${idx}`}
+                        type="button"
+                        onMouseDown={(e) => {
+                          // Prevent blur before selection
+                          e.preventDefault();
+                          handleSelect(cust);
+                        }}
+                        onMouseEnter={() => setHighlightedIndex(idx)}
+                        className={`w-full min-h-[48px] px-3 py-2 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          isHighlighted ? 'bg-[#FFF4ED]' : '[@media(hover:hover)]:hover:bg-[#F3F3F7]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {/* Initials badge */}
+                          <div className="w-8 h-8 rounded-full bg-[#FFF4ED] border border-[#FF5900]/25 text-[#C44200] text-[12px] font-bold flex items-center justify-center shrink-0">
+                            {cust.name.slice(0, 2).toUpperCase()}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[13px] text-[#15191E] truncate flex items-center gap-1.5">
+                              {cust.name}
+                              {cust.isCrmMember && (
+                                <span title="Registered CRM Member">
+                                  <Sparkles className="w-3.5 h-3.5 text-[#C44200] shrink-0" aria-hidden="true" />
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[12px] text-[#60646C] font-mono tabular-nums flex items-center gap-1">
+                              <Phone className="w-3 h-3 text-[#60646C]" aria-hidden="true" /> {cust.phone || 'No phone recorded'}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <span
+                            className={`inline-block text-[12px] px-1.5 py-0.5 rounded-[4px] font-semibold uppercase border ${getTierColor(
+                              cust.tier
+                            )}`}
+                          >
+                            {cust.tier}
+                          </span>
+                          <div className="text-[12px] text-[#60646C] mt-0.5 tabular-nums">
+                            {cust.totalVisits} {cust.totalVisits === 1 ? 'visit' : 'visits'}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
-
-          {/* Autocomplete Dropdown Menu */}
-          {isDropdownOpen && suggestions.length > 0 && (
-            <div className="absolute top-[66px] left-0 right-0 z-[2500] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] shadow-[0px_10px_28px_rgba(0,0,0,0.18)] overflow-hidden divide-y divide-[#F3F3F7] animate-in fade-in slide-in-from-top-1 duration-150">
-              <div className="px-3 py-1.5 bg-[#F8F9FA] text-[10px] font-semibold uppercase tracking-wider text-[#60646C] flex items-center justify-between">
-                <span>Database Matches ({suggestions.length})</span>
-                <span className="font-normal text-[9px] text-[#8B8D98]">Press Tab or Enter to select</span>
-              </div>
-
-              <div className="max-h-[220px] overflow-y-auto">
-                {suggestions.map((cust, idx) => {
-                  const isHighlighted = idx === highlightedIndex;
-                  return (
-                    <button
-                      key={cust.id || `${cust.phone}_${idx}`}
-                      type="button"
-                      onMouseDown={(e) => {
-                        // Prevent blur before selection
-                        e.preventDefault();
-                        handleSelect(cust);
-                      }}
-                      onMouseEnter={() => setHighlightedIndex(idx)}
-                      className={`w-full px-3 py-2.5 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                        isHighlighted ? 'bg-[#FFF4ED]' : 'hover:bg-[#F8F9FA]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {/* Initials badge */}
-                        <div className="w-7 h-7 rounded-full bg-[#FF5900]/10 border border-[#FF5900]/20 text-[#FF5900] text-[11px] font-bold flex items-center justify-center shrink-0">
-                          {cust.name.slice(0, 2).toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-semibold text-xs text-[#15191E] truncate flex items-center gap-1.5">
-                            {cust.name}
-                            {cust.isCrmMember && (
-                              <span title="Registered CRM Member">
-                                <Sparkles className="w-3 h-3 text-[#FF5900] shrink-0" />
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[11px] text-[#60646C] font-mono flex items-center gap-1">
-                            <Phone className="w-3 h-3 text-[#8B8D98]" /> {cust.phone || 'No phone recorded'}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <span
-                          className={`inline-block text-[9px] px-1.5 py-0.5 rounded-[4px] font-bold uppercase border ${getTierColor(
-                            cust.tier
-                          )}`}
-                        >
-                          {cust.tier}
-                        </span>
-                        <div className="text-[10px] text-[#8B8D98] mt-0.5">
-                          {cust.totalVisits} {cust.totalVisits === 1 ? 'visit' : 'visits'}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Customer Phone Input */}
         <div>
-          <label htmlFor="suggest-customer-phone" className="block font-medium text-xs text-[#15191E] mb-1 flex items-center gap-1.5">
-            <Phone className="w-3.5 h-3.5 text-[#FF5900]" aria-hidden="true" /> {phoneLabel} {required && '*'}
+          <label htmlFor="suggest-customer-phone" className="block font-medium text-xs text-[#15191E] mb-1 min-h-[28px] flex items-center gap-1.5">
+            <Phone className="w-3.5 h-3.5 text-[#C44200]" aria-hidden="true" /> {phoneLabel} {required && '*'}
           </label>
           <input
             id="suggest-customer-phone"
             type="tel"
+            inputMode="tel"
             required={required}
             autoComplete="off"
             value={customerPhone}
@@ -284,10 +285,10 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
               setCustomerPhone(e.target.value);
             }}
             placeholder="Auto-filled from customer name..."
-            className={`w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border text-sm text-[#15191E] font-mono tabular-nums placeholder-[#60646C] focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all ${
+            className={`w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border text-[16px] md:text-sm text-[#15191E] font-mono tabular-nums placeholder-[#60646C] focus:outline-none focus:border-[#FF5900] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.22)] transition-all ${
               selectedCustomer
-                ? 'border-[#0D9926] bg-[#F2FAF3]'
-                : 'border-[#B9BBC6] focus:border-[#006EF5]'
+                ? 'border-[#0D9926] bg-[#D1F4D2]/25'
+                : 'border-[#B9BBC6]'
             }`}
           />
         </div>
@@ -295,14 +296,14 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
 
       {/* Verified Returning Customer Status Pill */}
       {selectedCustomer && (
-        <div className="bg-[#D1F4D2]/40 border border-[#0D9926]/30 rounded-[6px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="bg-[#D1F4D2]/50 border border-[#0D9926]/30 rounded-[8px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-[#0D9926] shrink-0" />
-            <span className="font-medium text-[#0D9926]">Customer:</span>
-            <span className="font-medium text-[#15191E]">{selectedCustomer.name}</span>
-            <span className="text-[#60646C] font-mono">({selectedCustomer.phone})</span>
+            <CheckCircle2 className="w-4 h-4 text-[#096B1A] shrink-0" aria-hidden="true" />
+            <span className="font-semibold text-[#096B1A]">Customer:</span>
+            <span className="font-semibold text-[#15191E]">{selectedCustomer.name}</span>
+            <span className="text-[#60646C] font-mono tabular-nums">({selectedCustomer.phone})</span>
             <span
-              className={`text-[10px] px-1.5 py-0.5 rounded font-medium uppercase border ${getTierColor(
+              className={`text-[12px] px-2 py-0.5 rounded-[6px] font-semibold uppercase border ${getTierColor(
                 selectedCustomer.tier
               )}`}
             >
@@ -313,29 +314,29 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
           <button
             type="button"
             onClick={handleClear}
-            className="min-h-[36px] px-2 text-[12px] text-[#60646C] hover:text-[#FF3D00] flex items-center gap-1 transition-colors"
+            className="min-h-[44px] px-2.5 text-[12px] font-medium text-[#60646C] hover:text-[#CF1322] rounded-[6px] flex items-center gap-1 transition-colors"
           >
-            <X className="w-3.5 h-3.5" /> Remove
+            <X className="w-3.5 h-3.5" aria-hidden="true" /> Remove
           </button>
         </div>
       )}
 
       {/* Quick Prompt if Phone Matches an Existing Record */}
       {!selectedCustomer && matchedPhoneCustomer && (
-        <div className="bg-[#FFF8E6] border border-[#B25E00]/30 rounded-[6px] p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="bg-[#FFF8E6] border border-[#FFA500]/40 rounded-[8px] p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#B25E00] shrink-0" />
-            <span className="text-[#B25E00]">
+            <Sparkles className="w-4 h-4 text-[#875200] shrink-0" aria-hidden="true" />
+            <span className="text-[#875200]">
               Returning customer:{' '}
-              <strong className="text-[#15191E] font-medium">{matchedPhoneCustomer.name}</strong> ({matchedPhoneCustomer.totalVisits} visits)
+              <strong className="text-[#15191E] font-semibold">{matchedPhoneCustomer.name}</strong> ({matchedPhoneCustomer.totalVisits} visits)
             </span>
           </div>
           <button
             type="button"
             onClick={() => handleSelect(matchedPhoneCustomer)}
-            className="min-h-[38px] px-3 bg-[#FF5900] hover:bg-[#E64E00] text-white rounded-[4px] text-[12px] font-medium transition-colors flex items-center gap-1"
+            className="min-h-[44px] px-3.5 bg-[#C44200] [@media(hover:hover)]:hover:bg-[#B84100] text-white rounded-[6px] text-[12px] font-semibold transition-colors flex items-center gap-1"
           >
-            Auto-fill <ChevronRight className="w-3.5 h-3.5" />
+            Auto-fill <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       )}

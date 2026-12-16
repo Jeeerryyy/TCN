@@ -70,32 +70,32 @@ export const PWAInstallPrompt: React.FC = () => {
   // iOS Specific Banner
   if (showIOSPrompt) {
     return (
-      <div 
+      <div
         role="region"
         aria-label="Install TCN on iOS"
-        className="bg-[#FFFFFF] border-b border-[#B9BBC6] px-3.5 py-2.5 flex items-center justify-between text-xs text-[#15191E] shadow-[0px_2px_8px_rgba(0,0,0,0.06)] relative z-[990]"
+        className="bg-[#FFFFFF] border-b border-[#B9BBC6] px-3.5 py-2 flex items-center justify-between gap-2 text-xs text-[#15191E] shadow-tcn-sm relative z-[25]"
       >
-        <div className="flex items-center gap-3 max-w-[85%]">
-          <div className="w-8 h-8 rounded-[8px] bg-[#0D0F14] border border-[#FF5900]/40 flex items-center justify-center shrink-0">
-            <span className="font-bold text-[10px] text-[#FF5900]">TCN</span>
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="w-8 h-8 rounded-[8px] bg-[#15191E] border border-[#FF5900]/40 flex items-center justify-center shrink-0">
+            <span className="font-bold text-[12px] text-[#FF5900]">TCN</span>
           </div>
-          <div>
-            <div className="font-medium text-[#000000] flex items-center gap-1.5">
+          <div className="min-w-0">
+            <div className="font-semibold text-[#000000] flex items-center gap-1.5 flex-wrap">
               <span>Install TCN on iPad / iPhone</span>
-              <span className="text-[10px] bg-[#E4E6EE] text-[#30333B] px-1.5 py-0.2 rounded font-mono font-semibold">PWA</span>
+              <span className="text-[12px] bg-[#F3F3F7] border border-[#B9BBC6] text-[#15191E] px-1.5 py-0.5 rounded font-mono font-semibold leading-none">PWA</span>
             </div>
-            <div className="text-[11px] text-[#60646C] mt-0.5 leading-snug">
-              Tap <Share className="inline w-3.5 h-3.5 text-[#006EF5] mx-0.5 -mt-0.5" /> <strong>Share</strong>, then select <strong>'Add to Home Screen'</strong> <PlusSquare className="inline w-3 h-3 text-[#15191E] mx-0.5 -mt-0.5" /> for full-screen kiosk mode.
+            <div className="text-[12px] text-[#60646C] mt-0.5 leading-snug">
+              Tap <Share className="inline w-3.5 h-3.5 text-[#0052CC] mx-0.5 -mt-0.5" aria-hidden="true" /> <strong>Share</strong>, then select <strong>'Add to Home Screen'</strong> <PlusSquare className="inline w-3.5 h-3.5 text-[#15191E] mx-0.5 -mt-0.5" aria-hidden="true" /> for full-screen mode.
             </div>
           </div>
         </div>
         <button
           type="button"
           onClick={handleDismiss}
-          className="p-1.5 rounded-[6px] text-[#8B8D98] hover:text-[#15191E] hover:bg-[#F3F3F7] transition-colors"
+          className="min-w-[44px] min-h-[44px] rounded-[8px] text-[#60646C] hover:text-[#15191E] [@media(hover:hover)]:hover:bg-[#F3F3F7] flex items-center justify-center transition-colors shrink-0"
           aria-label="Dismiss banner"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     );
@@ -104,27 +104,27 @@ export const PWAInstallPrompt: React.FC = () => {
   // Android / Chromium Browser Install Prompt
   if (deferredPrompt) {
     return (
-      <div 
+      <div
         role="region"
         aria-label="Install TCN App"
-        className="bg-[#FFFFFF] border-b border-[#B9BBC6] px-3.5 py-2.5 flex items-center justify-between text-xs text-[#15191E] shadow-[0px_2px_8px_rgba(0,0,0,0.06)] relative z-[990]"
+        className="bg-[#FFFFFF] border-b border-[#B9BBC6] px-3.5 py-2 flex items-center justify-between gap-2 text-xs text-[#15191E] shadow-tcn-sm relative z-[25]"
       >
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-[8px] bg-[#FF5900] text-white flex items-center justify-center shrink-0 font-bold text-[10px]">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-[8px] bg-[#FF5900] text-white flex items-center justify-center shrink-0 font-bold text-[12px]">
             TCN
           </div>
-          <div>
-            <div className="font-medium text-[#000000]">Install TCN Operations Suite</div>
-            <div className="text-[11px] text-[#60646C]">Run as a fast desktop or mobile standalone application.</div>
+          <div className="min-w-0">
+            <div className="font-semibold text-[#000000] truncate">Install TCN Operations Suite</div>
+            <div className="text-[12px] text-[#60646C] truncate">Run as a standalone desktop or mobile app.</div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleInstallClick}
-            className="min-h-[44px] flex items-center gap-1.5 bg-[#FF5900] [@media(hover:hover)]:hover:bg-[#E04E00] active:scale-[0.98] text-white font-medium text-xs px-3.5 py-2 rounded-[8px] shadow-[0px_4px_12px_rgba(255,89,0,0.22)] whitespace-nowrap transition-all"
+            className="min-h-[44px] flex items-center gap-1.5 bg-[#C44200] [@media(hover:hover)]:hover:bg-[#B84100] active:scale-[0.98] text-white font-semibold text-xs px-3.5 rounded-[8px] shadow-tcn-accent whitespace-nowrap transition-all"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Install</span>
           </button>
           <button
@@ -133,7 +133,7 @@ export const PWAInstallPrompt: React.FC = () => {
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[8px] text-[#60646C] hover:text-[#15191E] [@media(hover:hover)]:hover:bg-[#F3F3F7] transition-colors"
             aria-label="Dismiss banner"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>

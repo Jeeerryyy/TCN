@@ -94,15 +94,40 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
     }
   };
 
+  const formId = 'admin-delete-confirm-form';
+
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={title} maxWidth="md">
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={title}
+      maxWidth="md"
+      footer={
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 w-full">
+          <Button type="button" variant="secondary" size="md" onClick={handleClose} disabled={isSubmitting} className="w-full sm:w-auto">
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="danger"
+            size="md"
+            disabled={isSubmitting || adminPin.length !== 4 || !deleteReason.trim()}
+            icon={<ShieldAlert className="w-4 h-4" aria-hidden="true" />}
+            className="w-full sm:w-auto"
+          >
+            {isSubmitting ? 'Archiving...' : 'Confirm Soft Delete'}
+          </Button>
+        </div>
+      }
+    >
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
         {/* Warning Callout */}
-        <div className="bg-[#FFF1F0] border border-[#FFCCC7] rounded-[8px] p-3.5 flex items-start gap-3 text-left">
-          <AlertTriangle className="w-5 h-5 text-[#CF1322] shrink-0 mt-0.5" />
-          <div className="text-xs text-[#820014] space-y-1">
-            <div className="font-bold">Permanent Soft-Delete & Audit Archive</div>
-            <p className="text-[11px] leading-relaxed">
+        <div className="bg-[#FFF1F0] border border-[#CF1322]/25 rounded-[8px] p-3.5 flex items-start gap-3 text-left">
+          <AlertTriangle className="w-5 h-5 text-[#CF1322] shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="text-[12px] text-[#820014] space-y-1">
+            <div className="font-bold text-[13px]">Permanent Soft-Delete & Audit Archive</div>
+            <p className="text-[12px] leading-relaxed">
               This will exclude this {getEntityLabel().toLowerCase()} from all revenue totals, register reports, and graphs. An audit entry with your admin signature will be retained.
             </p>
           </div>
@@ -110,15 +135,15 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
 
         {/* Target Details */}
         <div className="bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] p-3 text-xs space-y-1">
-          <span className="text-[10px] uppercase font-bold text-[#60646C] tracking-wider">
+          <span className="text-[12px] uppercase font-bold text-[#60646C] tracking-wider">
             Target Item
           </span>
-          <div className="font-semibold text-[#15191E]">{itemDetails}</div>
+          <div className="font-semibold text-[#15191E] text-[13px]">{itemDetails}</div>
         </div>
 
         {/* Deletion Reason Field */}
         <div>
-          <label htmlFor="admin-delete-reason" className="block text-xs font-semibold text-[#15191E] mb-1">
+          <label htmlFor="admin-delete-reason" className="block text-[12px] font-semibold text-[#15191E] mb-1.5">
             Reason for Deletion <span className="text-[#CF1322]">*</span>
           </label>
           <textarea
@@ -128,51 +153,37 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
             value={deleteReason}
             onChange={(e) => setDeleteReason(e.target.value)}
             placeholder="e.g. Customer cancelled order / Test transaction / Billing dispute"
-            className="w-full px-3 py-2 text-xs bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[#15191E] focus:outline-none focus:border-[#CF1322]"
+            className="tcn-input resize-none"
           />
         </div>
 
         {/* Admin PIN Authentication */}
         <div>
-          <label htmlFor="admin-delete-pin" className="block text-xs font-semibold text-[#15191E] mb-1 flex items-center justify-between">
+          <label htmlFor="admin-delete-pin" className="block text-[12px] font-semibold text-[#15191E] mb-1.5 flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5">
               <KeyRound className="w-3.5 h-3.5 text-[#CF1322]" aria-hidden="true" /> Admin Authorization PIN <span className="text-[#CF1322]">*</span>
             </span>
-            <span className="text-[11px] text-[#60646C] font-medium">Admin Required</span>
+            <span className="text-[12px] text-[#60646C] font-medium">Admin Required</span>
           </label>
           <input
             id="admin-delete-pin"
             type="password"
+            inputMode="numeric"
             maxLength={4}
             required
             value={adminPin}
             onChange={(e) => setAdminPin(e.target.value.replace(/\D/g, ''))}
             placeholder="Enter 4-digit Admin PIN"
-            className="w-full min-h-[44px] px-3 text-center tracking-[0.5em] font-mono tabular-nums font-bold text-base bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[#15191E] focus:outline-none focus:border-[#CF1322]"
+            className="tcn-input text-center tracking-[0.5em] font-mono tabular-nums font-bold"
           />
         </div>
 
         {/* Error display */}
         {errorMessage && (
-          <div className="text-xs text-[#CF1322] font-semibold bg-[#FFF1F0] p-2 rounded border border-[#FFCCC7]">
+          <div role="alert" className="text-[12px] text-[#CF1322] font-semibold bg-[#FFF1F0] p-2.5 rounded-[6px] border border-[#CF1322]/30">
             {errorMessage}
           </div>
         )}
-
-        {/* Action Buttons */}
-        <div className="pt-2 flex items-center justify-end gap-2 border-t border-[#B9BBC6]">
-          <Button type="button" variant="secondary" size="md" onClick={handleClose} disabled={isSubmitting}>
-            Cancel
-          </Button>
-          <button
-            type="submit"
-            disabled={isSubmitting || adminPin.length !== 4 || !deleteReason.trim()}
-            className="h-[40px] px-4 rounded-[6px] bg-[#CF1322] hover:bg-[#A8071A] disabled:opacity-50 text-white font-medium text-xs transition-colors flex items-center gap-2"
-          >
-            <ShieldAlert className="w-4 h-4" />
-            {isSubmitting ? 'Archiving...' : 'Confirm Soft Delete'}
-          </button>
-        </div>
       </form>
     </Modal>
   );

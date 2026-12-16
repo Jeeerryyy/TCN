@@ -19,28 +19,21 @@ export const Badge: React.FC<BadgeProps> = ({
   dot = false,
   className,
 }) => {
-  // Brex semantic badges: 6px radius, bold 600 weight, 12px font
+  // Brex semantic badges: 6px radius, bold 600 weight, WCAG AA contrast (>= 4.5:1) & >=12px readability
   const variantStyles = {
-    // Success Green (#0D9926) on #D1F4D2
-    emerald: 'bg-[#D1F4D2] text-[#0D9926] border border-[#0D9926]/20',
-    // Warning Yellow / Orange (#FFA500)
-    amber: 'bg-[#FFA500]/15 text-[#CC8400] border border-[#FFA500]/30',
-    // Error / Destructive Orange-Red (#FF3D00)
-    rose: 'bg-[#FF3D00]/[0.12] text-[#FF3D00] border border-[#FF3D00]/25',
-    // Info Blue (#006EF5) on #D5E8FB
-    blue: 'bg-[#D5E8FB] text-[#006EF5] border border-[#006EF5]/20',
-    // Purple Highlight (#3C16D5) on #E6E2FF
-    purple: 'bg-[#E6E2FF] text-[#3C16D5] border border-[#3C16D5]/20',
-    // Neutral Slate (#60646C) on #F3F3F7
+    emerald: 'bg-[#D1F4D2] text-[#096B1A] border border-[#0D9926]/25',
+    amber: 'bg-[#FFF8E6] text-[#875200] border border-[#FFA500]/40',
+    rose: 'bg-[#FFF1F0] text-[#CF1322] border border-[#CF1322]/25',
+    blue: 'bg-[#D5E8FB] text-[#0052CC] border border-[#006EF5]/25',
+    purple: 'bg-[#E6E2FF] text-[#3C16D5] border border-[#3C16D5]/25',
     slate: 'bg-[#F3F3F7] text-[#60646C] border border-[#B9BBC6]',
-    // Action Orange Accent (#FF5900)
-    gold: 'bg-[#FF5900]/15 text-[#FF5900] border border-[#FF5900]/30 font-semibold',
+    gold: 'bg-[#FFF4ED] text-[#C44200] border border-[#FF5900]/30',
   };
 
   const dotColors = {
     emerald: 'bg-[#0D9926]',
     amber: 'bg-[#FFA500]',
-    rose: 'bg-[#FF3D00]',
+    rose: 'bg-[#CF1322]',
     blue: 'bg-[#006EF5]',
     purple: 'bg-[#3C16D5]',
     slate: 'bg-[#60646C]',
@@ -48,22 +41,22 @@ export const Badge: React.FC<BadgeProps> = ({
   };
 
   const sizeStyles = {
-    sm: 'text-[11px] px-2 py-0.5 rounded-[6px] font-semibold',
-    md: 'text-[12px] px-2.5 py-1 rounded-[6px] font-semibold',
+    sm: 'text-[12px] px-2 py-0.5 rounded-[6px] font-semibold leading-tight',
+    md: 'text-[12px] px-2.5 py-1 rounded-[6px] font-semibold leading-tight',
   };
 
   return (
     <span
       className={twMerge(
         clsx(
-          'inline-flex items-center gap-1.5',
+          'inline-flex items-center gap-1.5 whitespace-nowrap',
           variantStyles[variant],
           sizeStyles[size],
           className
         )
       )}
     >
-      {dot && <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', dotColors[variant])} />}
+      {dot && <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', dotColors[variant])} aria-hidden="true" />}
       {children}
     </span>
   );
