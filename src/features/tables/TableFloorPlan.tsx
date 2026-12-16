@@ -26,7 +26,7 @@ export const TableFloorPlan: React.FC<TableFloorPlanProps> = ({ onNavigateToCafe
   const [activeFilter, setActiveFilter] = useState<'all' | 'pool' | 'snooker'>('all');
   const [sessionModalTable, setSessionModalTable] = useState<Table | null>(null);
   const [transferModalTable, setTransferModalTable] = useState<Table | null>(null);
-  const [settleModalTable, setSettleModalTable] = useState<Table | null>(null);
+  const [settleModalState, setSettleModalState] = useState<{ table: Table; autoPaused: boolean } | null>(null);
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
 
   if (isLoading && tables.length === 0) {
@@ -129,7 +129,7 @@ export const TableFloorPlan: React.FC<TableFloorPlanProps> = ({ onNavigateToCafe
             onStartSession={(tbl) => setSessionModalTable(tbl)}
             onTransfer={(tbl) => setTransferModalTable(tbl)}
             onAddCafeOrder={handleAddCafeOrder}
-            onSettleBill={(tbl) => setSettleModalTable(tbl)}
+            onSettleBill={(tbl, wasPaused) => setSettleModalState({ table: tbl, autoPaused: Boolean(wasPaused) })}
           />
         ))}
       </div>
@@ -150,9 +150,10 @@ export const TableFloorPlan: React.FC<TableFloorPlanProps> = ({ onNavigateToCafe
 
       {/* Settle Bill Modal */}
       <SettleBillModal
-        table={settleModalTable}
-        isOpen={!!settleModalTable}
-        onClose={() => setSettleModalTable(null)}
+        table={settleModalState?.table || null}
+        isOpen={!!settleModalState}
+        autoPausedForPreview={Boolean(settleModalState?.autoPaused)}
+        onClose={() => setSettleModalState(null)}
       />
 
       {/* Final Settled Invoice / Receipt Modal */}

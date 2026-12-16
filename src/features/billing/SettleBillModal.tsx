@@ -40,6 +40,7 @@ interface SettleBillModalProps {
   table: Table | null;
   isOpen: boolean;
   onClose: () => void;
+  autoPausedForPreview?: boolean;
 }
 
 interface EditableBillItem {
@@ -54,9 +55,10 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
   table,
   isOpen,
   onClose,
+  autoPausedForPreview = false,
 }) => {
   const { getPendingFolioForTable, settleTableBill } = useBilling();
-  const { activeSessionsMap, softDeleteSession } = useTables();
+  const { activeSessionsMap, softDeleteSession, resumeSession } = useTables();
   const { customers } = useCustomers();
   const { menu } = useCafe();
   const { pins, currentUser } = useAuth();
@@ -68,6 +70,7 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
   const [isDeletingSession, setIsDeletingSession] = useState(false);
   const [isSettling, setIsSettling] = useState(false);
   const isSettlingRef = useRef(false);
+  const settledOrDeletedRef = useRef(false);
 
   // Café items sheet state
   const [isCafeSheetOpen, setIsCafeSheetOpen] = useState(false);
@@ -120,6 +123,7 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
       setEditPinError(null);
       setIsSettling(false);
       isSettlingRef.current = false;
+      settledOrDeletedRef.current = false;
 
       // Populate initial café items from table folio
       const initialItems: EditableBillItem[] = folio.cafeItems.map((item, idx) => ({
@@ -284,6 +288,7 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
       });
 
       if (bill) {
+        settledOrDeletedRef.current = true;
         success(
           `Final bill generated for ${table.name}. Invoice #${bill.invoiceNumber}`,
           'Bill Finalized'
@@ -304,11 +309,18 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
     { id: 'split', label: 'Split Payment', icon: <Split className="w-4 h-4 text-[#15191E]" /> },
   ];
 
+  const handleDismiss = () => {
+    if (!settledOrDeletedRef.current && autoPausedForPreview && table) {
+      resumeSession(table.id);
+    }
+    onClose();
+  };
+
   return (
     <>
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleDismiss}
       title={`Bill Preview & Adjustments · ${table.name}`}
       subtitle={`Session for ${guestName || session.primaryCustomerName} · Timer Frozen: ${formatTimeOnly(session.startTime)} – ${formatTimeOnly(sessionEndTime)} (${folio.billedHours} hr${folio.billedHours > 1 ? 's' : ''} billed)`}
       maxWidth="lg"
@@ -616,6 +628,7 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
                     setEditPinError(null);
       setIsSettling(false);
       isSettlingRef.current = false;
+      settledOrDeletedRef.current = false;
                     setIsEditLiveAmountOpen(true);
                   }}
                   className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF5900] bg-[#FFF4ED] hover:bg-[#FFE8D6] px-2 py-0.5 rounded border border-[#FF5900]/30 transition-colors"
@@ -739,8 +752,8 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
               variant="secondary"
               size="md"
               type="button"
-              onClick={onClose}
-              className="w-full sm:w-auto h-[44px] sm:h-auto"
+              onClick={handleDismiss}
+              className="w-full sm:w-auto min-h-[44px]"
             >
               Cancel
             </Button>
@@ -794,6 +807,7 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
             setEditPinError(null);
       setIsSettling(false);
       isSettlingRef.current = false;
+      settledOrDeletedRef.current = false;
             const amt = Number(editAmountInput);
             if (isNaN(amt) || amt < 0) {
               setEditPinError('Please enter a valid positive amount.');
@@ -919,6 +933,7 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
             currentUser?.name || 'Administrator'
           );
           if (res.success) {
+            settledOrDeletedRef.current = true;
             onClose();
           }
           return res;

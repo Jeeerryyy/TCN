@@ -18,7 +18,7 @@ interface TableCardProps {
   onStartSession: (table: Table) => void;
   onTransfer: (table: Table) => void;
   onAddCafeOrder: (table: Table) => void;
-  onSettleBill: (table: Table) => void;
+  onSettleBill: (table: Table, autoPausedForPreview?: boolean) => void;
 }
 
 export const TableCard: React.FC<TableCardProps> = ({
@@ -367,10 +367,11 @@ export const TableCard: React.FC<TableCardProps> = ({
                 size="md"
                 className="w-full"
                 onClick={() => {
-                  if (session && session.status === 'active') {
+                  const wasRunning = Boolean(session && session.status === 'active');
+                  if (wasRunning) {
                     pauseSession(table.id);
                   }
-                  onSettleBill(table);
+                  onSettleBill(table, wasRunning);
                 }}
                 icon={<FileCheck className="w-4 h-4" />}
               >

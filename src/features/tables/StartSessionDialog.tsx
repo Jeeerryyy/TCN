@@ -44,12 +44,13 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
 
     const cleanName = guestName.trim();
     const cleanPhone = guestPhone.trim();
+    const cleanPhoneDigits = cleanPhone.replace(/\D/g, '');
     let finalCustomerId = selectedCustomer?.id;
 
-    // If customer is already in CRM, update their last visit; if not, automatically save them to CRM
+    // Require >= 6 numeric digits before matching customer by phone to prevent empty/placeholder matches
     const existingCrm = customers.find(
       (c) =>
-        c.phone.replace(/\D/g, '') === cleanPhone.replace(/\D/g, '') ||
+        (cleanPhoneDigits.length >= 6 && c.phone.replace(/\D/g, '') === cleanPhoneDigits) ||
         c.name.toLowerCase().trim() === cleanName.toLowerCase()
     );
 

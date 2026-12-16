@@ -48,7 +48,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
 
   const [sessionModalTable, setSessionModalTable] = useState<Table | null>(null);
   const [transferModalTable, setTransferModalTable] = useState<Table | null>(null);
-  const [settleModalTable, setSettleModalTable] = useState<Table | null>(null);
+  const [settleModalState, setSettleModalState] = useState<{ table: Table; autoPaused: boolean } | null>(null);
   const [adminRevenueMode, setAdminRevenueMode] = useState<'per_day' | 'overall'>('per_day');
   const [viewMode, setViewMode] = useState<DashboardViewMode>('floor');
 
@@ -419,7 +419,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
                 onStartSession={(tbl) => setSessionModalTable(tbl)}
                 onTransfer={(tbl) => setTransferModalTable(tbl)}
                 onAddCafeOrder={() => onNavigate('cafe')}
-                onSettleBill={(tbl) => setSettleModalTable(tbl)}
+                onSettleBill={(tbl, wasPaused) => setSettleModalState({ table: tbl, autoPaused: Boolean(wasPaused) })}
               />
             ))}
           </div>
@@ -469,9 +469,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
       />
 
       <SettleBillModal
-        table={settleModalTable}
-        isOpen={!!settleModalTable}
-        onClose={() => setSettleModalTable(null)}
+        table={settleModalState?.table || null}
+        isOpen={!!settleModalState}
+        autoPausedForPreview={Boolean(settleModalState?.autoPaused)}
+        onClose={() => setSettleModalState(null)}
       />
 
       <InvoiceReceipt
