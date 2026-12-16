@@ -1015,7 +1015,9 @@ export const dbService = {
           { event: '*', schema: 'public', table: 'game_tables' },
           (payload) => {
             const action = payload.eventType as SyncAction;
-            const table = mapRowToTable(payload.new || payload.old);
+            const rawRow = (action === 'DELETE' ? payload.old : payload.new) as Record<string, unknown> | undefined;
+            if (!rawRow || !rawRow['id']) return;
+            const table = mapRowToTable(rawRow);
             tableListeners.forEach((l) => l(table, action));
           }
         )
@@ -1024,7 +1026,9 @@ export const dbService = {
           { event: '*', schema: 'public', table: 'game_sessions' },
           (payload) => {
             const action = payload.eventType as SyncAction;
-            const session = mapRowToSession(payload.new || payload.old);
+            const rawRow = (action === 'DELETE' ? payload.old : payload.new) as Record<string, unknown> | undefined;
+            if (!rawRow || !rawRow['id']) return;
+            const session = mapRowToSession(rawRow);
             sessionListeners.forEach((l) => l(session, action));
           }
         )
@@ -1033,7 +1037,9 @@ export const dbService = {
           { event: '*', schema: 'public', table: 'bookings' },
           (payload) => {
             const action = payload.eventType as SyncAction;
-            const booking = mapRowToBooking(payload.new || payload.old);
+            const rawRow = (action === 'DELETE' ? payload.old : payload.new) as Record<string, unknown> | undefined;
+            if (!rawRow || !rawRow['id']) return;
+            const booking = mapRowToBooking(rawRow);
             bookingListeners.forEach((l) => l(booking, action));
           }
         )
@@ -1042,7 +1048,9 @@ export const dbService = {
           { event: '*', schema: 'public', table: 'customers' },
           (payload) => {
             const action = payload.eventType as SyncAction;
-            const customer = mapRowToCustomer(payload.new || payload.old);
+            const rawRow = (action === 'DELETE' ? payload.old : payload.new) as Record<string, unknown> | undefined;
+            if (!rawRow || !rawRow['id']) return;
+            const customer = mapRowToCustomer(rawRow);
             customerListeners.forEach((l) => l(customer, action));
           }
         )
@@ -1051,7 +1059,9 @@ export const dbService = {
           { event: '*', schema: 'public', table: 'bills' },
           (payload) => {
             const action = payload.eventType as SyncAction;
-            const bill = mapRowToBill(payload.new || payload.old);
+            const rawRow = (action === 'DELETE' ? payload.old : payload.new) as Record<string, unknown> | undefined;
+            if (!rawRow || !rawRow['id']) return;
+            const bill = mapRowToBill(rawRow);
             billListeners.forEach((l) => l(bill, action));
           }
         )
@@ -1059,17 +1069,19 @@ export const dbService = {
           'postgres_changes',
           { event: '*', schema: 'public', table: 'orders' },
           (payload) => {
-            const raw: any = payload.new || payload.old;
-            if (raw && raw.id === '__TCN_MENU_CONFIG__') {
+            const action = payload.eventType as SyncAction;
+            const raw = (action === 'DELETE' ? payload.old : payload.new) as Record<string, unknown> | undefined;
+            if (!raw || !raw['id']) return;
+            if (raw['id'] === '__TCN_MENU_CONFIG__' && action !== 'DELETE') {
               try {
-                const items = typeof raw.items === 'string' ? JSON.parse(raw.items) : raw.items;
+                const itemsRaw = raw['items'];
+                const items = typeof itemsRaw === 'string' ? JSON.parse(itemsRaw) : itemsRaw;
                 menuListeners.forEach((l) => l(items));
               } catch (e) {
                 console.warn('[DB Sync] Realtime menu parse error:', e);
               }
               return;
             }
-            const action = payload.eventType as SyncAction;
             const order = mapRowToOrder(raw);
             orderListeners.forEach((l) => l(order, action));
           }
