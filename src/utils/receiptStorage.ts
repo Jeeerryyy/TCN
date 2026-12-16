@@ -4,13 +4,30 @@ import { loadFromStorage, saveToStorage } from './storage';
 const RECEIPT_CONFIG_STORAGE_KEY = 'tcn_receipt_template_config';
 const RECEIPT_CHANNEL_NAME = 'tcn_receipt_updates';
 
-let receiptChannel: BroadcastChannel | null = null;
-try {
-  if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-    receiptChannel = new BroadcastChannel(RECEIPT_CHANNEL_NAME);
+let activeChannel: BroadcastChannel | null = null;
+let subscriberCount = 0;
+
+function acquireChannel(): BroadcastChannel | null {
+  if (typeof window === 'undefined' || !('BroadcastChannel' in window)) return null;
+  if (!activeChannel) {
+    try {
+      activeChannel = new BroadcastChannel(RECEIPT_CHANNEL_NAME);
+    } catch {
+      return null;
+    }
   }
-} catch {
-  // Graceful fallback
+  return activeChannel;
+}
+
+function releaseChannelIfUnused(): void {
+  if (subscriberCount <= 0 && activeChannel) {
+    try {
+      activeChannel.close();
+    } catch {
+      // Ignore already-closed channel
+    }
+    activeChannel = null;
+  }
 }
 
 export function getReceiptConfig(): ReceiptConfig {
@@ -23,15 +40,21 @@ export function getReceiptConfig(): ReceiptConfig {
 
 export function saveReceiptConfig(config: ReceiptConfig): void {
   saveToStorage(RECEIPT_CONFIG_STORAGE_KEY, config);
+  const ch = acquireChannel();
+  if (!ch) return;
   try {
-    receiptChannel?.postMessage({ type: 'RECEIPT_CONFIG_UPDATED', config });
+    ch.postMessage({ type: 'RECEIPT_CONFIG_UPDATED', config });
   } catch {
     // Ignore error
+  } finally {
+    releaseChannelIfUnused();
   }
 }
 
 export function onReceiptConfigChange(callback: (config: ReceiptConfig) => void): () => void {
-  if (!receiptChannel) return () => {};
+  const ch = acquireChannel();
+  if (!ch) return () => {};
+  subscriberCount += 1;
 
   const handler = (event: MessageEvent) => {
     if (event.data?.type === 'RECEIPT_CONFIG_UPDATED' && event.data.config) {
@@ -39,8 +62,10 @@ export function onReceiptConfigChange(callback: (config: ReceiptConfig) => void)
     }
   };
 
-  receiptChannel.addEventListener('message', handler);
+  ch.addEventListener('message', handler);
   return () => {
-    receiptChannel?.removeEventListener('message', handler);
+    ch.removeEventListener('message', handler);
+    subscriberCount = Math.max(0, subscriberCount - 1);
+    releaseChannelIfUnused();
   };
 }

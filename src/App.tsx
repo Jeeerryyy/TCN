@@ -71,8 +71,19 @@ const SecuritySettings = lazy(() =>
 
 import { ShieldAlert } from 'lucide-react';
 
+const VALID_TABS = new Set<ActiveNavTab>([
+  'dashboard', 'tables', 'table-studio', 'bookings', 'cafe', 'cafe-studio',
+  'kitchen', 'crm', 'billing', 'reports', 'receipt-settings', 'database', 'security',
+]);
+
+function resolveInitialTab(): ActiveNavTab {
+  if (typeof window === 'undefined') return 'dashboard';
+  const param = new URLSearchParams(window.location.search).get('tab') || window.location.hash.replace(/^#/, '');
+  return VALID_TABS.has(param as ActiveNavTab) ? (param as ActiveNavTab) : 'dashboard';
+}
+
 export const AppContent: React.FC = () => {
-  const [currentTab, setCurrentTab] = useState<ActiveNavTab>('dashboard');
+  const [currentTab, setCurrentTab] = useState<ActiveNavTab>(resolveInitialTab);
   const { isAuthenticated, isAdmin, logout } = useAuth();
   const { info } = useToast();
 

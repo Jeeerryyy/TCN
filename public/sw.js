@@ -3,13 +3,12 @@
  * Provides offline shell caching, instant launch on iOS/iPadOS, and resilient network fallbacks.
  */
 
-const CACHE_NAME = 'tcn-suite-v2.4.0';
+const CACHE_NAME = 'tcn-suite-v2.5.0';
 
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/manifest.json',
   '/favicon.svg',
   '/apple-touch-icon.png',
   '/icons/apple-touch-icon-180x180.png',
@@ -103,7 +102,7 @@ self.addEventListener('fetch', (event) => {
           return networkResponse;
         })
         .catch(() => {
-          // If offline and not in cache, return undefined or let fallback handle
+          return cachedResponse || Response.error();
         });
 
       return cachedResponse || fetchPromise;
