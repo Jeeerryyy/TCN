@@ -9,6 +9,7 @@ interface ModalProps {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 }
 
@@ -18,6 +19,7 @@ export const Modal: React.FC<ModalProps> = ({
   title,
   subtitle,
   children,
+  footer,
   maxWidth = 'md',
 }) => {
   const titleId = useId();
@@ -93,27 +95,32 @@ export const Modal: React.FC<ModalProps> = ({
   }[maxWidth];
 
   return (
-    <div className="fixed inset-0 z-[1300] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-[50] flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
-      <div 
+      <div
         className="fixed inset-0 bg-[#15191E]/60 backdrop-blur-sm transition-opacity duration-150"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Elevated Modal Dialog Container (12px outer radius -> 6-8px inner concentric elements) */}
+      {/* Mobile Bottom Sheet (<640px) & Desktop Centered Modal (>=640px) */}
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={subtitle ? descId : undefined}
-        className={`relative w-full ${maxWidthClass} bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] shadow-[0px_14px_36px_rgba(21,25,30,0.22)] overflow-hidden z-10 flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh] tcn-reveal`}
+        className={`relative w-full ${maxWidthClass} bg-[#FFFFFF] border border-b-0 sm:border-b border-[#B9BBC6] rounded-t-[16px] sm:rounded-[12px] shadow-tcn-overlay overflow-hidden z-10 flex flex-col max-h-[92dvh] sm:max-h-[90dvh] tcn-reveal`}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#B9BBC6] bg-[#FFFFFF] shrink-0">
+        {/* Mobile bottom-sheet drag indicator */}
+        <div className="sm:hidden flex justify-center pt-2 pb-0.5 bg-[#FFFFFF] shrink-0" aria-hidden="true">
+          <span className="w-10 h-1 rounded-full bg-[#B9BBC6]/80" />
+        </div>
+
+        {/* Sticky Header */}
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-[#B9BBC6] bg-[#FFFFFF] shrink-0 gap-2">
           <div className="pr-2 min-w-0">
-            <h3 id={titleId} className="text-[16px] sm:text-[18px] font-medium text-[#000000] tracking-[-0.015em] leading-[1.2]">{title}</h3>
+            <h3 id={titleId} className="text-[16px] sm:text-[18px] font-semibold text-[#000000] tracking-[-0.015em] leading-[1.25]">{title}</h3>
             {subtitle && <p id={descId} className="text-[12px] text-[#60646C] mt-0.5">{subtitle}</p>}
           </div>
           <button
@@ -122,14 +129,21 @@ export const Modal: React.FC<ModalProps> = ({
             className="min-w-[44px] min-h-[44px] rounded-[8px] [@media(hover:hover)]:hover:bg-[#15191E]/[0.08] active:bg-[#15191E]/[0.12] flex items-center justify-center text-[#60646C] hover:text-[#15191E] transition-colors shrink-0"
             aria-label="Close dialog"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Content Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto overflow-x-clip flex-1 bg-[#FFFFFF]">
+        {/* Scrollable Content Body */}
+        <div className={`p-4 sm:p-6 overflow-y-auto overflow-x-clip flex-1 bg-[#FFFFFF] ${footer ? '' : 'pb-[max(env(safe-area-inset-bottom,0px),1.25rem)] sm:pb-6'}`}>
           {children}
         </div>
+
+        {/* Optional Pinned Action Footer (remains visible above mobile soft keyboards) */}
+        {footer && (
+          <div className="px-4 sm:px-6 py-3 pb-[max(env(safe-area-inset-bottom,0px),0.75rem)] border-t border-[#B9BBC6] bg-[#FFFFFF] shrink-0">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

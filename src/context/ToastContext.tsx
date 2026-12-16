@@ -94,33 +94,33 @@ const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismiss }) =>
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-3 sm:px-0"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-4 right-3 left-3 sm:left-auto sm:right-4 z-[70] flex flex-col gap-2.5 sm:max-w-sm sm:w-full pointer-events-none"
       aria-live="polite"
     >
       {toasts.map((toast) => {
         const config = {
           success: {
             icon: CheckCircle2,
-            iconClass: 'text-[#00875A]',
-            badgeBg: 'bg-[#00875A]/10 border-[#00875A]/20',
-            barBg: 'bg-[#00875A]',
+            iconClass: 'text-[#096B1A]',
+            badgeBg: 'bg-[#D1F4D2] border-[#0D9926]/30',
+            barBg: 'bg-[#0D9926]',
           },
           error: {
             icon: AlertCircle,
-            iconClass: 'text-[#DE350B]',
-            badgeBg: 'bg-[#DE350B]/10 border-[#DE350B]/20',
-            barBg: 'bg-[#DE350B]',
+            iconClass: 'text-[#CF1322]',
+            badgeBg: 'bg-[#FFF1F0] border-[#CF1322]/30',
+            barBg: 'bg-[#CF1322]',
           },
           warning: {
             icon: AlertTriangle,
-            iconClass: 'text-[#FF5900]',
-            badgeBg: 'bg-[#FF5900]/10 border-[#FF5900]/20',
+            iconClass: 'text-[#C44200]',
+            badgeBg: 'bg-[#FFF4ED] border-[#FF5900]/30',
             barBg: 'bg-[#FF5900]',
           },
           info: {
             icon: Info,
-            iconClass: 'text-[#006EF5]',
-            badgeBg: 'bg-[#006EF5]/10 border-[#006EF5]/20',
+            iconClass: 'text-[#0052CC]',
+            badgeBg: 'bg-[#D5E8FB] border-[#006EF5]/30',
             barBg: 'bg-[#006EF5]',
           },
         }[toast.type];
@@ -130,15 +130,15 @@ const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismiss }) =>
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-3.5 shadow-[0px_8px_24px_rgba(0,0,0,0.16)] flex items-start gap-3 transform transition-all duration-200 ease-out animate-in slide-in-from-bottom-2 fade-in"
+            className="pointer-events-auto bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-3 shadow-tcn-overlay flex items-start gap-2.5 transform transition-all duration-150"
             role="alert"
           >
             <div className={`w-8 h-8 rounded-[6px] flex items-center justify-center shrink-0 border ${config.badgeBg}`}>
-              <IconComponent className={`w-4 h-4 ${config.iconClass}`} />
+              <IconComponent className={`w-4 h-4 ${config.iconClass}`} aria-hidden="true" />
             </div>
 
-            <div className="flex-1 min-w-0 pr-1">
-              <h4 className="text-[14px] font-medium text-[#000000] leading-tight">{toast.title}</h4>
+            <div className="flex-1 min-w-0 pr-1 pt-0.5">
+              <h4 className="text-[14px] font-semibold text-[#000000] leading-tight">{toast.title}</h4>
               {toast.message && (
                 <p className="text-[12px] text-[#60646C] mt-0.5 leading-normal break-words">{toast.message}</p>
               )}
@@ -147,10 +147,10 @@ const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismiss }) =>
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
-              className="text-[#60646C] hover:text-[#000000] p-1 rounded hover:bg-[#F3F3F7] transition-colors shrink-0 -mr-1"
+              className="min-w-[44px] min-h-[44px] -my-1.5 -mr-1.5 text-[#60646C] hover:text-[#15191E] rounded-[6px] [@media(hover:hover)]:hover:bg-[#F3F3F7] flex items-center justify-center transition-colors shrink-0"
               aria-label="Dismiss notification"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         );

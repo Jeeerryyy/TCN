@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { SystemHeader } from './SystemHeader';
 import { SidebarNav, ActiveNavTab } from './SidebarNav';
 import { PWAInstallPrompt } from '../ui/PWAInstallPrompt';
-import { LayoutDashboard, Grid, Coffee, ChefHat, Menu, Plus, Phone, MapPin, ArrowUp } from 'lucide-react';
+import { LayoutDashboard, Grid, Coffee, ChefHat, Menu, Phone, MapPin, ArrowUp } from 'lucide-react';
 import { useCafe } from '../../context/CafeContext';
 import { useTables } from '../../context/TableContext';
 import { getReceiptConfig } from '../../utils/receiptStorage';
@@ -24,7 +24,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   const [scrollProgress, setScrollProgress] = useState(0);
   const mainScrollRef = useRef<HTMLElement | null>(null);
   const { activeKitchenOrders } = useCafe();
-  const { activeSessionsMap, openNewBookingModal } = useTables();
+  const { activeSessionsMap } = useTables();
   const activeTablesCount = Object.keys(activeSessionsMap).length;
   const venueConfig = getReceiptConfig();
 
@@ -79,7 +79,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         <main
           ref={mainScrollRef}
           onScroll={handleMainScroll}
-          className="flex-1 min-w-0 overflow-y-auto overflow-x-clip tcn-canvas-gradient p-3.5 sm:p-6 lg:p-8 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-8 flex flex-col"
+          className="flex-1 min-w-0 overflow-y-auto overflow-x-clip tcn-canvas-gradient p-4 sm:p-6 lg:p-8 pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-8 flex flex-col"
         >
           <div className="max-w-[1440px] mx-auto w-full flex-1 scroll-mt-20">
             {children}
@@ -99,9 +99,9 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
               {venueConfig.contactPhone && (
                 <a
                   href={`tel:${venueConfig.contactPhone.replace(/[^+\d]/g, '')}`}
-                  className="min-h-[44px] px-1.5 inline-flex items-center gap-1 text-[#15191E] hover:text-[#FF5900] font-mono tabular-nums whitespace-nowrap transition-colors"
+                  className="min-h-[44px] px-1.5 inline-flex items-center gap-1 text-[#15191E] hover:text-[#C44200] font-mono tabular-nums whitespace-nowrap transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5 shrink-0 text-[#FF5900]" aria-hidden="true" />
+                  <Phone className="w-3.5 h-3.5 shrink-0 text-[#C44200]" aria-hidden="true" />
                   <span>{venueConfig.contactPhone}</span>
                 </a>
               )}
@@ -112,7 +112,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
               <button
                 type="button"
                 onClick={() => mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-[#15191E] [@media(hover:hover)]:hover:border-[#FF5900] [@media(hover:hover)]:hover:text-[#FF5900] inline-flex items-center gap-1 whitespace-nowrap transition-colors"
+                className="min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-[#15191E] [@media(hover:hover)]:hover:border-[#FF5900] [@media(hover:hover)]:hover:text-[#C44200] inline-flex items-center gap-1 whitespace-nowrap transition-colors"
                 aria-label="Scroll back to top"
               >
                 <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -123,71 +123,54 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         </main>
       </div>
 
-      {/* Bottom Navigation Bar for Mobile */}
+      {/* Opaque 5-Tab Mobile Bottom Navigation Bar (<768px) */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 min-h-[60px] pb-[max(env(safe-area-inset-bottom),6px)] pt-1 bg-[#FFFFFF]/92 backdrop-blur-md border-t border-[#B9BBC6] grid grid-cols-6 items-center z-[900] select-none shadow-[0px_-4px_16px_rgba(21,25,30,0.08)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 min-h-[60px] px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1 bg-[#FFFFFF] border-t border-[#B9BBC6] grid grid-cols-5 gap-2 items-center z-[35] select-none shadow-[0px_-4px_16px_rgba(21,25,30,0.08)] tcn-landscape-compact-nav"
       >
         <button
           type="button"
           onClick={() => onSelectTab('dashboard')}
           aria-current={currentTab === 'dashboard' ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center min-h-[48px] transition-colors ${currentTab === 'dashboard' ? 'text-[#C44200]' : 'text-[#60646C]'}`}
+          className={`flex flex-col items-center justify-center min-h-[48px] rounded-[8px] transition-colors ${currentTab === 'dashboard' ? 'text-[#C44200] bg-[#FFF4ED]' : 'text-[#60646C]'}`}
         >
           <LayoutDashboard className="w-5 h-5" aria-hidden="true" />
-          <span className="text-[11px] mt-0.5 font-medium">Floor</span>
+          <span className="text-[12px] mt-0.5 font-medium leading-none">Floor</span>
         </button>
 
         <button
           type="button"
           onClick={() => onSelectTab('tables')}
           aria-current={currentTab === 'tables' ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center min-h-[48px] relative transition-colors ${currentTab === 'tables' ? 'text-[#C44200]' : 'text-[#60646C]'}`}
+          className={`flex flex-col items-center justify-center min-h-[48px] rounded-[8px] relative transition-colors ${currentTab === 'tables' ? 'text-[#C44200] bg-[#FFF4ED]' : 'text-[#60646C]'}`}
         >
           <Grid className="w-5 h-5" aria-hidden="true" />
-          <span className="text-[11px] mt-0.5 font-medium">Tables</span>
+          <span className="text-[12px] mt-0.5 font-medium leading-none">Tables</span>
           {activeTablesCount > 0 && (
             <span className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-[#0D9926]" aria-hidden="true" />
           )}
-        </button>
-
-        {/* Central Mobile Action Button: Book */}
-        <button
-          type="button"
-          onClick={() => {
-            onSelectTab('bookings');
-            openNewBookingModal();
-          }}
-          className="flex flex-col items-center justify-center min-h-[48px] relative transition-colors text-[#C44200] group"
-          title="Create New Table Booking"
-          aria-label="Create new table booking"
-        >
-          <div className="w-6 h-6 rounded-full tcn-accent-gradient text-white flex items-center justify-center shadow-[0px_2px_8px_rgba(255,89,0,0.28)]">
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-          </div>
-          <span className="text-[11px] mt-0.5 font-medium text-[#C44200]">Book</span>
         </button>
 
         <button
           type="button"
           onClick={() => onSelectTab('cafe')}
           aria-current={currentTab === 'cafe' ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center min-h-[48px] transition-colors ${currentTab === 'cafe' ? 'text-[#C44200]' : 'text-[#60646C]'}`}
+          className={`flex flex-col items-center justify-center min-h-[48px] rounded-[8px] transition-colors ${currentTab === 'cafe' ? 'text-[#C44200] bg-[#FFF4ED]' : 'text-[#60646C]'}`}
         >
           <Coffee className="w-5 h-5" aria-hidden="true" />
-          <span className="text-[11px] mt-0.5 font-medium">Café</span>
+          <span className="text-[12px] mt-0.5 font-medium leading-none">Café</span>
         </button>
 
         <button
           type="button"
           onClick={() => onSelectTab('kitchen')}
           aria-current={currentTab === 'kitchen' ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center min-h-[48px] relative transition-colors ${currentTab === 'kitchen' ? 'text-[#C44200]' : 'text-[#60646C]'}`}
+          className={`flex flex-col items-center justify-center min-h-[48px] rounded-[8px] relative transition-colors ${currentTab === 'kitchen' ? 'text-[#C44200] bg-[#FFF4ED]' : 'text-[#60646C]'}`}
         >
           <ChefHat className="w-5 h-5" aria-hidden="true" />
-          <span className="text-[11px] mt-0.5 font-medium">Kitchen</span>
+          <span className="text-[12px] mt-0.5 font-medium leading-none">Kitchen</span>
           {activeKitchenOrders.length > 0 && (
-            <span className="absolute top-1 right-2 min-w-[16px] h-[16px] px-1 text-[10px] font-mono font-medium tabular-nums text-white bg-[#FF5900] rounded-full flex items-center justify-center">
+            <span className="absolute top-1 right-2 min-w-[18px] h-[18px] px-1 text-[11px] font-mono font-semibold tabular-nums text-white bg-[#C44200] rounded-full flex items-center justify-center">
               {activeKitchenOrders.length}
             </span>
           )}
@@ -196,11 +179,14 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
         <button
           type="button"
           onClick={() => setIsMobileNavOpen(true)}
-          className={`flex flex-col items-center justify-center min-h-[48px] transition-colors ${isMobileNavOpen ? 'text-[#C44200]' : 'text-[#60646C]'}`}
-          aria-label="Open more navigation tabs"
+          className={`flex flex-col items-center justify-center min-h-[48px] rounded-[8px] transition-colors ${
+            isMobileNavOpen || ['bookings', 'billing', 'reports', 'crm', 'table-studio', 'cafe-studio', 'receipt-settings', 'database', 'security'].includes(currentTab)
+              ? 'text-[#C44200] bg-[#FFF4ED]'
+              : 'text-[#60646C]'
+          }`}
         >
           <Menu className="w-5 h-5" aria-hidden="true" />
-          <span className="text-[11px] mt-0.5 font-medium">More</span>
+          <span className="text-[12px] mt-0.5 font-medium leading-none">More</span>
         </button>
       </nav>
     </div>
