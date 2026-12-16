@@ -1300,6 +1300,36 @@ export const dbService = {
     );
     return { success: remaining.length === 0, syncedCount };
   },
+
+  async checkHealth(): Promise<{
+    configured: boolean;
+    reachable: boolean;
+    offlineQueueDepth: number;
+    latencyMs?: number;
+    lastError?: string;
+  }> {
+    const queueDepth = getOfflineQueue().length;
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      return { configured: false, reachable: false, offlineQueueDepth: queueDepth, lastError: 'Supabase not configured' };
+    }
+    const started = Date.now();
+    try {
+      const { error } = await supabase.from('game_tables').select('id').limit(1);
+      const latencyMs = Date.now() - started;
+      if (error && error.code !== 'PGRST116') {
+        return { configured: true, reachable: false, offlineQueueDepth: queueDepth, latencyMs, lastError: error.message };
+      }
+      return { configured: true, reachable: true, offlineQueueDepth: queueDepth, latencyMs };
+    } catch (err) {
+      return {
+        configured: true,
+        reachable: false,
+        offlineQueueDepth: queueDepth,
+        lastError: err instanceof Error ? err.message : String(err),
+      };
+    }
+  },
 };
 
 // Automatic online auto-flush trigger

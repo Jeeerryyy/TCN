@@ -11,6 +11,7 @@ import {
 import { dbService } from '../../services/db';
 import { useTables } from '../../context/TableContext';
 import { clearAllStorageData } from '../../utils/storage';
+import { logger } from '../../utils/logger';
 import {
   Database,
   CheckCircle2,
@@ -33,16 +34,30 @@ export const DatabaseSettings: React.FC = () => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string; latencyMs?: number } | null>(null);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
+  const [queueDepth, setQueueDepth] = useState<number>(() => dbService.getPendingQueueCount());
 
   const isConnected = !!getSupabaseClient();
+  const projectRef = (() => {
+    try {
+      const parsed = new URL(url || SUPABASE_URL || '');
+      return parsed.hostname.split('.')[0] || 'unconfigured';
+    } catch {
+      return 'unconfigured';
+    }
+  })();
 
   useEffect(() => {
-    // Run an initial quick health probe on mount if credentials exist
+    const unsubQ = dbService.onQueueCountChange((count) => setQueueDepth(count));
     if (url && key && !url.includes('mock-tcn')) {
-      handleTestConnection();
+      void (async () => {
+        setIsTesting(true);
+        const res = await testDatabaseConnection(url, key);
+        setTestResult(res);
+        setIsTesting(false);
+      })();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return () => unsubQ();
+  }, [url, key]);
 
   const handleTestConnection = async () => {
     setIsTesting(true);
@@ -241,23 +256,29 @@ export const DatabaseSettings: React.FC = () => {
             </div>
             <div>
               <div className="text-sm font-medium text-[#000000]">
-                Connected Cloud Project: <span className="font-mono text-[#006EF5]">ruzdhrnltaftxtkgymtk</span>
+                Connected Cloud Project: <span className="font-mono text-[#006EF5]">{projectRef}</span>
               </div>
               <div className="text-xs text-[#60646C]">
+                Pending Offline Queue: <span className="font-mono tabular-nums text-[#15191E]">{queueDepth}</span> · Recent Errors:{' '}
+                <span className="font-mono tabular-nums text-[#15191E]">{logger.getRecentDiagnostics().filter((e) => e.level === 'error').length}</span>
+              </div>
+              <div className="text-xs text-[#60646C] mt-0.5">
                 PostgreSQL schema setup script is prepared in <span className="font-mono text-[#15191E]">supabase/full_schema_setup.sql</span>
               </div>
             </div>
           </div>
 
-          <a
-            href="https://supabase.com/dashboard/project/ruzdhrnltaftxtkgymtk/sql/new"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-[44px] sm:h-[36px] px-3.5 rounded-[6px] border border-[#006EF5] bg-[#006EF5]/[0.06] hover:bg-[#006EF5]/[0.12] text-xs font-medium text-[#006EF5] transition-colors flex items-center justify-center gap-2 w-full sm:w-auto"
-          >
-            <span>Open Supabase SQL Editor</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          {projectRef !== 'unconfigured' && !projectRef.includes('127') && (
+            <a
+              href={`https://supabase.com/dashboard/project/${projectRef}/sql/new`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] sm:h-[36px] px-3.5 rounded-[6px] border border-[#006EF5] bg-[#006EF5]/[0.06] hover:bg-[#006EF5]/[0.12] text-xs font-medium text-[#006EF5] transition-colors flex items-center justify-center gap-2 w-full sm:w-auto whitespace-nowrap"
+            >
+              <span>Open Supabase SQL Editor</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
         </div>
 
         <div className="text-xs text-[#60646C] space-y-1.5 bg-[#F3F3F7] p-3 rounded-[6px] border border-[#B9BBC6]">

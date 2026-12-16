@@ -2,6 +2,7 @@
 
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Download, Home } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 interface Props {
   children: ReactNode;
@@ -26,7 +27,10 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('[TCN ErrorBoundary caught an unhandled exception]:', error, errorInfo);
+    logger.error('ErrorBoundary', error.message || 'Unhandled render exception', {
+      name: error.name,
+      componentStack: errorInfo?.componentStack?.slice(0, 300),
+    });
     this.setState({ errorInfo });
   }
 
@@ -56,7 +60,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   private handleExportBackup = () => {
     try {
-      const backupData: Record<string, any> = {};
+      const backupData: Record<string, string | null> = {};
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key && key.startsWith('tcn_')) {
@@ -95,15 +99,15 @@ export class ErrorBoundary extends Component<Props, State> {
 
             {this.state.error && (
               <div className="bg-[#F3F3F7] p-3 rounded-[6px] text-left border border-[#B9BBC6]/40 max-h-48 overflow-y-auto space-y-1">
-                <p className="text-[12px] font-mono text-[#DE350B] break-words font-semibold">
+                <p className="text-[12px] font-mono text-[#CF1322] break-words font-semibold">
                   {this.state.error.name}: {this.state.error.message}
                 </p>
-                {this.state.error.stack && (
+                {import.meta.env.DEV && this.state.error.stack && (
                   <pre className="text-[10px] font-mono text-[#60646C] whitespace-pre-wrap max-h-24 overflow-y-auto">
                     {this.state.error.stack}
                   </pre>
                 )}
-                {this.state.errorInfo?.componentStack && (
+                {import.meta.env.DEV && this.state.errorInfo?.componentStack && (
                   <pre className="text-[10px] font-mono text-[#006EF5] whitespace-pre-wrap max-h-24 overflow-y-auto">
                     {this.state.errorInfo.componentStack}
                   </pre>
@@ -115,7 +119,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleResetState}
-                className="h-[40px] px-4 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-[14px] font-medium flex items-center justify-center gap-2 transition-colors"
+                className="min-h-[44px] px-4 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-[14px] font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 <RefreshCw className="w-4 h-4" />
                 Resume View
@@ -123,7 +127,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="h-[40px] px-4 rounded-[8px] border border-[#B9BBC6] hover:bg-[#F3F3F7] text-[#15191E] text-[14px] font-medium flex items-center justify-center gap-2 transition-colors"
+                className="min-h-[44px] px-4 rounded-[8px] border border-[#B9BBC6] hover:bg-[#F3F3F7] text-[#15191E] text-[14px] font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 <Home className="w-4 h-4" />
                 Reload Terminal
@@ -132,7 +136,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 type="button"
                 onClick={this.handleExportBackup}
                 title="Download JSON copy of all local game sessions and orders"
-                className="h-[40px] px-3 rounded-[8px] border border-[#B9BBC6] hover:bg-[#F3F3F7] text-[#60646C] text-[14px] flex items-center justify-center gap-1.5 transition-colors"
+                className="min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] hover:bg-[#F3F3F7] text-[#60646C] text-[14px] flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <Download className="w-4 h-4" />
                 Save Backup

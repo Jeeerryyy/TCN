@@ -2,6 +2,16 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/index.css';
+import { logger } from './utils/logger';
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('error', (event) => {
+    logger.error('GlobalError', event.message || 'Unhandled window error', event.error || event.filename);
+  });
+  window.addEventListener('unhandledrejection', (event) => {
+    logger.error('UnhandledRejection', 'Unhandled promise rejection', event.reason);
+  });
+}
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
