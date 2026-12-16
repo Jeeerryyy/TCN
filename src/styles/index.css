@@ -1,4 +1,69 @@
-/* Brex Design System – Fintech Modern, High-Contrast, Inter Typography */
+/* The Cue Nation Design System — Locked Brex Light Tokens + WCAG AA Contrast Steps */
+
+:root {
+  /* Surfaces (Locked Palette) */
+  --tcn-bg-canvas: #F3F3F7;
+  --tcn-bg-card: #FFFFFF;
+  --tcn-bg-subtle: #F3F3F7;
+  --tcn-bg-accent-tint: #FFF4ED;
+  --tcn-bg-hover: rgba(21, 25, 30, 0.05);
+  --tcn-bg-active: rgba(21, 25, 30, 0.12);
+  --tcn-backdrop: rgba(21, 25, 30, 0.60);
+
+  /* Borders */
+  --tcn-border-default: #B9BBC6;
+  --tcn-border-soft: rgba(185, 187, 198, 0.50);
+
+  /* Ink Hierarchy */
+  --tcn-ink-strong: #000000;
+  --tcn-ink-primary: #15191E;
+  --tcn-ink-secondary: #60646C;
+  --tcn-ink-disabled: #8B8D98;
+
+  /* Brand Accent (Locked Orange + Derived AA Text/CTA Lightness Steps) */
+  --tcn-accent: #FF5900;
+  --tcn-accent-cta: #C44200;
+  --tcn-accent-cta-hover: #B84100;
+  --tcn-accent-cta-active: #9E3400;
+
+  /* Semantic Colors (Hue + Accessible Text + Tint Pairs) */
+  --tcn-success: #0D9926;
+  --tcn-success-text: #096B1A;
+  --tcn-success-tint: #D1F4D2;
+
+  --tcn-info: #006EF5;
+  --tcn-info-text: #0052CC;
+  --tcn-info-tint: #D5E8FB;
+
+  --tcn-warning: #FFA500;
+  --tcn-warning-text: #875200;
+  --tcn-warning-tint: #FFF8E6;
+
+  --tcn-danger: #FF3D00;
+  --tcn-danger-text: #CF1322;
+  --tcn-danger-hover: #A8071A;
+  --tcn-danger-tint: #FFF1F0;
+
+  --tcn-vip: #3C16D5;
+  --tcn-vip-tint: #E6E2FF;
+
+  /* Concentric Radii */
+  --tcn-r-xs: 4px;
+  --tcn-r-sm: 6px;
+  --tcn-r-md: 8px;
+  --tcn-r-lg: 12px;
+  --tcn-r-sheet: 16px;
+
+  /* Tinted Elevations */
+  --tcn-shadow-sm: 0 1px 3px rgba(21, 25, 30, 0.06);
+  --tcn-shadow-accent: 0 4px 12px rgba(255, 89, 0, 0.16);
+  --tcn-shadow-overlay: 0 16px 36px rgba(21, 25, 30, 0.22);
+  --tcn-shadow-focus: 0 0 0 3px rgba(255, 89, 0, 0.25);
+
+  /* Motion */
+  --tcn-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --tcn-duration: 180ms;
+}
 
 @tailwind base;
 @tailwind components;
@@ -21,8 +86,8 @@
   }
   
   body {
-    background-color: #F3F3F7;
-    color: #15191E;
+    background-color: var(--tcn-bg-canvas);
+    color: var(--tcn-ink-primary);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     font-size: 14px;
     letter-spacing: 0px;
@@ -37,10 +102,12 @@
     padding-right: env(safe-area-inset-right, 0px);
   }
 
-  /* Prevent iOS Safari 16px auto-zoom on input focus */
-  @media screen and (max-width: 768px) {
-    input, select, textarea {
-      font-size: 16px !important;
+  /* Native mobile input font-size prevents iOS Safari zoom cleanly across inputs */
+  @media screen and (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    select,
+    textarea {
+      font-size: 16px;
     }
   }
 
@@ -129,9 +196,56 @@
 }
 
 /* Brex Universal Focus Ring */
-.brex-focus {
+.brex-focus,
+.tcn-focus-visible:focus-visible {
   outline: none;
-  box-shadow: 0px 0px 0px 3px rgba(255, 89, 0, 0.20);
+  border-color: var(--tcn-accent);
+  box-shadow: var(--tcn-shadow-focus);
+}
+
+/* Standardized interactive input surface (16px on <md prevents iOS zoom cleanly) */
+.tcn-input {
+  width: 100%;
+  min-height: 44px;
+  background-color: var(--tcn-bg-card);
+  border: 1px solid var(--tcn-border-default);
+  border-radius: var(--tcn-r-md);
+  padding: 0.5rem 0.75rem;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--tcn-ink-primary);
+  transition: border-color var(--tcn-duration) var(--tcn-ease-standard),
+    box-shadow var(--tcn-duration) var(--tcn-ease-standard);
+}
+
+@media (min-width: 768px) {
+  .tcn-input {
+    font-size: 14px;
+  }
+}
+
+.tcn-input::placeholder {
+  color: var(--tcn-ink-secondary);
+}
+
+.tcn-input:focus {
+  outline: none;
+  border-color: var(--tcn-accent);
+  box-shadow: var(--tcn-shadow-focus);
+}
+
+/* Compact landscape phones (<440px height): maximize viewport space cleanly */
+@media (max-height: 440px) and (max-width: 900px) {
+  .tcn-landscape-compact-header {
+    min-height: 48px !important;
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.25rem !important;
+  }
+  .tcn-landscape-compact-nav {
+    min-height: 50px !important;
+    padding-top: 0.125rem !important;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.125rem) !important;
+  }
 }
 
 /* Typography & Copy Utilities */
