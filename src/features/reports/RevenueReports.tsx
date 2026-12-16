@@ -207,8 +207,8 @@ export const RevenueReports: React.FC = () => {
   if (!isAdmin) {
     return (
       <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-8 text-center max-w-lg mx-auto my-12 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
-        <div className="w-12 h-12 rounded-full bg-[#FFF1F0] text-[#FF4D4F] flex items-center justify-center mx-auto mb-4 border border-[#FFCCC7]">
-          <ShieldCheck className="w-6 h-6" />
+        <div className="w-12 h-12 rounded-full bg-[#FFF1F0] text-[#CF1322] flex items-center justify-center mx-auto mb-4 border border-[#FFCCC7]">
+          <ShieldCheck className="w-6 h-6" aria-hidden="true" />
         </div>
         <h3 className="text-lg font-medium text-[#000000]">Executive Access Required</h3>
         <p className="text-xs text-[#60646C] mt-2 leading-relaxed">
@@ -224,7 +224,7 @@ export const RevenueReports: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-[20px] sm:text-[22px] font-medium text-[#000000]">
-            Revenue & Shift Reconciliation
+            Revenue &amp; Shift Reconciliation
           </h2>
           <p className="text-[13px] text-[#60646C] mt-0.5">
             Daily ledger reconciliation and all-time business audits
@@ -233,7 +233,7 @@ export const RevenueReports: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {/* Revenue View Switcher */}
-          <div className="inline-flex p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-[12px]">
+          <div className="inline-flex gap-2 p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-[12px]">
             <button
               type="button"
               onClick={() => {
@@ -241,7 +241,7 @@ export const RevenueReports: React.FC = () => {
                 setSelectedLedgerDate(todayStr);
               }}
               className={`min-h-[44px] px-3 py-1.5 rounded-[6px] flex items-center gap-1.5 transition-colors ${reportView === 'per_day'
-                  ? 'bg-[#FFFFFF] text-[#FF5900] font-medium'
+                  ? 'bg-[#FFFFFF] text-[#C44200] font-semibold'
                   : 'text-[#60646C] hover:text-[#000000]'
                 }`}
             >
@@ -251,16 +251,16 @@ export const RevenueReports: React.FC = () => {
               type="button"
               onClick={() => setReportView('overall')}
               className={`min-h-[44px] px-3 py-1.5 rounded-[6px] flex items-center gap-1.5 transition-colors ${reportView === 'overall'
-                  ? 'bg-[#FFFFFF] text-[#FF5900] font-medium'
+                  ? 'bg-[#FFFFFF] text-[#C44200] font-semibold'
                   : 'text-[#60646C] hover:text-[#000000]'
                 }`}
             >
-              <Layers className="w-3.5 h-3.5" />
+              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
               Overall
             </button>
           </div>
 
-          <Button variant="secondary" size="md" onClick={handlePrintReport} icon={<Printer className="w-4 h-4" />}>
+          <Button variant="secondary" size="md" onClick={handlePrintReport} icon={<Printer className="w-4 h-4" aria-hidden="true" />}>
             Print Audit
           </Button>
         </div>
@@ -286,9 +286,9 @@ export const RevenueReports: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedLedgerDate(todayStr)}
-                className="min-h-[44px] px-3.5 bg-[#D1F4D2] text-[#0D9926] hover:bg-[#B3EDB6] rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 transition-colors self-start sm:self-center border border-[#0D9926]/30"
+                className="min-h-[44px] px-3.5 bg-[#D1F4D2] text-[#096B1A] hover:bg-[#B3EDB6] rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 transition-colors self-start sm:self-center border border-[#096B1A]/30"
               >
-                <Clock className="w-3.5 h-3.5" /> Back to Today
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" /> Back to Today
               </button>
             )}
           </div>
@@ -301,14 +301,14 @@ export const RevenueReports: React.FC = () => {
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#15191E]">
                   {activeInspectRecord.isToday ? "Today's Live Revenue" : "Day's Net Revenue"}
                 </span>
-                <div className="w-8 h-8 rounded-[8px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
+                <div className="w-8 h-8 rounded-[8px] bg-[#D1F4D2] text-[#096B1A] flex items-center justify-center border border-[#096B1A]/20">
                   <Banknote className="w-4 h-4" aria-hidden="true" />
                 </div>
               </div>
               <div className="text-2xl sm:text-3xl font-mono tabular-nums slashed-zero font-bold text-[#C44200]">
                 <CountUpNumber value={activeInspectRecord.totalGross} formatter={formatINR} />
               </div>
-              <div className="text-[11px] text-[#0D9926] font-semibold flex items-center gap-1 tabular-nums">
+              <div className="text-[12px] text-[#096B1A] font-semibold flex items-center gap-1 tabular-nums">
                 <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Across {activeInspectRecord.billCount} settled tickets
               </div>
             </div>
@@ -319,14 +319,14 @@ export const RevenueReports: React.FC = () => {
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#15191E]">
                   Table Game Play
                 </span>
-                <div className="w-8 h-8 rounded-[8px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
+                <div className="w-8 h-8 rounded-[8px] bg-[#D1F4D2] text-[#096B1A] flex items-center justify-center border border-[#096B1A]/20">
                   <Clock className="w-4 h-4" aria-hidden="true" />
                 </div>
               </div>
-              <div className="text-2xl sm:text-3xl font-mono tabular-nums slashed-zero font-bold text-[#0D9926]">
+              <div className="text-2xl sm:text-3xl font-mono tabular-nums slashed-zero font-bold text-[#096B1A]">
                 <CountUpNumber value={activeInspectRecord.tableRevenue} formatter={formatINR} />
               </div>
-              <div className="text-[11px] text-[#60646C] tabular-nums">
+              <div className="text-[12px] text-[#60646C] tabular-nums">
                 {Math.round((activeInspectRecord.tableRevenue / (activeInspectRecord.totalGross || 1)) * 100)}% of day's intake
               </div>
             </div>
@@ -337,14 +337,14 @@ export const RevenueReports: React.FC = () => {
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#15191E]">
                   Café &amp; Drinks Sales
                 </span>
-                <div className="w-8 h-8 rounded-[8px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center border border-[#006EF5]/20">
+                <div className="w-8 h-8 rounded-[8px] bg-[#D5E8FB] text-[#0052CC] flex items-center justify-center border border-[#0052CC]/20">
                   <Coffee className="w-4 h-4" aria-hidden="true" />
                 </div>
               </div>
-              <div className="text-2xl sm:text-3xl font-mono tabular-nums slashed-zero font-bold text-[#006EF5]">
+              <div className="text-2xl sm:text-3xl font-mono tabular-nums slashed-zero font-bold text-[#0052CC]">
                 <CountUpNumber value={activeInspectRecord.cafeRevenue} formatter={formatINR} />
               </div>
-              <div className="text-[11px] text-[#60646C] tabular-nums">
+              <div className="text-[12px] text-[#60646C] tabular-nums">
                 {Math.round((activeInspectRecord.cafeRevenue / (activeInspectRecord.totalGross || 1)) * 100)}% of day's intake
               </div>
             </div>
@@ -355,14 +355,14 @@ export const RevenueReports: React.FC = () => {
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#15191E]">
                   Discounts &amp; GST
                 </span>
-                <div className="w-8 h-8 rounded-[8px] bg-[#FFF3E0] text-[#C44200] flex items-center justify-center border border-[#FF5900]/20">
+                <div className="w-8 h-8 rounded-[8px] bg-[#FFF4ED] text-[#C44200] flex items-center justify-center border border-[#FF5900]/20">
                   <CreditCard className="w-4 h-4" aria-hidden="true" />
                 </div>
               </div>
               <div className="text-2xl sm:text-3xl font-mono tabular-nums slashed-zero font-bold text-[#15191E]">
                 <CountUpNumber value={activeInspectRecord.gst} formatter={formatINR} />
               </div>
-              <div className="text-[11px] text-[#60646C] tabular-nums">
+              <div className="text-[12px] text-[#60646C] tabular-nums">
                 Discounts given: {formatINR(activeInspectRecord.discounts)}
               </div>
             </div>
@@ -372,9 +372,9 @@ export const RevenueReports: React.FC = () => {
           <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-6 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[14px] font-medium text-[#000000] flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-[#FF5900]" /> Payment Channels ({formatFriendlyDate(activeInspectRecord.dateStr)})
+                <CreditCard className="w-4 h-4 text-[#FF5900]" aria-hidden="true" /> Payment Channels ({formatFriendlyDate(activeInspectRecord.dateStr)})
               </h3>
-              <span className="text-[12px] font-mono font-medium text-[#FF5900]">
+              <span className="text-[12px] font-mono tabular-nums font-semibold text-[#C44200]">
                 Net: {formatINR(activeInspectRecord.totalGross)}
               </span>
             </div>
@@ -382,45 +382,45 @@ export const RevenueReports: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="flex items-center justify-between p-3 bg-[#F3F3F7] rounded-[6px] border border-[#B9BBC6]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-[4px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center">
-                    <QrCode className="w-3.5 h-3.5" />
+                  <div className="w-7 h-7 rounded-[4px] bg-[#D1F4D2] text-[#096B1A] flex items-center justify-center">
+                    <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-semibold text-[#15191E]">UPI & QR</div>
-                    <div className="text-[10px] text-[#60646C]">Instant Bank</div>
+                    <div className="text-[12px] font-semibold text-[#15191E]">UPI &amp; QR</div>
+                    <div className="text-[12px] text-[#60646C]">Instant Bank</div>
                   </div>
                 </div>
-                <span className="font-mono font-bold text-xs text-[#15191E]">
+                <span className="font-mono tabular-nums font-bold text-xs text-[#15191E]">
                   {formatINR(activeInspectRecord.upiTotal)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between p-3 bg-[#F3F3F7] rounded-[6px] border border-[#B9BBC6]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-[4px] bg-[#FFF3E0] text-[#FF5900] flex items-center justify-center">
-                    <Banknote className="w-3.5 h-3.5" />
+                  <div className="w-7 h-7 rounded-[4px] bg-[#FFF4ED] text-[#C44200] flex items-center justify-center">
+                    <Banknote className="w-3.5 h-3.5" aria-hidden="true" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-semibold text-[#15191E]">Cash Drawer</div>
-                    <div className="text-[10px] text-[#60646C]">Physical Cash</div>
+                    <div className="text-[12px] font-semibold text-[#15191E]">Cash Drawer</div>
+                    <div className="text-[12px] text-[#60646C]">Physical Cash</div>
                   </div>
                 </div>
-                <span className="font-mono font-bold text-xs text-[#15191E]">
+                <span className="font-mono tabular-nums font-bold text-xs text-[#15191E]">
                   {formatINR(activeInspectRecord.cashTotal)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between p-3 bg-[#F3F3F7] rounded-[6px] border border-[#B9BBC6]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-[4px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center">
-                    <CreditCard className="w-3.5 h-3.5" />
+                  <div className="w-7 h-7 rounded-[4px] bg-[#D5E8FB] text-[#0052CC] flex items-center justify-center">
+                    <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-semibold text-[#15191E]">POS Card</div>
-                    <div className="text-[10px] text-[#60646C]">Credit/Debit</div>
+                    <div className="text-[12px] font-semibold text-[#15191E]">POS Card</div>
+                    <div className="text-[12px] text-[#60646C]">Credit/Debit</div>
                   </div>
                 </div>
-                <span className="font-mono font-bold text-xs text-[#15191E]">
+                <span className="font-mono tabular-nums font-bold text-xs text-[#15191E]">
                   {formatINR(activeInspectRecord.cardTotal)}
                 </span>
               </div>
@@ -428,14 +428,14 @@ export const RevenueReports: React.FC = () => {
               <div className="flex items-center justify-between p-3 bg-[#F3F3F7] rounded-[6px] border border-[#B9BBC6]">
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-[4px] bg-[#E6E2FF] text-[#3C16D5] flex items-center justify-center">
-                    <Wallet className="w-3.5 h-3.5" />
+                    <Wallet className="w-3.5 h-3.5" aria-hidden="true" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-semibold text-[#15191E]">Member Credit</div>
-                    <div className="text-[10px] text-[#60646C]">Prepaid Debit</div>
+                    <div className="text-[12px] font-semibold text-[#15191E]">Member Credit</div>
+                    <div className="text-[12px] text-[#60646C]">Prepaid Debit</div>
                   </div>
                 </div>
-                <span className="font-mono font-bold text-xs text-[#15191E]">
+                <span className="font-mono tabular-nums font-bold text-xs text-[#15191E]">
                   {formatINR(activeInspectRecord.walletTotal)}
                 </span>
               </div>
@@ -447,7 +447,7 @@ export const RevenueReports: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold text-[#000000] flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-[#FF5900]" /> Day-by-Day Historical Revenue Ledger
+                  <Calendar className="w-4 h-4 text-[#FF5900]" aria-hidden="true" /> Day-by-Day Historical Revenue Ledger
                 </h3>
                 <p className="text-xs text-[#60646C] mt-0.5">
                   Select any date to inspect historical shift breakdowns and compare daily trends
@@ -456,7 +456,7 @@ export const RevenueReports: React.FC = () => {
 
               <div className="w-full sm:w-64">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-[#60646C] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                  <Search className="w-4 h-4 text-[#60646C] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
                     id="ledger-date-search"
                     type="search"
@@ -464,7 +464,7 @@ export const RevenueReports: React.FC = () => {
                     onChange={(e) => setLedgerSearch(e.target.value)}
                     placeholder="Search date (YYYY-MM-DD)..."
                     aria-label="Search historical revenue ledger by date"
-                    className="w-full min-h-[44px] pl-9 pr-3 text-xs bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] focus:outline-none focus:border-[#FF5900] text-[#15191E]"
+                    className="tcn-input pl-9 pr-3"
                   />
                 </div>
               </div>
@@ -477,27 +477,27 @@ export const RevenueReports: React.FC = () => {
                 return (
                   <div
                     key={record.dateStr}
-                    className={`p-3.5 space-y-2 text-[13px] ${isSelected ? 'bg-[#FFF8F0]' : ''}`}
+                    className={`p-3.5 space-y-2 text-[13px] ${isSelected ? 'bg-[#FFF4ED]' : ''}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="font-medium text-[#15191E]">{formatFriendlyDate(record.dateStr)}</div>
-                        <div className="text-[11px] text-[#8B8D98] font-mono">
+                        <div className="text-[12px] text-[#60646C] font-mono tabular-nums">
                           {record.dateStr} · {record.billCount} bills
                         </div>
                       </div>
-                      <div className="text-right font-mono font-medium text-[#FF5900]">
+                      <div className="text-right font-mono tabular-nums font-semibold text-[#C44200]">
                         {formatINR(record.totalGross)}
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#60646C]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#60646C] tabular-nums">
                       <span>Table: {formatINR(record.tableRevenue)} · Café: {formatINR(record.cafeRevenue)}</span>
                       <button
                         type="button"
                         onClick={() => setSelectedLedgerDate(record.dateStr)}
                         className={`min-h-[44px] px-3.5 rounded-[4px] text-[12px] font-medium transition-colors ${
                           isSelected
-                            ? 'bg-[#FF5900] text-white'
+                            ? 'bg-[#C44200] text-white'
                             : 'bg-[#FFFFFF] border border-[#B9BBC6] text-[#15191E]'
                         }`}
                       >
@@ -512,7 +512,7 @@ export const RevenueReports: React.FC = () => {
             {/* Desktop Historical Ledger Table (>= md) */}
             <div className="hidden md:block overflow-x-auto border border-[#B9BBC6] rounded-[6px]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F3F3F7] text-[#60646C] font-medium text-[11px] border-b border-[#B9BBC6]">
+                <thead className="bg-[#F3F3F7] text-[#60646C] font-medium text-[12px] border-b border-[#B9BBC6]">
                   <tr>
                     <th className="py-2.5 px-3">Date</th>
                     <th className="py-2.5 px-3">Status</th>
@@ -532,38 +532,38 @@ export const RevenueReports: React.FC = () => {
                         key={record.dateStr}
                         onClick={() => setSelectedLedgerDate(record.dateStr)}
                         className={`cursor-pointer transition-colors ${isSelected
-                            ? 'bg-[#FFF8F0] font-medium'
+                            ? 'bg-[#FFF4ED] font-medium'
                             : 'hover:bg-[#F3F3F7]'
                           }`}
                       >
                         <td className="py-2.5 px-3 text-[#15191E]">
                           <div className="font-medium">{formatFriendlyDate(record.dateStr)}</div>
-                          <div className="text-[10px] text-[#8B8D98] font-mono">{record.dateStr}</div>
+                          <div className="text-[12px] text-[#60646C] font-mono tabular-nums">{record.dateStr}</div>
                         </td>
                         <td className="py-2.5 px-3">
                           {record.isToday ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium bg-[#D1F4D2] text-[#0D9926] px-2 py-0.5 rounded-full">
+                            <span className="inline-flex items-center gap-1 text-[12px] font-medium bg-[#D1F4D2] text-[#096B1A] px-2.5 py-0.5 rounded-full">
                               Today
                             </span>
                           ) : (
-                            <span className="inline-flex items-center text-[10px] font-normal bg-[#F3F3F7] text-[#60646C] px-2 py-0.5 rounded-full border border-[#B9BBC6]">
+                            <span className="inline-flex items-center text-[12px] font-normal bg-[#F3F3F7] text-[#60646C] px-2.5 py-0.5 rounded-full border border-[#B9BBC6]">
                               Closed
                             </span>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 text-center font-mono">
+                        <td className="py-2.5 px-3 text-center font-mono tabular-nums">
                           {record.billCount}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono text-[#0D9926]">
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#096B1A]">
                           {formatINR(record.tableRevenue)}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono text-[#006EF5]">
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#0052CC]">
                           {formatINR(record.cafeRevenue)}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono text-[#CF1322]">
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#CF1322]">
                           {record.discounts > 0 ? `- ${formatINR(record.discounts)}` : '₹ 0'}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-medium text-[#FF5900] text-sm">
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-[#C44200] text-sm">
                           {formatINR(record.totalGross)}
                         </td>
                         <td className="py-2.5 px-3 text-center">
@@ -573,8 +573,8 @@ export const RevenueReports: React.FC = () => {
                               e.stopPropagation();
                               setSelectedLedgerDate(record.dateStr);
                             }}
-                            className={`min-h-[44px] px-3.5 py-1 rounded-[4px] text-[11px] font-medium transition-colors ${isSelected
-                                ? 'bg-[#FF5900] text-white'
+                            className={`min-h-[44px] px-3.5 py-1 rounded-[4px] text-[12px] font-medium transition-colors whitespace-nowrap ${isSelected
+                                ? 'bg-[#C44200] text-white'
                                 : 'bg-[#FFFFFF] border border-[#B9BBC6] text-[#15191E] hover:bg-[#F3F3F7]'
                               }`}
                           >
@@ -614,7 +614,7 @@ export const RevenueReports: React.FC = () => {
               <div className="text-[12px] font-semibold text-[#60646C] uppercase">
                 All-Time Billiards &amp; Snooker Play
               </div>
-              <div className="text-[24px] sm:text-[28px] font-mono tabular-nums slashed-zero font-bold text-[#0D9926]">
+              <div className="text-[24px] sm:text-[28px] font-mono tabular-nums slashed-zero font-bold text-[#096B1A]">
                 <CountUpNumber value={totalTableRevenue} formatter={formatINR} />
               </div>
               <div className="text-[12px] text-[#60646C] tabular-nums">
@@ -626,7 +626,7 @@ export const RevenueReports: React.FC = () => {
               <div className="text-[12px] font-semibold text-[#60646C] uppercase">
                 All-Time Café &amp; Beverage Sales
               </div>
-              <div className="text-[24px] sm:text-[28px] font-mono tabular-nums slashed-zero font-bold text-[#006EF5]">
+              <div className="text-[24px] sm:text-[28px] font-mono tabular-nums slashed-zero font-bold text-[#0052CC]">
                 <CountUpNumber value={totalCafeRevenue} formatter={formatINR} />
               </div>
               <div className="text-[12px] text-[#60646C] tabular-nums">
@@ -640,51 +640,51 @@ export const RevenueReports: React.FC = () => {
             {/* Payment Channels Grid */}
             <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-6 space-y-4 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
               <h3 className="text-[14px] font-medium text-[#000000] flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-[#FF5900]" /> All-Time Payment Channels Settlement
+                <CreditCard className="w-4 h-4 text-[#FF5900]" aria-hidden="true" /> All-Time Payment Channels Settlement
               </h3>
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between p-3.5 bg-[#F3F3F7] rounded-[6px] border border-[#B9BBC6]">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-[6px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
-                      <QrCode className="w-4 h-4" />
+                    <div className="w-8 h-8 rounded-[6px] bg-[#D1F4D2] text-[#096B1A] flex items-center justify-center border border-[#096B1A]/20">
+                      <QrCode className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div>
-                      <div className="text-[12px] font-semibold text-[#15191E]">UPI & QR Collections</div>
-                      <div className="text-[11px] text-[#60646C]">Instant digital bank settlements</div>
+                      <div className="text-[12px] font-semibold text-[#15191E]">UPI &amp; QR Collections</div>
+                      <div className="text-[12px] text-[#60646C]">Instant digital bank settlements</div>
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-[#15191E] text-[14px]">
+                  <span className="font-mono tabular-nums font-bold text-[#15191E] text-[14px]">
                     {formatINR(overallUpiTotal)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between p-3.5 bg-[#F3F3F7] rounded-[6px] border border-[#B9BBC6]">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-[6px] bg-[#FFF3E0] text-[#FF5900] flex items-center justify-center border border-[#FF5900]/20">
-                      <Banknote className="w-4 h-4" />
+                    <div className="w-8 h-8 rounded-[6px] bg-[#FFF4ED] text-[#C44200] flex items-center justify-center border border-[#FF5900]/20">
+                      <Banknote className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div>
                       <div className="text-[12px] font-semibold text-[#15191E]">Cash in Register Drawers</div>
-                      <div className="text-[11px] text-[#60646C]">Physical cash collections</div>
+                      <div className="text-[12px] text-[#60646C]">Physical cash collections</div>
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-[#15191E] text-[14px]">
+                  <span className="font-mono tabular-nums font-bold text-[#15191E] text-[14px]">
                     {formatINR(overallCashTotal)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between p-3.5 bg-[#F3F3F7] rounded-[6px] border border-[#B9BBC6]">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-[6px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center border border-[#006EF5]/20">
-                      <CreditCard className="w-4 h-4" />
+                    <div className="w-8 h-8 rounded-[6px] bg-[#D5E8FB] text-[#0052CC] flex items-center justify-center border border-[#0052CC]/20">
+                      <CreditCard className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div>
                       <div className="text-[12px] font-semibold text-[#15191E]">Card Swipes (POS Terminal)</div>
-                      <div className="text-[11px] text-[#60646C]">Credit & Debit cards</div>
+                      <div className="text-[12px] text-[#60646C]">Credit &amp; Debit cards</div>
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-[#15191E] text-[14px]">
+                  <span className="font-mono tabular-nums font-bold text-[#15191E] text-[14px]">
                     {formatINR(overallCardTotal)}
                   </span>
                 </div>
@@ -692,14 +692,14 @@ export const RevenueReports: React.FC = () => {
                 <div className="flex items-center justify-between p-3.5 bg-[#F3F3F7] rounded-[6px] border border-[#B9BBC6]">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-[6px] bg-[#E6E2FF] text-[#3C16D5] flex items-center justify-center border border-[#3C16D5]/20">
-                      <Wallet className="w-4 h-4" />
+                      <Wallet className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div>
                       <div className="text-[12px] font-semibold text-[#15191E]">Member Prepaid Credits</div>
-                      <div className="text-[11px] text-[#60646C]">Debited from member balances</div>
+                      <div className="text-[12px] text-[#60646C]">Debited from member balances</div>
                     </div>
                   </div>
-                  <span className="font-mono font-bold text-[#15191E] text-[14px]">
+                  <span className="font-mono tabular-nums font-bold text-[#15191E] text-[14px]">
                     {formatINR(overallWalletTotal)}
                   </span>
                 </div>
@@ -709,33 +709,33 @@ export const RevenueReports: React.FC = () => {
             {/* Tax and Audit Breakdown */}
             <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-6 space-y-4 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
               <h3 className="text-[14px] font-medium text-[#000000] flex items-center gap-2">
-                All-Time Tax & Audit Summary
+                All-Time Tax &amp; Audit Summary
               </h3>
 
               <div className="bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] p-4 space-y-3 text-[12px]">
                 <div className="flex justify-between text-[#60646C]">
                   <span>Gross Table Billing:</span>
-                  <span className="font-mono font-bold text-[#15191E]">{formatINR(totalTableRevenue)}</span>
+                  <span className="font-mono tabular-nums font-bold text-[#15191E]">{formatINR(totalTableRevenue)}</span>
                 </div>
                 <div className="flex justify-between text-[#60646C]">
-                  <span>Gross Café & F&B Billing:</span>
-                  <span className="font-mono font-bold text-[#15191E]">{formatINR(totalCafeRevenue)}</span>
+                  <span>Gross Café &amp; F&amp;B Billing:</span>
+                  <span className="font-mono tabular-nums font-bold text-[#15191E]">{formatINR(totalCafeRevenue)}</span>
                 </div>
-                <div className="flex justify-between text-[#0D9926] font-semibold">
+                <div className="flex justify-between text-[#096B1A] font-semibold">
                   <span>Total Loyalty Discounts Applied:</span>
-                  <span className="font-mono font-bold">- {formatINR(totalDiscountsGiven)}</span>
+                  <span className="font-mono tabular-nums font-bold">- {formatINR(totalDiscountsGiven)}</span>
                 </div>
                 {totalGstCollected > 0 && (
                   <>
                     <div className="pt-2 border-t border-[#B9BBC6] flex justify-between text-[#15191E] font-medium">
                       <span>Net Taxable Base:</span>
-                      <span className="font-mono font-bold text-[#15191E]">
+                      <span className="font-mono tabular-nums font-bold text-[#15191E]">
                         {formatINR(totalGrossRevenue - totalGstCollected)}
                       </span>
                     </div>
                     <div className="flex justify-between text-[#60646C]">
                       <span>Output GST Collected (5%):</span>
-                      <span className="font-mono font-bold text-[#15191E]">
+                      <span className="font-mono tabular-nums font-bold text-[#15191E]">
                         {formatINR(totalGstCollected)}
                       </span>
                     </div>
@@ -743,13 +743,13 @@ export const RevenueReports: React.FC = () => {
                 )}
                 <div className="pt-2 border-t border-[#B9BBC6] flex justify-between text-[14px] font-semibold text-[#15191E]">
                   <span>Audited Overall Net Deposit:</span>
-                  <span className="font-mono text-[20px] text-[#FF5900] font-bold">
+                  <span className="font-mono tabular-nums text-[20px] text-[#C44200] font-bold">
                     {formatINR(totalGrossRevenue)}
                   </span>
                 </div>
               </div>
 
-              <div className="p-3.5 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[12px] text-[#60646C] flex items-center justify-between">
+              <div className="p-3.5 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[12px] text-[#60646C] flex flex-wrap items-center justify-between gap-2">
                 <span>Executive Auditor:</span>
                 <span className="font-semibold text-[#15191E]">
                   {currentUser?.name || 'Administrator'} ({currentUser?.role?.toUpperCase() || 'ADMIN'})

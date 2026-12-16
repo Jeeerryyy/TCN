@@ -93,9 +93,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               onNavigate('bookings');
               openNewBookingModal();
             }}
-            className="min-h-[44px] px-4 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-[13px] font-normal transition-colors flex items-center gap-1.5 border border-[#42578A]/15 shrink-0"
+            className="min-h-[44px] px-4 rounded-[6px] bg-[#C44200] hover:bg-[#B84100] active:bg-[#9E3400] text-white text-[13px] font-medium transition-colors flex items-center gap-1.5 border border-[#42578A]/15 shrink-0"
           >
-            <Plus className="w-4 h-4" /> New Booking
+            <Plus className="w-4 h-4" aria-hidden="true" /> New Booking
           </button>
           <button
             type="button"
@@ -105,7 +105,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
             }}
             className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-[13px] font-normal transition-colors flex items-center gap-1.5 shrink-0"
           >
-            <Play className="w-3.5 h-3.5 text-[#006EF5]" /> Manage Floor
+            <Play className="w-3.5 h-3.5 text-[#0052CC]" aria-hidden="true" /> Manage Floor
           </button>
           {isAdmin && (
             <button
@@ -113,7 +113,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               onClick={() => onNavigate('table-studio')}
               className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-[13px] font-normal transition-colors flex items-center gap-1.5 shrink-0"
             >
-              <Sliders className="w-3.5 h-3.5 text-[#006EF5]" /> Table Studio
+              <Sliders className="w-3.5 h-3.5 text-[#0052CC]" aria-hidden="true" /> Table Studio
             </button>
           )}
           <button
@@ -126,7 +126,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
             className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-[13px] font-normal transition-colors flex items-center gap-1.5 shrink-0"
             title="Order snacks & drinks separately for walk-in customer"
           >
-            <Coffee className="w-3.5 h-3.5 text-[#FFA500]" /> Café Bill
+            <Coffee className="w-3.5 h-3.5 text-[#875200]" aria-hidden="true" /> Café Bill
           </button>
         </div>
       </div>
@@ -147,7 +147,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
             </div>
           </div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-mono tabular-nums font-medium bg-[#FFF4ED] text-[#C44200] border border-[#FF5900]/30 whitespace-nowrap">
-            <span className={`w-2 h-2 rounded-full ${runningPoolCount > 0 ? 'bg-[#FF5900]' : 'bg-[#B9BBC6]'}`} />
+            <span className={`w-2 h-2 rounded-full ${runningPoolCount > 0 ? 'bg-[#FF5900]' : 'bg-[#B9BBC6]'}`} aria-hidden="true" />
             {runningPoolCount} / {totalPoolCount} active
           </span>
         </div>
@@ -155,7 +155,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
         {/* Snooker Running */}
         <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] shadow-[0px_2px_10px_rgba(21,25,30,0.06)]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[8px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center font-medium text-sm border border-[#006EF5]/30 shrink-0">
+            <div className="w-9 h-9 rounded-[8px] bg-[#D5E8FB] text-[#0052CC] flex items-center justify-center font-medium text-sm border border-[#006EF5]/30 shrink-0">
               S
             </div>
             <div>
@@ -165,8 +165,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               </div>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-mono tabular-nums font-medium bg-[#D5E8FB] text-[#006EF5] border border-[#006EF5]/30 whitespace-nowrap">
-            <span className={`w-2 h-2 rounded-full ${runningSnookerCount > 0 ? 'bg-[#006EF5]' : 'bg-[#B9BBC6]'}`} />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-mono tabular-nums font-medium bg-[#D5E8FB] text-[#0052CC] border border-[#006EF5]/30 whitespace-nowrap">
+            <span className={`w-2 h-2 rounded-full ${runningSnookerCount > 0 ? 'bg-[#006EF5]' : 'bg-[#B9BBC6]'}`} aria-hidden="true" />
             {runningSnookerCount} / {totalSnookerCount} active
           </span>
         </div>
@@ -182,13 +182,13 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
                 <span className="text-[12px] font-medium text-[#60646C]">
                   {adminRevenueMode === 'per_day' ? "Today's Revenue" : 'Overall Revenue'}
                 </span>
-                <div className="w-7 h-7 rounded-[6px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
+                <div className="w-7 h-7 rounded-[6px] bg-[#D1F4D2] text-[#096B1A] flex items-center justify-center border border-[#096B1A]/20">
                   <Banknote className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
               </div>
 
               {/* Segmented Mode Switcher */}
-              <div className="mt-2 inline-flex p-0.5 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-[11px]">
+              <div className="mt-2 inline-flex p-0.5 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-[12px]">
                 <button
                   type="button"
                   onClick={() => setAdminRevenueMode('per_day')}
@@ -222,7 +222,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
             </div>
 
             <div className="pt-2 border-t border-[#F3F3F7] flex items-center justify-between text-[12px]">
-              <div className="text-[#0D9926] flex items-center gap-1 tabular-nums">
+              <div className="text-[#096B1A] font-medium flex items-center gap-1 tabular-nums">
                 <TrendingUp className="w-3 h-3" aria-hidden="true" />
                 {adminRevenueMode === 'per_day'
                   ? `${todayBills.length} bills today`
@@ -231,7 +231,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               <button
                 type="button"
                 onClick={() => onNavigate('reports')}
-                className="min-h-[44px] px-2 text-[12px] font-medium text-[#006EF5] hover:underline whitespace-nowrap flex items-center"
+                className="min-h-[44px] px-2 text-[12px] font-medium text-[#0052CC] hover:underline whitespace-nowrap flex items-center"
               >
                 Reports →
               </button>
@@ -241,14 +241,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
           <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-4 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.06)] text-[13px]">
             <div className="flex items-center justify-between text-[#60646C]">
               <span className="text-[12px] font-medium">Vacant Tables</span>
-              <div className="w-8 h-8 rounded-[8px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
+              <div className="w-8 h-8 rounded-[8px] bg-[#D1F4D2] text-[#096B1A] flex items-center justify-center border border-[#096B1A]/20">
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               </div>
             </div>
             <div className="text-2xl font-mono tabular-nums slashed-zero font-medium text-[#000000] tracking-[-0.02em]">
               <CountUpNumber value={availableTables.length} /> / {tables.length}
             </div>
-            <div className="text-[12px] text-[#0D9926]">
+            <div className="text-[12px] text-[#096B1A] font-medium">
               Ready for immediate game
             </div>
           </div>
@@ -274,20 +274,20 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
         <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-4 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.06)] text-[13px]">
           <div className="flex items-center justify-between text-[#60646C]">
             <span className="text-[12px] font-medium">Pending KOTs</span>
-            <div className="w-8 h-8 rounded-[8px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center border border-[#006EF5]/20">
+            <div className="w-8 h-8 rounded-[8px] bg-[#D5E8FB] text-[#0052CC] flex items-center justify-center border border-[#006EF5]/20">
               <Coffee className="w-4 h-4" aria-hidden="true" />
             </div>
           </div>
           <div className="text-2xl font-mono tabular-nums slashed-zero font-medium text-[#000000] tracking-[-0.02em]">
             <CountUpNumber value={activeKitchenOrders.length} />
           </div>
-          <div className="text-[12px] text-[#006EF5] flex items-center justify-between">
+          <div className="text-[12px] text-[#0052CC] font-medium flex items-center justify-between">
             <span>In preparation</span>
             {activeKitchenOrders.length > 0 && (
               <button
                 type="button"
                 onClick={() => onNavigate('kitchen')}
-                className="min-h-[44px] px-2 hover:underline flex items-center text-[12px] font-medium text-[#006EF5] whitespace-nowrap"
+                className="min-h-[44px] px-2 hover:underline flex items-center text-[12px] font-medium text-[#0052CC] whitespace-nowrap"
               >
                 View KOT <ChevronRight className="w-3 h-3" aria-hidden="true" />
               </button>
@@ -315,13 +315,13 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
       {/* View Mode Switcher (Responsive wrapping on mobile) */}
       {isAdmin && (
         <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-2 sm:p-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 shadow-[0px_2px_8px_rgba(21,25,30,0.05)]">
-          <div className="flex flex-wrap items-center gap-1.5 w-full lg:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             <button
               type="button"
               onClick={() => setViewMode('floor')}
               className={`min-h-[44px] px-3 py-1.5 rounded-[8px] text-[12px] whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 viewMode === 'floor'
-                  ? 'bg-[#FF5900] text-white font-medium shadow-[0px_2px_8px_rgba(255,89,0,0.20)]'
+                  ? 'bg-[#C44200] text-white font-medium shadow-[0px_2px_8px_rgba(255,89,0,0.20)]'
                   : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'
               }`}
             >
@@ -334,7 +334,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               onClick={() => setViewMode('cloth_care')}
               className={`min-h-[44px] px-3 py-1.5 rounded-[8px] text-[12px] whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 viewMode === 'cloth_care'
-                  ? 'bg-[#FF5900] text-white font-medium shadow-[0px_2px_8px_rgba(255,89,0,0.20)]'
+                  ? 'bg-[#C44200] text-white font-medium shadow-[0px_2px_8px_rgba(255,89,0,0.20)]'
                   : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'
               }`}
             >
@@ -347,18 +347,18 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               onClick={() => setViewMode('analytics')}
               className={`min-h-[44px] px-3 py-1.5 rounded-[8px] text-[12px] whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 viewMode === 'analytics'
-                  ? 'bg-[#006EF5] text-white font-medium'
+                  ? 'bg-[#0052CC] text-white font-medium'
                   : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'
               }`}
             >
-              <TrendingUp className="w-3.5 h-3.5" />
+              <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Analytics</span>
             </button>
 
             <button
               type="button"
               onClick={() => setViewMode('all')}
-              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-[12px] transition-colors ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-[12px] whitespace-nowrap transition-colors ${
                 viewMode === 'all'
                   ? 'bg-[#15191E] text-white font-medium'
                   : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'
@@ -369,7 +369,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
           </div>
 
           <div className="text-[12px] text-[#60646C] pr-2 hidden lg:flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#0D9926]" />
+            <span className="w-2 h-2 rounded-full bg-[#0D9926]" aria-hidden="true" />
             <span>{tables.length} tables active</span>
           </div>
         </div>
@@ -409,40 +409,61 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
             <button
               type="button"
               onClick={() => onNavigate('tables')}
-              className="min-h-[44px] px-2 text-[14px] font-normal text-[#006EF5] hover:underline flex items-center gap-1 transition-colors"
+              className="min-h-[44px] px-2 text-[14px] font-medium text-[#0052CC] hover:underline flex items-center gap-1 transition-colors"
             >
-              Full Floor View <ArrowRight className="w-3.5 h-3.5" />
+              Full Floor View <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {tables.map((table) => (
-              <TableCard
-                key={table.id}
-                table={table}
-                onStartSession={(tbl) => setSessionModalTable(tbl)}
-                onTransfer={(tbl) => setTransferModalTable(tbl)}
-                onAddCafeOrder={() => onNavigate('cafe')}
-                onSettleBill={(tbl, wasPaused) => setSettleModalState({ table: tbl, autoPaused: Boolean(wasPaused) })}
-              />
-            ))}
-          </div>
+          {tables.length === 0 ? (
+            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-10 text-center space-y-3 shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
+              <p className="text-sm font-medium text-[#15191E]">No playing tables configured yet.</p>
+              <p className="text-xs text-[#60646C] max-w-md mx-auto">
+                {isAdmin
+                  ? 'Add Snooker or Pool tables in Table Studio to start live session clocks and billing.'
+                  : 'Ask your Club Administrator to configure tables in Table Studio.'}
+              </p>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('table-studio')}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-[8px] bg-[#C44200] hover:bg-[#B84100] text-white text-xs font-medium transition-colors"
+                >
+                  <Sliders className="w-4 h-4" aria-hidden="true" />
+                  <span>Open Table Studio</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+              {tables.map((table) => (
+                <TableCard
+                  key={table.id}
+                  table={table}
+                  onStartSession={(tbl) => setSessionModalTable(tbl)}
+                  onTransfer={(tbl) => setTransferModalTable(tbl)}
+                  onAddCafeOrder={() => onNavigate('cafe')}
+                  onSettleBill={(tbl, wasPaused) => setSettleModalState({ table: tbl, autoPaused: Boolean(wasPaused) })}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
 
       {/* Quick Executive Bottom Action Bar */}
       <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
         <div className="flex items-center gap-2 text-[13px] text-[#60646C]">
-          <span className="w-2 h-2 rounded-full bg-[#0D9926] shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[#0D9926] shrink-0" aria-hidden="true" />
           <span>{tables.length} tables active · {occupiedTables.length} playing · {activeKitchenOrders.length} kitchen tickets</span>
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => onNavigate('bookings')}
-            className="flex-1 sm:flex-initial min-h-[44px] px-4 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-[12px] font-normal transition-colors flex items-center justify-center gap-1.5"
+            className="flex-1 sm:flex-initial min-h-[44px] px-4 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5"
           >
-            <Calendar className="w-3.5 h-3.5 text-[#006EF5]" />
+            <Calendar className="w-3.5 h-3.5 text-[#0052CC]" aria-hidden="true" />
             <span>View Bookings</span>
           </button>
           <button
@@ -451,9 +472,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               onNavigate('bookings');
               openNewBookingModal();
             }}
-            className="flex-1 sm:flex-initial min-h-[44px] px-4 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-[12px] font-normal transition-colors flex items-center justify-center gap-1.5"
+            className="flex-1 sm:flex-initial min-h-[44px] px-4 rounded-[6px] bg-[#C44200] hover:bg-[#B84100] active:bg-[#9E3400] text-white text-[12px] font-medium transition-colors flex items-center justify-center gap-1.5"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             <span>New Booking</span>
           </button>
         </div>

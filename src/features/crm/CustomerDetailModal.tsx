@@ -35,46 +35,53 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
       title={customer.name}
       subtitle={`Member ID: ${customer.id} · Member since ${customer.memberSince}`}
       maxWidth="lg"
+      footer={
+        <div className="flex justify-end w-full">
+          <Button variant="secondary" size="md" onClick={onClose} className="w-full sm:w-auto">
+            Close Profile
+          </Button>
+        </div>
+      }
     >
       <div className="space-y-6">
         {/* Profile Card Summary */}
         <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-[6px] bg-[#15191E] text-white flex items-center justify-center font-bold text-base">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-12 h-12 rounded-[6px] bg-[#15191E] text-white flex items-center justify-center font-bold text-base shrink-0">
               {customer.name.substring(0, 2).toUpperCase()}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-[16px] font-medium text-[#000000]">{customer.name}</h3>
                 <Badge variant="blue" size="sm">
                   {tierBenefit?.label || customer.tier.toUpperCase()}
                 </Badge>
               </div>
-              <div className="flex items-center gap-3 text-[12px] text-[#60646C] mt-1">
-                <span className="flex items-center gap-1 font-mono">
-                  <Phone className="w-3.5 h-3.5 text-[#8B8D98]" /> {customer.phone}
+              <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#60646C] mt-1">
+                <span className="flex items-center gap-1 font-mono tabular-nums">
+                  <Phone className="w-3.5 h-3.5 text-[#60646C]" aria-hidden="true" /> {customer.phone}
                 </span>
                 {customer.email && (
-                  <span className="flex items-center gap-1">
-                    <Mail className="w-3.5 h-3.5 text-[#8B8D98]" /> {customer.email}
+                  <span className="flex items-center gap-1 truncate">
+                    <Mail className="w-3.5 h-3.5 text-[#60646C] shrink-0" aria-hidden="true" /> {customer.email}
                   </span>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="bg-[#F3F3F7] px-4 py-2 rounded-[6px] text-right border border-[#B9BBC6]">
-            <div className="text-[10px] text-[#60646C] uppercase font-semibold">Prepaid Balance</div>
-            <div className="text-lg font-mono font-bold text-[#0D9926]">
+          <div className="bg-[#F3F3F7] px-4 py-2 rounded-[6px] text-left sm:text-right border border-[#B9BBC6] shrink-0">
+            <div className="text-[12px] text-[#60646C] uppercase font-semibold">Prepaid Balance</div>
+            <div className="text-lg font-mono tabular-nums font-bold text-[#096B1A]">
               {formatINR(customer.walletBalance)}
             </div>
           </div>
         </div>
 
         {/* Tier Privileges */}
-        <div className="p-4 bg-[#D5E8FB] border border-[#006EF5]/20 rounded-[8px] flex items-center justify-between text-[12px]">
+        <div className="p-4 bg-[#D5E8FB] border border-[#0052CC]/25 rounded-[8px] flex flex-wrap items-center justify-between gap-2 text-[12px]">
           <div className="flex items-center gap-2">
-            <Star className="w-4 h-4 text-[#006EF5] fill-current" />
+            <Star className="w-4 h-4 text-[#0052CC] fill-current shrink-0" aria-hidden="true" />
             <div>
               <span className="font-semibold text-[#15191E]">Tier Benefits: </span>
               <span className="text-[#15191E]">
@@ -82,32 +89,32 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
               </span>
             </div>
           </div>
-          <span className="text-[11px] text-[#006EF5] font-bold">Automatic Discount</span>
+          <span className="text-[12px] text-[#0052CC] font-bold">Automatic Discount</span>
         </div>
 
         {/* Play History & Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-center">
           <div className="bg-[#FFFFFF] border border-[#B9BBC6] p-3.5 rounded-[8px] shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
-            <div className="text-[10px] text-[#60646C] uppercase font-semibold">Total Visits</div>
-            <div className="text-base font-mono font-bold text-[#15191E] mt-0.5">
+            <div className="text-[12px] text-[#60646C] uppercase font-semibold">Total Visits</div>
+            <div className="text-base font-mono tabular-nums font-bold text-[#15191E] mt-0.5">
               {customer.totalVisits} sessions
             </div>
           </div>
           <div className="bg-[#FFFFFF] border border-[#B9BBC6] p-3.5 rounded-[8px] shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
-            <div className="text-[10px] text-[#60646C] uppercase font-semibold">Lifetime Spend</div>
-            <div className="text-base font-mono font-bold text-[#15191E] mt-0.5">
+            <div className="text-[12px] text-[#60646C] uppercase font-semibold">Lifetime Spend</div>
+            <div className="text-base font-mono tabular-nums font-bold text-[#15191E] mt-0.5">
               {formatINR(customer.totalSpent)}
             </div>
           </div>
           <div className="bg-[#FFFFFF] border border-[#B9BBC6] p-3.5 rounded-[8px] shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
-            <div className="text-[10px] text-[#60646C] uppercase font-semibold">Preferred Game</div>
+            <div className="text-[12px] text-[#60646C] uppercase font-semibold">Preferred Game</div>
             <div className="text-base font-medium capitalize text-[#15191E] mt-0.5">
               {customer.preferredGame}
             </div>
           </div>
           <div className="bg-[#FFFFFF] border border-[#B9BBC6] p-3.5 rounded-[8px] shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
-            <div className="text-[10px] text-[#60646C] uppercase font-semibold">Last Visited</div>
-            <div className="text-base font-mono text-[#15191E] mt-0.5 font-bold">
+            <div className="text-[12px] text-[#60646C] uppercase font-semibold">Last Visited</div>
+            <div className="text-base font-mono tabular-nums text-[#15191E] mt-0.5 font-bold">
               {customer.lastVisit || 'Today'}
             </div>
           </div>
@@ -116,7 +123,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
         {/* Member Notes */}
         {customer.notes && (
           <div>
-            <div className="text-[12px] font-semibold text-[#15191E] mb-1">Equipment & Player Notes</div>
+            <div className="text-[12px] font-semibold text-[#15191E] mb-1">Equipment &amp; Player Notes</div>
             <div className="bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] p-3 text-[12px] text-[#15191E] leading-relaxed">
               {customer.notes}
             </div>
@@ -126,11 +133,11 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
         {/* Wallet Ledger History */}
         <div>
           <div className="text-[12px] font-semibold text-[#15191E] mb-2 flex items-center gap-1.5">
-            <History className="w-3.5 h-3.5 text-[#60646C]" /> Recent Wallet Activity
+            <History className="w-3.5 h-3.5 text-[#60646C]" aria-hidden="true" /> Recent Wallet Activity
           </div>
           <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] overflow-hidden max-h-40 overflow-y-auto shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
             {customerTxns.length === 0 ? (
-              <div className="p-4 text-center text-[12px] text-[#8B8D98]">
+              <div className="p-4 text-center text-[12px] text-[#60646C]">
                 No recent wallet credits or debits recorded.
               </div>
             ) : (
@@ -138,12 +145,12 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
                 <tbody className="divide-y divide-[#B9BBC6] text-[#15191E]">
                   {customerTxns.map((txn) => (
                     <tr key={txn.id} className="hover:bg-[#F3F3F7] transition-colors">
-                      <td className="p-3 text-[#60646C] font-mono text-[11px]">
+                      <td className="p-3 text-[#60646C] font-mono tabular-nums text-[12px]">
                         {formatDateTime(txn.timestamp)}
                       </td>
                       <td className="p-3 font-medium text-[#15191E]">{txn.description}</td>
-                      <td className={`p-3 text-right font-mono font-bold ${
-                        txn.type === 'credit' ? 'text-[#0D9926]' : 'text-[#15191E]'
+                      <td className={`p-3 text-right font-mono tabular-nums font-bold ${
+                        txn.type === 'credit' ? 'text-[#096B1A]' : 'text-[#15191E]'
                       }`}>
                         {txn.type === 'credit' ? '+ ' : '- '}
                         {formatINR(txn.amount)}
@@ -154,13 +161,6 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
               </table>
             )}
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex justify-end pt-4 border-t border-[#B9BBC6]">
-          <Button variant="secondary" size="md" onClick={onClose}>
-            Close Profile
-          </Button>
         </div>
       </div>
     </Modal>

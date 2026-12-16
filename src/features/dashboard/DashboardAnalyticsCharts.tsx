@@ -260,7 +260,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-[280px] bg-[#F8F9FA] rounded-[8px] border border-[#B9BBC6]/40 animate-pulse flex items-center justify-center text-[#60646C] text-xs font-mono">
+            <div key={i} className="h-[280px] bg-[#F3F3F7] rounded-[8px] border border-[#B9BBC6]/40 animate-pulse flex items-center justify-center text-[#60646C] text-xs font-mono">
               Initializing Analytics Engine...
             </div>
           ))}
@@ -283,14 +283,14 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
         </div>
 
         {/* Filter Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-[12px]">
+        <div className="flex flex-wrap items-center gap-2 p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-[12px]">
           {(['today', '7days', '30days', 'custom'] as TimeRangeFilter[]).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setTimeFilter(tab)}
-              className={`min-h-[40px] px-3 py-1.5 rounded-[6px] transition-colors ${timeFilter === tab
-                  ? 'bg-[#FFFFFF] text-[#FF5900] font-medium shadow-[0px_1px_2px_rgba(0,0,0,0.08)]'
+              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] transition-colors ${timeFilter === tab
+                  ? 'bg-[#FFFFFF] text-[#C44200] font-medium shadow-[0px_1px_2px_rgba(0,0,0,0.08)]'
                   : 'text-[#60646C] hover:text-[#000000]'
                 }`}
             >
@@ -302,7 +302,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
 
       {/* Custom Date Pickers */}
       {timeFilter === 'custom' && (
-        <div className="flex flex-wrap items-center gap-3 p-3 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[8px] text-xs">
+        <div className="flex flex-wrap items-center gap-3 p-3 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-xs">
           <div className="flex items-center gap-2">
             <label htmlFor="analytics-custom-start" className="text-[#60646C] font-semibold">From:</label>
             <input
@@ -310,7 +310,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
               type="date"
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="min-h-[44px] px-2.5 py-1 bg-white border border-[#B9BBC6] rounded-[6px] font-mono tabular-nums text-xs text-[#15191E]"
+              className="tcn-input w-auto font-mono tabular-nums"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -320,10 +320,10 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
               type="date"
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="min-h-[44px] px-2.5 py-1 bg-white border border-[#B9BBC6] rounded-[6px] font-mono tabular-nums text-xs text-[#15191E]"
+              className="tcn-input w-auto font-mono tabular-nums"
             />
           </div>
-          <div className="text-[11px] text-[#006EF5] font-semibold font-mono ml-auto">
+          <div className="text-[12px] text-[#0052CC] font-semibold font-mono tabular-nums sm:ml-auto">
             Period Total: {formatINR(totalPeriodRevenue)}
           </div>
         </div>
@@ -333,12 +333,12 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Chart 1: Daily Revenue Trend */}
         <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-5 space-y-3 shadow-[0px_1px_4px_rgba(0,0,0,0.04)]">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#FF5900]" />
+              <Calendar className="w-4 h-4 text-[#FF5900]" aria-hidden="true" />
               <h4 className="text-sm font-semibold text-[#15191E]">Daily Revenue Trend</h4>
             </div>
-            <span className="text-xs font-mono font-bold text-[#FF5900]">
+            <span className="text-xs font-mono tabular-nums font-bold text-[#C44200]">
               Total: {formatINR(totalPeriodRevenue)}
             </span>
           </div>
@@ -353,12 +353,12 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E6E8EB" vertical={false} />
-                <XAxis dataKey="label" stroke="#8B8D98" fontSize={11} tickLine={false} />
-                <YAxis stroke="#8B8D98" fontSize={11} tickLine={false} tickFormatter={(val) => `₹${val}`} />
+                <XAxis dataKey="label" stroke="#60646C" fontSize={11} tickLine={false} />
+                <YAxis stroke="#60646C" fontSize={11} tickLine={false} tickFormatter={(val) => `₹${val}`} />
                 <Tooltip
                   formatter={(val) => [formatINR(Number(val) || 0), 'Settled Revenue']}
                   labelFormatter={(lbl) => `Date: ${lbl}`}
-                  contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '11px' }}
+                  contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '12px' }}
                 />
                 <Area type="monotone" dataKey="revenue" stroke="#FF5900" strokeWidth={2.5} fillOpacity={1} fill="url(#revenueGradient)" />
               </AreaChart>
@@ -370,17 +370,17 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
         <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-5 space-y-3 shadow-[0px_1px_4px_rgba(0,0,0,0.04)]">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#006EF5]" />
+              <Layers className="w-4 h-4 text-[#0052CC]" aria-hidden="true" />
               <h4 className="text-sm font-semibold text-[#15191E]">Table Hours Played</h4>
             </div>
 
             {/* View Toggle */}
-            <div className="inline-flex p-0.5 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] text-[10px] font-semibold">
+            <div className="inline-flex gap-2 p-1 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setTableChartMode('individual')}
-                className={`px-2 py-0.5 rounded-[4px] transition-all ${tableChartMode === 'individual'
-                    ? 'bg-[#FFFFFF] text-[#FF5900] shadow-sm'
+                className={`min-h-[44px] px-3 py-1 rounded-[4px] transition-all whitespace-nowrap ${tableChartMode === 'individual'
+                    ? 'bg-[#FFFFFF] text-[#C44200] font-semibold shadow-sm'
                     : 'text-[#60646C] hover:text-[#000000]'
                   }`}
               >
@@ -389,8 +389,8 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
               <button
                 type="button"
                 onClick={() => setTableChartMode('category')}
-                className={`px-2 py-0.5 rounded-[4px] transition-all ${tableChartMode === 'category'
-                    ? 'bg-[#FFFFFF] text-[#FF5900] shadow-sm'
+                className={`min-h-[44px] px-3 py-1 rounded-[4px] transition-all whitespace-nowrap ${tableChartMode === 'category'
+                    ? 'bg-[#FFFFFF] text-[#C44200] font-semibold shadow-sm'
                     : 'text-[#60646C] hover:text-[#000000]'
                   }`}
               >
@@ -406,11 +406,11 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
                 margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#E6E8EB" vertical={false} />
-                <XAxis dataKey="name" stroke="#8B8D98" fontSize={11} tickLine={false} />
-                <YAxis stroke="#8B8D98" fontSize={11} tickLine={false} tickFormatter={(val) => `${val}h`} />
+                <XAxis dataKey="name" stroke="#60646C" fontSize={11} tickLine={false} />
+                <YAxis stroke="#60646C" fontSize={11} tickLine={false} tickFormatter={(val) => `${val}h`} />
                 <Tooltip
                   formatter={(val) => [`${val ?? 0} Hours`, 'Game Playtime']}
-                  contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '11px' }}
+                  contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '12px' }}
                 />
                 <Bar dataKey="hours" radius={[6, 6, 0, 0]} barSize={tableChartMode === 'individual' ? 28 : 48}>
                   {(tableChartMode === 'individual' ? sixTablesUsageData : tableUsageData).map((entry, index) => (
@@ -426,15 +426,15 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
         <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-5 space-y-3 shadow-[0px_1px_4px_rgba(0,0,0,0.04)]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <UtensilsCrossed className="w-4 h-4 text-[#0D9926]" />
+              <UtensilsCrossed className="w-4 h-4 text-[#096B1A]" aria-hidden="true" />
               <h4 className="text-[14px] font-medium text-[#15191E]">Café vs Table Sales</h4>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-[12px] font-mono">
-              <span className="flex items-center gap-1 text-[#FF5900]">
-                <span className="w-2 h-2 rounded-full bg-[#FF5900]" /> Table: {formatINR(salesSplitData[0]?.value || 0)}
+            <div className="flex flex-wrap items-center gap-3 text-[12px] font-mono tabular-nums">
+              <span className="flex items-center gap-1 text-[#C44200] font-semibold">
+                <span className="w-2 h-2 rounded-full bg-[#FF5900]" aria-hidden="true" /> Table: {formatINR(salesSplitData[0]?.value || 0)}
               </span>
-              <span className="flex items-center gap-1 text-[#006EF5]">
-                <span className="w-2 h-2 rounded-full bg-[#006EF5]" /> Café: {formatINR(salesSplitData[1]?.value || 0)}
+              <span className="flex items-center gap-1 text-[#0052CC] font-semibold">
+                <span className="w-2 h-2 rounded-full bg-[#006EF5]" aria-hidden="true" /> Café: {formatINR(salesSplitData[1]?.value || 0)}
               </span>
             </div>
           </div>
@@ -443,11 +443,11 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
             <ResponsiveContainer width="100%" height={240} debounce={50}>
               <BarChart data={salesSplitData} layout="vertical" margin={{ top: 10, right: 20, left: 20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E6E8EB" horizontal={false} />
-                <XAxis type="number" stroke="#8B8D98" fontSize={11} tickLine={false} tickFormatter={(val) => `₹${val}`} />
-                <YAxis dataKey="name" type="category" stroke="#8B8D98" fontSize={11} tickLine={false} width={90} />
+                <XAxis type="number" stroke="#60646C" fontSize={11} tickLine={false} tickFormatter={(val) => `₹${val}`} />
+                <YAxis dataKey="name" type="category" stroke="#60646C" fontSize={11} tickLine={false} width={90} />
                 <Tooltip
                   formatter={(val) => [formatINR(Number(val) || 0), 'Total Share']}
-                  contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '11px' }}
+                  contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '12px' }}
                 />
                 <Bar dataKey="value" radius={[0, 6, 6, 0]} barSize={28}>
                   {salesSplitData.map((entry, index) => (
@@ -463,7 +463,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
         <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-5 space-y-3 shadow-[0px_1px_4px_rgba(0,0,0,0.04)]">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#3C16D5]" />
+              <Clock className="w-4 h-4 text-[#3C16D5]" aria-hidden="true" />
               <h4 className="text-sm font-semibold text-[#15191E]">Peak Hours Distribution</h4>
             </div>
             <span className="text-xs font-mono text-[#60646C]">Activity by Hour</span>
@@ -473,11 +473,11 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
             <ResponsiveContainer width="100%" height={240} debounce={50}>
               <BarChart data={peakHoursData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E6E8EB" vertical={false} />
-                <XAxis dataKey="label" stroke="#8B8D98" fontSize={10} tickLine={false} interval={1} />
-                <YAxis stroke="#8B8D98" fontSize={11} tickLine={false} />
+                <XAxis dataKey="label" stroke="#60646C" fontSize={11} tickLine={false} interval={1} />
+                <YAxis stroke="#60646C" fontSize={11} tickLine={false} />
                 <Tooltip
                   formatter={(val, name) => [val ?? 0, name === 'sessions' ? 'Game / Ticket Count' : 'Total Revenue']}
-                  contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '11px' }}
+                  contentStyle={{ backgroundColor: '#15191E', borderRadius: '8px', border: 'none', color: '#FFF', fontSize: '12px' }}
                 />
                 <Bar dataKey="sessions" fill="#3C16D5" radius={[4, 4, 0, 0]} barSize={16} />
               </BarChart>
