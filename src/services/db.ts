@@ -53,6 +53,93 @@ function buildTableUpsertPayload(table: Table, includeExtended: boolean): Record
   return row;
 }
 
+function buildSessionUpsertPayload(session: TableSession): Record<string, unknown> {
+  const extraMeta = {
+    notes: session.notes || null,
+    playerNames: session.playerNames || [],
+    linkedCafeOrderIds: session.linkedCafeOrderIds || [],
+    isDeleted: session.isDeleted || false,
+    deletedAt: session.deletedAt || null,
+    deletedBy: session.deletedBy || null,
+    deleteReason: session.deleteReason || null,
+  };
+  return {
+    id: session.id,
+    table_id: session.tableId,
+    table_name: session.tableName,
+    table_type: session.tableType,
+    rate_per_hour: session.ratePerHour,
+    start_time: session.startTime,
+    end_time: session.endTime || null,
+    paused_at: session.pausedAt || null,
+    total_paused_duration_ms: session.totalPausedDurationMs || 0,
+    customer_name: session.primaryCustomerName || 'Walk-in Guest',
+    customer_phone: session.primaryCustomerPhone || null,
+    customer_id: session.customerId || null,
+    players_count: session.playersCount || 1,
+    status: session.status,
+    notes: JSON.stringify(extraMeta),
+  };
+}
+
+function buildOrderUpsertPayload(order: CafeOrder): Record<string, unknown> {
+  const orderMeta = {
+    items: order.items,
+    isDeleted: order.isDeleted || false,
+    deletedAt: order.deletedAt || null,
+    deletedBy: order.deletedBy || null,
+    deleteReason: order.deleteReason || null,
+    billId: order.billId || null,
+    servedAt: order.servedAt || null,
+  };
+  return {
+    id: order.id,
+    order_number: order.orderNumber,
+    destination: order.destination,
+    table_id: order.tableId || null,
+    table_name: order.tableName || null,
+    customer_name: order.customerName,
+    items: JSON.stringify(orderMeta),
+    subtotal: order.subtotal,
+    status: order.status,
+    is_billed: order.isBilled,
+    created_at: order.createdAt,
+  };
+}
+
+function buildBookingUpsertPayload(booking: TableBooking): Record<string, unknown> {
+  return {
+    id: booking.id,
+    table_id: booking.tableId,
+    table_name: booking.tableName,
+    customer_name: booking.customerName,
+    customer_phone: booking.customerPhone,
+    booking_date: booking.bookingDate,
+    start_time: booking.startTime,
+    duration_minutes: booking.durationMinutes,
+    advance_deposit: booking.advanceDeposit,
+    players_count: booking.playersCount,
+    status: booking.status,
+    notes: booking.notes || null,
+    created_at: booking.createdAt,
+  };
+}
+
+function buildCustomerUpsertPayload(customer: Customer): Record<string, unknown> {
+  return {
+    id: customer.id,
+    name: customer.name,
+    phone: customer.phone,
+    email: customer.email || null,
+    tier: customer.tier,
+    wallet_balance: customer.walletBalance,
+    total_visits: customer.totalVisits,
+    total_spent: customer.totalSpent,
+    preferred_game: customer.preferredGame,
+    notes: customer.notes || null,
+  };
+}
+
 function buildBillUpsertPayload(bill: Bill, includeUpdatedAt: boolean): Record<string, unknown> {
   // Pack extended bill metadata safely into discount_reason JSON for PostgREST schema compatibility
   const meta = {
@@ -1204,6 +1291,18 @@ export const dbService = {
     return getOfflineQueue().length;
   },
 
+  getPendingEntityIds(type: QueuedMutation['type']): { upserts: Set<string>; deletes: Set<string> } {
+    const upserts = new Set<string>();
+    const deletes = new Set<string>();
+    for (const q of getOfflineQueue()) {
+      if (q.type === type && q.payload?.id) {
+        if (q.action === 'DELETE') deletes.add(String(q.payload.id));
+        else upserts.add(String(q.payload.id));
+      }
+    }
+    return { upserts, deletes };
+  },
+
   onQueueCountChange(cb: (count: number) => void): () => void {
     queueListeners.add(cb);
     cb(getOfflineQueue().length);
@@ -1223,36 +1322,23 @@ export const dbService = {
     for (const item of queue) {
       try {
         if (item.type === 'session') {
-          const s = item.payload;
-          const extraMeta = {
-            notes: s.notes || null,
-            playerNames: s.playerNames || [],
-            linkedCafeOrderIds: s.linkedCafeOrderIds || [],
-          };
-          const { error } = await supabase.from('game_sessions').upsert({
-            id: s.id,
-            table_id: s.tableId,
-            table_name: s.tableName,
-            table_type: s.tableType,
-            rate_per_hour: s.ratePerHour,
-            start_time: s.startTime,
-            end_time: s.endTime || null,
-            paused_at: s.pausedAt || null,
-            total_paused_duration_ms: s.totalPausedDurationMs || 0,
-            customer_name: s.primaryCustomerName || 'Walk-in Guest',
-            customer_phone: s.primaryCustomerPhone || null,
-            customer_id: s.customerId || null,
-            players_count: s.playersCount || 1,
-            status: s.status,
-            notes: JSON.stringify(extraMeta),
-          });
-          if (error) throw error;
+          if (item.action === 'DELETE') {
+            const { error } = await supabase.from('game_sessions').delete().eq('id', item.payload.id);
+            if (error) throw error;
+          } else {
+            const { error } = await supabase
+              .from('game_sessions')
+              .upsert(buildSessionUpsertPayload(item.payload as TableSession));
+            if (error) throw error;
+          }
         } else if (item.type === 'bill') {
           if (item.action === 'DELETE') {
-            await supabase.from('bills').delete().eq('id', item.payload.id);
+            const { error } = await supabase.from('bills').delete().eq('id', item.payload.id);
+            if (error) throw error;
           } else {
-            const b = item.payload;
-            const includeUpdatedAtCol = billsTableSupportsUpdatedAt !== false;
+            const b = item.payload as Bill;
+            const probeExpired = Date.now() - billsProbeCheckedAt > SCHEMA_PROBE_TTL_MS;
+            const includeUpdatedAtCol = billsTableSupportsUpdatedAt !== false || probeExpired;
             let { error } = await supabase
               .from('bills')
               .upsert(buildBillUpsertPayload(b, includeUpdatedAtCol));
@@ -1262,94 +1348,89 @@ export const dbService = {
               (error.message?.includes('updated_at') || error.code === 'PGRST204')
             ) {
               billsTableSupportsUpdatedAt = false;
+              billsProbeCheckedAt = Date.now();
               const retry = await supabase
                 .from('bills')
                 .upsert(buildBillUpsertPayload(b, false));
               error = retry.error;
+            } else if (!error && includeUpdatedAtCol && b.updatedAt) {
+              billsTableSupportsUpdatedAt = true;
+              billsProbeCheckedAt = Date.now();
             }
             if (error) throw error;
           }
         } else if (item.type === 'order') {
           if (item.action === 'DELETE') {
-            await supabase.from('orders').delete().eq('id', item.payload.id);
+            const { error } = await supabase.from('orders').delete().eq('id', item.payload.id);
+            if (error) throw error;
           } else {
-            const o = item.payload;
-            const { error } = await supabase.from('orders').upsert({
-              id: o.id,
-              order_number: o.orderNumber,
-              destination: o.destination,
-              table_id: o.tableId || null,
-              table_name: o.tableName || null,
-              customer_name: o.customerName,
-              items: JSON.stringify(o.items),
-              subtotal: o.subtotal,
-              status: o.status,
-              is_billed: o.isBilled,
-              created_at: o.createdAt,
-            });
+            const { error } = await supabase
+              .from('orders')
+              .upsert(buildOrderUpsertPayload(item.payload as CafeOrder));
             if (error) throw error;
           }
+        } else if (item.type === 'menu') {
+          const menuItems = Array.isArray(item.payload?.items) ? item.payload.items : [];
+          const { error } = await supabase.from('orders').upsert({
+            id: '__TCN_MENU_CONFIG__',
+            order_number: 'CONFIG-MENU',
+            destination: 'system_config',
+            customer_name: 'System Menu Configuration',
+            items: JSON.stringify(menuItems),
+            subtotal: 0,
+            status: 'system',
+            is_billed: true,
+          });
+          if (error) throw error;
         } else if (item.type === 'table') {
           if (item.action === 'DELETE') {
-            await supabase.from('game_tables').delete().eq('id', item.payload.id);
+            const { error } = await supabase.from('game_tables').delete().eq('id', item.payload.id);
+            if (error) throw error;
           } else {
-            const t = item.payload;
-            const { error } = await supabase.from('game_tables').upsert({
-              id: t.id,
-              name: t.name,
-              type: t.type,
-              status: t.status,
-              rate_per_hour: t.ratePerHour,
-              size: t.size,
-              cloth_color: t.clothColor,
-            });
+            const t = item.payload as Table;
+            const probeExpired = Date.now() - tablesProbeCheckedAt > SCHEMA_PROBE_TTL_MS;
+            const includeExtended = tablesExtendedColumnsSupported !== false || probeExpired;
+            let { error } = await supabase
+              .from('game_tables')
+              .upsert(buildTableUpsertPayload(t, includeExtended));
+            if (
+              error &&
+              includeExtended &&
+              (error.code === 'PGRST204' || error.message?.includes('schema cache') || error.message?.includes('column'))
+            ) {
+              tablesExtendedColumnsSupported = false;
+              tablesProbeCheckedAt = Date.now();
+              const retry = await supabase
+                .from('game_tables')
+                .upsert(buildTableUpsertPayload(t, false));
+              error = retry.error;
+            }
             if (error) throw error;
           }
         } else if (item.type === 'booking') {
           if (item.action === 'DELETE') {
-            await supabase.from('bookings').delete().eq('id', item.payload.id);
+            const { error } = await supabase.from('bookings').delete().eq('id', item.payload.id);
+            if (error) throw error;
           } else {
-            const bk = item.payload;
-            const { error } = await supabase.from('bookings').upsert({
-              id: bk.id,
-              table_id: bk.tableId,
-              table_name: bk.tableName,
-              customer_name: bk.customerName,
-              customer_phone: bk.customerPhone,
-              booking_date: bk.bookingDate,
-              start_time: bk.startTime,
-              duration_minutes: bk.durationMinutes,
-              advance_deposit: bk.advanceDeposit,
-              players_count: bk.playersCount,
-              status: bk.status,
-              notes: bk.notes || null,
-              created_at: bk.createdAt,
-            });
+            const { error } = await supabase
+              .from('bookings')
+              .upsert(buildBookingUpsertPayload(item.payload as TableBooking));
             if (error) throw error;
           }
         } else if (item.type === 'customer') {
           if (item.action === 'DELETE') {
-            await supabase.from('customers').delete().eq('id', item.payload.id);
+            const { error } = await supabase.from('customers').delete().eq('id', item.payload.id);
+            if (error) throw error;
           } else {
-            const c = item.payload;
-            const { error } = await supabase.from('customers').upsert({
-              id: c.id,
-              name: c.name,
-              phone: c.phone,
-              email: c.email || null,
-              tier: c.tier,
-              wallet_balance: c.walletBalance,
-              total_visits: c.totalVisits,
-              total_spent: c.totalSpent,
-              preferred_game: c.preferredGame,
-              notes: c.notes || null,
-            });
+            const { error } = await supabase
+              .from('customers')
+              .upsert(buildCustomerUpsertPayload(item.payload as Customer));
             if (error) throw error;
           }
         }
         syncedCount++;
       } catch (e) {
-        console.warn('[Offline Queue] Retry failed for mutation:', item.id, e);
+        logger.warn('Offline Queue', `Retry failed for mutation ${item.id}`, e);
         remaining.push(item);
       }
     }
