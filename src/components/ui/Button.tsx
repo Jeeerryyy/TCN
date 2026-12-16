@@ -19,8 +19,8 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  // Brex high-contrast minimalist interactive styling
-  const baseStyles = 'inline-flex items-center justify-center font-normal select-none transition-colors duration-150 disabled:opacity-50 disabled:bg-[#B9BBC6] disabled:text-[#8B8D98] disabled:cursor-not-allowed focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)]';
+  // Brex high-contrast minimalist interactive styling with eased transitions & touch feedback
+  const baseStyles = 'inline-flex items-center justify-center whitespace-nowrap shrink-0 font-normal select-none transition-[background-color,color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:opacity-50 disabled:bg-[#B9BBC6] disabled:text-[#60646C] disabled:active:scale-100 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5900] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
   const sizeStyles = {
     sm: 'h-[44px] min-h-[44px] text-[12px] px-3.5 gap-1.5 rounded-[6px]',
@@ -29,18 +29,18 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   const variantStyles = {
-    // Primary Action Orange (#FF5900)
-    primary: 'bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white border border-[#42578A]/15 font-normal',
+    // Primary Action Orange (#FF5900) with tinted orange elevation
+    primary: 'bg-[#FF5900] [@media(hover:hover)]:hover:bg-[#E64E00] active:bg-[#CC4400] text-white border border-[#42578A]/15 shadow-[0px_4px_12px_rgba(255,89,0,0.22)] font-normal',
     // Secondary Transparent with #15191E stroke
-    secondary: 'bg-transparent hover:bg-[#15191E]/[0.08] active:bg-[#15191E]/[0.15] text-[#15191E] border border-[#15191E] rounded-[6px]',
+    secondary: 'bg-transparent [@media(hover:hover)]:hover:bg-[#15191E]/[0.08] active:bg-[#15191E]/[0.15] text-[#15191E] border border-[#15191E] rounded-[6px]',
     // Accent Action Gold / Orange
-    gold: 'bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white border border-[#42578A]/15 font-medium',
+    gold: 'bg-[#FF5900] [@media(hover:hover)]:hover:bg-[#E64E00] active:bg-[#CC4400] text-white border border-[#42578A]/15 shadow-[0px_4px_12px_rgba(255,89,0,0.22)] font-medium',
     // Destructive Bright Orange / Red (#FF3D00)
-    danger: 'bg-[#FF3D00] hover:bg-[#E63500] active:bg-[#CC2F00] text-white font-normal rounded-[8px]',
+    danger: 'bg-[#FF3D00] [@media(hover:hover)]:hover:bg-[#E63500] active:bg-[#CC2F00] text-white shadow-[0px_4px_12px_rgba(255,61,0,0.20)] font-normal rounded-[8px]',
     // Ghost Button (links)
-    ghost: 'bg-transparent hover:text-[#006EF5] hover:underline text-[#15191E] px-0',
+    ghost: 'bg-transparent [@media(hover:hover)]:hover:text-[#006EF5] [@media(hover:hover)]:hover:underline text-[#15191E] px-2',
     // Standard Outline
-    outline: 'bg-transparent border border-[#B9BBC6] text-[#15191E] hover:bg-[#15191E]/[0.08] rounded-[6px]',
+    outline: 'bg-transparent border border-[#B9BBC6] text-[#15191E] [@media(hover:hover)]:hover:bg-[#15191E]/[0.08] rounded-[6px]',
   };
 
   return (

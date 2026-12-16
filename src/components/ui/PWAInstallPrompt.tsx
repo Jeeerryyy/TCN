@@ -122,7 +122,7 @@ export const PWAInstallPrompt: React.FC = () => {
           <button
             type="button"
             onClick={handleInstallClick}
-            className="flex items-center gap-1.5 bg-[#FF5900] hover:bg-[#E04E00] text-white font-medium text-xs px-3 py-1.5 rounded-[6px] transition-colors"
+            className="min-h-[44px] flex items-center gap-1.5 bg-[#FF5900] [@media(hover:hover)]:hover:bg-[#E04E00] active:scale-[0.98] text-white font-medium text-xs px-3.5 py-2 rounded-[8px] shadow-[0px_4px_12px_rgba(255,89,0,0.22)] whitespace-nowrap transition-all"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Install</span>
@@ -130,7 +130,7 @@ export const PWAInstallPrompt: React.FC = () => {
           <button
             type="button"
             onClick={handleDismiss}
-            className="p-1.5 rounded-[6px] text-[#8B8D98] hover:text-[#15191E] hover:bg-[#F3F3F7] transition-colors"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[8px] text-[#60646C] hover:text-[#15191E] [@media(hover:hover)]:hover:bg-[#F3F3F7] transition-colors"
             aria-label="Dismiss banner"
           >
             <X className="w-4 h-4" />

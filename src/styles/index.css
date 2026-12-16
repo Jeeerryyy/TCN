@@ -15,8 +15,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     touch-action: manipulation;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
+    scroll-behavior: smooth;
   }
   
   body {
@@ -27,10 +28,10 @@
     letter-spacing: 0px;
     line-height: 1.5;
     font-weight: 400;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
     min-height: 100vh;
-    min-height: -webkit-fill-available;
+    min-height: 100svh;
     min-height: 100dvh;
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
@@ -48,7 +49,29 @@
     font-weight: 500;
     font-style: normal;
     text-wrap: balance;
+    hanging-punctuation: first last;
     color: #000000;
+  }
+
+  p, li, dd {
+    text-wrap: pretty;
+  }
+
+  blockquote {
+    hanging-punctuation: first last;
+  }
+
+  button, a, input, select, textarea, [tabindex] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #FF5900;
+    outline-offset: 2px;
+  }
+
+  .font-mono, td, th {
+    font-variant-numeric: tabular-nums;
   }
 
   h1 {
@@ -76,25 +99,27 @@
   }
 }
 
-/* Brex Standard Card */
+/* Brex Standard Card with #15191E ink-tinted shadows & eased transitions */
 .brex-card, .apple-material-card {
   background: #FFFFFF;
   border: 1px solid #B9BBC6;
-  border-radius: 8px;
-  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.08);
-  transition: box-shadow 150ms ease, border-color 150ms ease;
+  border-radius: 10px;
+  box-shadow: 0px 2px 8px rgba(21, 25, 30, 0.08);
+  transition: box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.brex-card:hover {
-  box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.12);
+@media (hover: hover) and (pointer: fine) {
+  .brex-card:hover {
+    box-shadow: 0px 6px 20px rgba(21, 25, 30, 0.12);
+  }
 }
 
 /* Brex Elevated Card */
 .brex-card-elevated, .apple-material-modal {
   background: #FFFFFF;
-  border: 1px solid #E6E2FF;
-  border-radius: 10px;
-  box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.12);
+  border: 1px solid #B9BBC6;
+  border-radius: 12px;
+  box-shadow: 0px 10px 28px rgba(21, 25, 30, 0.14);
 }
 
 /* Brex Container (Light Background) */
@@ -106,7 +131,79 @@
 /* Brex Universal Focus Ring */
 .brex-focus {
   outline: none;
-  box-shadow: 0px 0px 0px 3px rgba(0, 110, 245, 0.12);
+  box-shadow: 0px 0px 0px 3px rgba(255, 89, 0, 0.20);
+}
+
+/* Typography & Copy Utilities */
+.prose-measure {
+  max-width: 65ch;
+  text-wrap: pretty;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.slashed-zero {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Eased multi-stop ambient canvas & accent gradients (anti-banding) */
+.tcn-canvas-gradient {
+  background: linear-gradient(
+    180deg,
+    #F7F7FA 0%,
+    #F5F5F9 25%,
+    #F3F3F7 55%,
+    #EFEFF5 82%,
+    #ECECF3 100%
+  );
+}
+
+.tcn-accent-gradient {
+  background: linear-gradient(
+    135deg,
+    #FF6D1F 0%,
+    #FF5F0A 28%,
+    #FF5900 52%,
+    #EC5000 78%,
+    #D94800 100%
+  );
+}
+
+/* Transform-only staggered reveal (never leaves interactive controls opacity: 0) */
+@keyframes tcnSlideUp {
+  0% {
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tcn-reveal {
+  animation: tcnSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tcn-stagger > * {
+  animation: tcnSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tcn-stagger > *:nth-child(2) { animation-delay: 25ms; }
+.tcn-stagger > *:nth-child(3) { animation-delay: 50ms; }
+.tcn-stagger > *:nth-child(4) { animation-delay: 75ms; }
+.tcn-stagger > *:nth-child(5) { animation-delay: 100ms; }
+.tcn-stagger > *:nth-child(n+6) { animation-delay: 120ms; }
+
+/* Respect user motion preferences across the entire suite */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Minimal Brex scrollbar */

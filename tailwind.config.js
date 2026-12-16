@@ -84,14 +84,15 @@ export default {
         'apple-input': '6px'
       },
       boxShadow: {
-        'brex-1': '0px 2px 8px rgba(0, 0, 0, 0.08)',
-        'brex-2': '0px 4px 16px rgba(0, 0, 0, 0.12)',
-        'brex-3': '0px 8px 24px rgba(0, 0, 0, 0.15)',
-        'brex-4': '0px 12px 32px rgba(0, 0, 0, 0.20)',
-        'brex-focus': '0px 0px 0px 3px rgba(0, 110, 245, 0.12)',
-        'apple-btn': '0px 2px 8px rgba(0, 0, 0, 0.08)',
-        'apple-card': '0px 2px 8px rgba(0, 0, 0, 0.08)',
-        'apple-modal': '0px 8px 24px rgba(0, 0, 0, 0.15)'
+        'brex-1': '0px 2px 8px rgba(21, 25, 30, 0.08)',
+        'brex-2': '0px 4px 16px rgba(21, 25, 30, 0.12)',
+        'brex-3': '0px 8px 24px rgba(21, 25, 30, 0.15)',
+        'brex-4': '0px 12px 32px rgba(21, 25, 30, 0.18)',
+        'brex-accent': '0px 6px 18px rgba(255, 89, 0, 0.24)',
+        'brex-focus': '0px 0px 0px 3px rgba(255, 89, 0, 0.18)',
+        'apple-btn': '0px 2px 8px rgba(21, 25, 30, 0.08)',
+        'apple-card': '0px 2px 8px rgba(21, 25, 30, 0.08)',
+        'apple-modal': '0px 8px 24px rgba(21, 25, 30, 0.15)'
       }
     },
   },
