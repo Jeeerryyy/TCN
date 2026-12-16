@@ -96,6 +96,8 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
     onClose();
   };
 
+  const formId = 'start-session-form';
+
   return (
     <Modal
       isOpen={isOpen}
@@ -103,8 +105,18 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
       title={`Start Session - ${table.name}`}
       subtitle={`${table.size} · Rate: ${formatINR(table.ratePerHour)}/hr (₹${(table.ratePerMinute ?? (table.ratePerHour / 60)).toFixed(2)}/min)`}
       maxWidth="md"
+      footer={
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 w-full">
+          <Button variant="secondary" size="md" type="button" onClick={onClose} className="w-full sm:w-auto">
+            Cancel
+          </Button>
+          <Button variant="primary" size="md" type="submit" form={formId} icon={<Play className="w-4 h-4 fill-white" aria-hidden="true" />} className="w-full sm:w-auto">
+            Start Game Clock
+          </Button>
+        </div>
+      }
     >
-      <form onSubmit={handleStart} className="space-y-4">
+      <form id={formId} onSubmit={handleStart} className="space-y-4">
         {/* Customer Name & Phone with Auto-Fetch */}
         <CustomerAutoSuggestInput
           customerName={guestName}
@@ -123,21 +135,22 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
           }}
         />
 
-        {/* Players count */}
+        {/* Players count (strict >= 44px height & 8px gap) */}
         <div>
-          <label className="block text-xs font-semibold text-[#60646C] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5" /> Number of Players
+          <label className="block text-[12px] font-semibold text-[#60646C] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5" aria-hidden="true" /> Number of Players
           </label>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[1, 2, 3, 4].map((count) => (
               <button
                 key={count}
                 type="button"
                 onClick={() => setPlayersCount(count)}
-                className={`h-[44px] sm:h-[40px] rounded-[6px] text-xs font-medium transition-colors duration-150 active:scale-[0.98] ${
+                aria-pressed={playersCount === count}
+                className={`min-h-[44px] px-2 rounded-[8px] text-[12px] transition-colors duration-150 active:scale-[0.98] whitespace-nowrap ${
                   playersCount === count
-                    ? 'bg-[#FF5900] text-white shadow-none font-semibold'
-                    : 'bg-[#FFFFFF] border border-[#B9BBC6] text-[#15191E] hover:bg-[#15191E]/[0.05]'
+                    ? 'bg-[#C44200] text-white font-semibold shadow-tcn-accent'
+                    : 'bg-[#FFFFFF] border border-[#B9BBC6] text-[#15191E] [@media(hover:hover)]:hover:bg-[#15191E]/[0.05] font-medium'
                 }`}
               >
                 {count} {count === 1 ? 'Solo' : 'Players'}
@@ -148,7 +161,7 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
 
         {/* Notes / Special Instructions */}
         <div>
-          <label htmlFor="start-session-notes" className="block text-xs font-medium text-[#15191E] mb-1">
+          <label htmlFor="start-session-notes" className="block text-[12px] font-medium text-[#15191E] mb-1.5">
             Session Notes / Cues Issued
           </label>
           <input
@@ -156,19 +169,9 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Enter your message"
-            className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
+            placeholder="Optional notes, cue stick numbers..."
+            className="tcn-input"
           />
-        </div>
-
-        {/* Buttons */}
-        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-[#B9BBC6]">
-          <Button variant="secondary" size="md" type="button" onClick={onClose} className="w-full sm:w-auto h-[44px] sm:h-auto">
-            Cancel
-          </Button>
-          <Button variant="primary" size="md" type="submit" icon={<Play className="w-4 h-4 fill-white" />} className="w-full sm:w-auto h-[44px] sm:h-auto">
-            Start Game Clock
-          </Button>
         </div>
       </form>
     </Modal>

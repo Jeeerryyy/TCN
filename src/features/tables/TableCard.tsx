@@ -115,29 +115,29 @@ export const TableCard: React.FC<TableCardProps> = ({
           : 'bg-[#FFFFFF] border-[#B9BBC6] shadow-[0px_2px_10px_rgba(21,25,30,0.08)] [@media(hover:hover)]:hover:border-[#15191E]'
       }`}
     >
-      {/* Table Header Bar (Brex padding: px-4 py-3 = 16px/12px) */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-[#B9BBC6] bg-[#FFFFFF]">
-        <div className="flex items-center gap-2">
+      {/* Table Header Bar */}
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#B9BBC6] bg-[#FFFFFF]">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div
-            className={`w-8 h-8 rounded-[6px] flex items-center justify-center font-medium text-xs ${
+            className={`w-8 h-8 rounded-[6px] flex items-center justify-center font-semibold text-[12px] shrink-0 ${
               isSnooker
-                ? 'bg-[#D5E8FB] text-[#006EF5] border border-[#006EF5]/20'
-                : 'bg-[#FF5900]/15 text-[#FF5900] border border-[#FF5900]/30'
+                ? 'bg-[#D5E8FB] text-[#0052CC] border border-[#006EF5]/25'
+                : 'bg-[#FFF4ED] text-[#C44200] border border-[#FF5900]/30'
             }`}
           >
             {table.shortCode}
           </div>
-          <div className="min-w-0">
-            <h4 className="text-[14px] font-medium text-[#000000] truncate">
+          <div className="min-w-0 flex-1">
+            <h4 className="text-[14px] font-semibold text-[#000000] truncate leading-tight">
               {table.name}
             </h4>
-            <span className="text-[11px] text-[#60646C] font-mono">
+            <span className="text-[12px] text-[#60646C] font-mono tabular-nums block truncate">
               {table.size} · {formatINR(table.ratePerHour)}/hr
             </span>
           </div>
         </div>
 
-        {/* Status Chip & Admin Action */}
+        {/* Status Chip & Admin Void Action */}
         <div className="flex items-center gap-1.5 shrink-0">
           {table.status === 'available' && (
             <Badge variant="emerald" dot size="sm">Available</Badge>
@@ -165,11 +165,11 @@ export const TableCard: React.FC<TableCardProps> = ({
         </div>
       </div>
 
-      {/* Main Card Body */}
-      <div className="p-4 flex-1 flex flex-col justify-between space-y-4 text-[13px]">
-        <div className="space-y-4">
-          {/* Fixed Aspect Ratio Image Frame with Lazy Load & Async Decoding */}
-          <div className="relative w-full aspect-[16/9] rounded-[8px] overflow-hidden bg-[#15191E] border border-[#B9BBC6]">
+      {/* Main Card Body (concentric padding & compact height for instant mobile CTA visibility) */}
+      <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between space-y-3 text-[13px]">
+        <div className="space-y-3">
+          {/* Compact Cinematic Table Banner keeps timers & CTAs above mobile fold */}
+          <div className="relative w-full h-20 sm:h-24 rounded-[6px] overflow-hidden bg-[#15191E] border border-[#B9BBC6]">
             <img
               src={
                 isSnooker
@@ -182,10 +182,10 @@ export const TableCard: React.FC<TableCardProps> = ({
               className="w-full h-full object-cover select-none"
             />
             <div
-              className="absolute inset-x-0 bottom-0 px-3 py-2 flex items-center justify-between text-[11px] text-white"
+              className="absolute inset-x-0 bottom-0 px-3 py-1.5 flex items-center justify-between text-[12px] text-white"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(21,25,30,0) 0%, rgba(21,25,30,0.36) 45%, rgba(21,25,30,0.82) 100%)',
+                  'linear-gradient(180deg, rgba(21,25,30,0) 0%, rgba(21,25,30,0.45) 45%, rgba(21,25,30,0.88) 100%)',
               }}
             >
               <span className="font-mono">{table.clothColor} Felt</span>
@@ -194,28 +194,28 @@ export const TableCard: React.FC<TableCardProps> = ({
           </div>
 
           {session ? (
-            /* Live Session Info Box (Brex Container Light: 8px inner radius, border #B9BBC6) */
-            <div className="space-y-3">
-              <div className="bg-[#F3F3F7] rounded-[8px] p-3 border border-[#B9BBC6] space-y-2.5">
-                <div className="flex items-center justify-between">
+            /* Live Session Info Box (concentric 6px inner radius) */
+            <div className="space-y-2.5">
+              <div className="bg-[#F3F3F7] rounded-[6px] p-3 border border-[#B9BBC6] space-y-2">
+                <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-[11px] uppercase font-semibold text-[#60646C] tracking-wider tabular-nums">
-                      Duration ({billedMinutes}m @ ₹{ratePerMinute.toFixed(2)}/min)
+                    <div className="text-[12px] uppercase font-semibold text-[#60646C] tracking-wider tabular-nums">
+                      Duration ({billedMinutes}m)
                     </div>
-                    <div className="text-xl font-mono tabular-nums slashed-zero font-medium text-[#000000] mt-0.5">
+                    <div className="text-[22px] sm:text-xl font-mono tabular-nums slashed-zero font-semibold text-[#000000] leading-tight mt-0.5">
                       {formatDurationHMS(elapsedSeconds)}
                     </div>
                   </div>
 
                   <div className="text-right">
-                    <div className="text-[11px] uppercase font-semibold text-[#60646C] tracking-wider">
+                    <div className="text-[12px] uppercase font-semibold text-[#60646C] tracking-wider">
                       Running Tab
                     </div>
-                    <div className="text-xl font-mono tabular-nums slashed-zero font-medium text-[#C44200] mt-0.5">
+                    <div className="text-[22px] sm:text-xl font-mono tabular-nums slashed-zero font-semibold text-[#C44200] leading-tight mt-0.5">
                       {formatINR(liveCharge + cafeTotal)}
                     </div>
                     {cafeTotal > 0 && (
-                      <div className="text-[11px] text-[#60646C] font-medium tabular-nums">
+                      <div className="text-[12px] text-[#60646C] font-medium tabular-nums">
                         Incl. {formatINR(cafeTotal)} café
                       </div>
                     )}
@@ -223,30 +223,30 @@ export const TableCard: React.FC<TableCardProps> = ({
                 </div>
 
                 {/* Session Timings Proof: Start Time & End Time */}
-                <div className="pt-2 border-t border-[#B9BBC6] flex items-center justify-between text-xs font-mono">
+                <div className="pt-2 border-t border-[#B9BBC6] flex items-center justify-between text-[12px] font-mono">
                   <div className="flex flex-col">
-                    <span className="text-[9px] uppercase font-semibold text-[#60646C] tracking-wider">
-                      Start Time
+                    <span className="text-[12px] uppercase font-semibold text-[#60646C] tracking-wider">
+                      Start
                     </span>
-                    <span className="font-semibold text-[#15191E] text-[12px]">
+                    <span className="font-semibold text-[#15191E] tabular-nums">
                       {formatTimeOnly(session.startTime)}
                     </span>
                   </div>
 
-                  <div className="h-6 w-px bg-[#B9BBC6]" />
+                  <div className="h-6 w-px bg-[#B9BBC6]" aria-hidden="true" />
 
                   <div className="flex flex-col text-right">
-                    <span className="text-[9px] uppercase font-semibold text-[#60646C] tracking-wider">
-                      End Time
+                    <span className="text-[12px] uppercase font-semibold text-[#60646C] tracking-wider">
+                      Status
                     </span>
-                    <span className="font-semibold text-[12px]">
+                    <span className="font-semibold tabular-nums">
                       {session.endTime ? (
-                        <span className="text-[#FF5900]">{formatTimeOnly(session.endTime)}</span>
+                        <span className="text-[#C44200]">{formatTimeOnly(session.endTime)}</span>
                       ) : session.status === 'paused' && session.pausedAt ? (
-                        <span className="text-[#FF5900]">Paused ({formatTimeOnly(session.pausedAt)})</span>
+                        <span className="text-[#875200]">Paused ({formatTimeOnly(session.pausedAt)})</span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-[#0D9926]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#0D9926] animate-pulse"></span>
+                        <span className="inline-flex items-center gap-1.5 text-[#096B1A]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#0D9926] animate-pulse" aria-hidden="true" />
                           In Progress
                         </span>
                       )}
@@ -256,26 +256,26 @@ export const TableCard: React.FC<TableCardProps> = ({
               </div>
 
               {/* Players & Notes */}
-              <div className="space-y-1.5 text-xs">
+              <div className="space-y-1 text-[12px]">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 text-[#15191E] font-medium truncate max-w-[65%]">
-                    <User className="w-3.5 h-3.5 text-[#FF5900] shrink-0" />
+                  <div className="flex items-center gap-1.5 text-[#15191E] font-semibold truncate max-w-[60%]">
+                    <User className="w-3.5 h-3.5 text-[#C44200] shrink-0" aria-hidden="true" />
                     <span className="truncate">{session.primaryCustomerName}</span>
                     {session.playersCount > 1 && (
-                      <span className="text-[11px] text-[#60646C]">+{session.playersCount - 1}</span>
+                      <span className="text-[12px] text-[#60646C]">+{session.playersCount - 1}</span>
                     )}
                   </div>
                   {session.primaryCustomerPhone ? (
-                    <div className="flex items-center gap-1 text-[11px] font-mono text-[#006EF5] bg-[#D5E8FB]/70 px-1.5 py-0.5 rounded shrink-0 border border-[#006EF5]/20">
-                      <Phone className="w-3 h-3 text-[#006EF5]" />
+                    <div className="flex items-center gap-1 text-[12px] font-mono tabular-nums text-[#0052CC] bg-[#D5E8FB] px-2 py-0.5 rounded-[4px] shrink-0 border border-[#006EF5]/25 font-medium">
+                      <Phone className="w-3 h-3 text-[#0052CC]" aria-hidden="true" />
                       <span>{session.primaryCustomerPhone}</span>
                     </div>
                   ) : (
-                    <span className="text-[11px] text-[#8B8D98] font-mono">No phone</span>
+                    <span className="text-[12px] text-[#60646C] font-mono">No phone</span>
                   )}
                 </div>
                 {session.notes && (
-                  <p className="text-[11px] text-[#60646C] truncate pl-5">
+                  <p className="text-[12px] text-[#60646C] truncate pl-5">
                     {session.notes}
                   </p>
                 )}
@@ -283,36 +283,36 @@ export const TableCard: React.FC<TableCardProps> = ({
             </div>
           ) : (
             /* Vacant Table Info */
-            <div className="py-2 text-center space-y-1">
+            <div className="py-1 text-center space-y-1.5">
               {activeBooking ? (
-                <div className="bg-[#FFF4ED] border border-[#FF5900]/30 rounded-[6px] p-2 text-left space-y-1">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#FF5900]">
-                    <span>Reserved: {activeBooking.customerName}</span>
-                    <span className="font-mono text-[11px]">{activeBooking.startTime}</span>
+                <div className="bg-[#FFF4ED] border border-[#FF5900]/30 rounded-[6px] p-2.5 text-left space-y-1">
+                  <div className="flex items-center justify-between text-[12px] font-semibold text-[#C44200]">
+                    <span className="truncate pr-2">Reserved: {activeBooking.customerName}</span>
+                    <span className="font-mono tabular-nums shrink-0">{activeBooking.startTime}</span>
                   </div>
                   {activeBooking.customerPhone && (
-                    <div className="flex items-center gap-1 text-[11px] font-mono text-[#15191E]">
-                      <Phone className="w-3 h-3 text-[#FF5900]" />
+                    <div className="flex items-center gap-1 text-[12px] font-mono tabular-nums text-[#15191E]">
+                      <Phone className="w-3 h-3 text-[#C44200]" aria-hidden="true" />
                       <span>{activeBooking.customerPhone}</span>
                     </div>
                   )}
-                  <div className="text-[11px] text-[#60646C]">
+                  <div className="text-[12px] text-[#60646C] tabular-nums">
                     Deposit: {formatINR(activeBooking.advanceDeposit)} · {activeBooking.durationMinutes}m ({activeBooking.playersCount} players)
                   </div>
                 </div>
               ) : (
-                <>
-                  <p className="text-xs text-[#15191E] font-medium">Table ready for session</p>
-                  <p className="text-[11px] text-[#60646C] font-mono">Cloth: {table.clothColor}</p>
-                </>
+                <div className="py-1">
+                  <p className="text-[13px] text-[#15191E] font-medium">Table ready for session</p>
+                  <p className="text-[12px] text-[#60646C] font-mono">Cloth: {table.clothColor}</p>
+                </div>
               )}
               {lastCompletedSession && (
-                <div className="mt-1.5 pt-1.5 border-t border-[#B9BBC6]/60 text-[11px] font-mono text-[#60646C] bg-[#F3F3F7] rounded-[6px] p-2 text-left">
-                  <div className="text-[9px] uppercase font-semibold text-[#8B8D98] tracking-wider mb-0.5">
-                    Previous: {lastCompletedSession.primaryCustomerName}
+                <div className="pt-2 border-t border-[#B9BBC6]/60 text-[12px] font-mono text-[#60646C] bg-[#F3F3F7] rounded-[6px] p-2.5 text-left">
+                  <div className="text-[12px] font-sans font-semibold text-[#15191E] truncate mb-0.5">
+                    Prev: {lastCompletedSession.primaryCustomerName}
                     {lastCompletedSession.primaryCustomerPhone && ` (${lastCompletedSession.primaryCustomerPhone})`}
                   </div>
-                  <div className="flex justify-between items-center text-[11px]">
+                  <div className="flex justify-between items-center text-[12px] tabular-nums">
                     <span>Start: <strong className="text-[#15191E]">{formatTimeOnly(lastCompletedSession.startTime)}</strong></span>
                     <span>End: <strong className="text-[#15191E]">{formatTimeOnly(lastCompletedSession.endTime || lastCompletedSession.pausedAt)}</strong></span>
                   </div>
@@ -401,9 +401,9 @@ export const TableCard: React.FC<TableCardProps> = ({
             <Button
               variant="secondary"
               size="md"
-              className="w-full text-[#8B8D98]"
+              className="w-full text-[#60646C]"
               disabled
-              icon={<AlertCircle className="w-4 h-4" />}
+              icon={<AlertCircle className="w-4 h-4" aria-hidden="true" />}
             >
               Table Under Maintenance
             </Button>
