@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../../components/ui/Button';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import {
   ShieldCheck,
   KeyRound,
@@ -37,12 +38,13 @@ export const SecuritySettings: React.FC = () => {
   const [showNewStaffPin, setShowNewStaffPin] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
 
   if (!isAdmin) {
     return (
-      <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-12 text-center max-w-md mx-auto my-12 space-y-4 shadow-[0px_8px_24px_rgba(0,0,0,0.15)]">
-        <div className="w-12 h-12 rounded-[6px] bg-[#FF3D00]/10 text-[#FF3D00] flex items-center justify-center mx-auto border border-[#FF3D00]/20">
-          <ShieldAlert className="w-6 h-6" />
+      <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-8 sm:p-12 text-center max-w-md mx-auto my-12 space-y-4 shadow-[0px_8px_24px_rgba(0,0,0,0.15)]">
+        <div className="w-12 h-12 rounded-[6px] bg-[#FFF1F0] text-[#CF1322] flex items-center justify-center mx-auto border border-[#CF1322]/25">
+          <ShieldAlert className="w-6 h-6" aria-hidden="true" />
         </div>
         <h3 className="text-[16px] font-medium text-[#000000]">Executive Clearance Required</h3>
         <p className="text-[13px] text-[#60646C]">
@@ -166,23 +168,21 @@ export const SecuritySettings: React.FC = () => {
   };
 
   const handleResetDefaults = () => {
-    if (
-      window.confirm(
-        'Are you sure you want to restore initial default terminal passcodes for Administrator and Floor Staff? Update them immediately afterward.'
-      )
-    ) {
-      resetPinsToDefault();
-      addToast({
-        type: 'info',
-        title: 'Initial Defaults Restored',
-        message: 'Terminal passcodes restored to initial setup defaults. Change both PINs immediately.',
-      });
-      setCurrentAdminPin('');
-      setNewAdminPin('');
-      setConfirmAdminPin('');
-      setNewStaffPin('');
-      setConfirmStaffPin('');
-    }
+    setIsResetConfirmOpen(true);
+  };
+
+  const confirmResetDefaults = () => {
+    resetPinsToDefault();
+    addToast({
+      type: 'info',
+      title: 'Initial Defaults Restored',
+      message: 'Terminal passcodes restored to initial setup defaults. Change both PINs immediately.',
+    });
+    setCurrentAdminPin('');
+    setNewAdminPin('');
+    setConfirmAdminPin('');
+    setNewStaffPin('');
+    setConfirmStaffPin('');
   };
 
   return (
@@ -207,74 +207,74 @@ export const SecuritySettings: React.FC = () => {
       {/* Active PINs Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Administrator Card */}
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-5 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] relative overflow-hidden">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#000000] text-[#FFFFFF] font-medium text-[14px] flex items-center justify-center shrink-0">
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-4 sm:p-5 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] relative overflow-hidden">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-full bg-[#15191E] text-[#FFFFFF] font-medium text-[14px] flex items-center justify-center shrink-0">
                 AD
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-[15px] font-medium text-[#000000]">Administrator</h3>
-                <p className="text-[12px] text-[#60646C]">General Operations & Management</p>
+                <p className="text-[12px] text-[#60646C]">General Operations &amp; Management</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#008A00] bg-[#008A00]/10 px-2 py-0.5 rounded-full border border-[#008A00]/20">
-              <CheckCircle2 className="w-3 h-3" /> Active
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#096B1A] bg-[#D1F4D2] px-2.5 py-0.5 rounded-full border border-[#096B1A]/20 shrink-0">
+              <CheckCircle2 className="w-3 h-3" aria-hidden="true" /> Active
             </span>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#EAEAEA] flex items-center justify-between gap-2">
+          <div className="mt-5 pt-4 border-t border-[#B9BBC6]/60 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="text-[11px] text-[#60646C] font-medium block">
+              <span className="text-[12px] text-[#60646C] font-medium block">
                 Current Terminal PIN
               </span>
-              <span className="text-[20px] font-mono font-medium tracking-widest text-[#000000]">
+              <span className="text-[20px] font-mono tabular-nums font-medium tracking-widest text-[#000000]">
                 {showAdminCurrentPin ? pins.admin : '••••'}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowAdminCurrentPin(!showAdminCurrentPin)}
-              className="min-h-[44px] px-3.5 rounded-[6px] border border-[#B9BBC6] text-[12px] font-normal text-[#303030] hover:bg-[#F3F3F5] transition-colors flex items-center gap-1.5"
+              className="min-h-[44px] px-3.5 rounded-[6px] border border-[#B9BBC6] text-[12px] font-medium text-[#15191E] hover:bg-[#F3F3F7] transition-colors flex items-center gap-1.5 shrink-0"
             >
-              {showAdminCurrentPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              {showAdminCurrentPin ? <EyeOff className="w-3.5 h-3.5" aria-hidden="true" /> : <Eye className="w-3.5 h-3.5" aria-hidden="true" />}
               {showAdminCurrentPin ? 'Hide PIN' : 'Reveal PIN'}
             </button>
           </div>
         </div>
 
         {/* Floor Staff Card */}
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-5 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] relative overflow-hidden">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#FF5900] text-[#FFFFFF] font-medium text-[14px] flex items-center justify-center shrink-0">
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-4 sm:p-5 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] relative overflow-hidden">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-full bg-[#C44200] text-[#FFFFFF] font-medium text-[14px] flex items-center justify-center shrink-0">
                 ST
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-[15px] font-medium text-[#000000]">Floor Staff</h3>
-                <p className="text-[12px] text-[#60646C]">Floor Operations, POS & KOTs</p>
+                <p className="text-[12px] text-[#60646C]">Floor Operations, POS &amp; KOTs</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#008A00] bg-[#008A00]/10 px-2 py-0.5 rounded-full border border-[#008A00]/20">
-              <CheckCircle2 className="w-3 h-3" /> Active
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#096B1A] bg-[#D1F4D2] px-2.5 py-0.5 rounded-full border border-[#096B1A]/20 shrink-0">
+              <CheckCircle2 className="w-3 h-3" aria-hidden="true" /> Active
             </span>
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#EAEAEA] flex items-center justify-between gap-2">
+          <div className="mt-5 pt-4 border-t border-[#B9BBC6]/60 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="text-[11px] text-[#60646C] font-medium block">
+              <span className="text-[12px] text-[#60646C] font-medium block">
                 Current Terminal PIN
               </span>
-              <span className="text-[20px] font-mono font-medium tracking-widest text-[#000000]">
+              <span className="text-[20px] font-mono tabular-nums font-medium tracking-widest text-[#000000]">
                 {showStaffCurrentPin ? pins.staff : '••••'}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setShowStaffCurrentPin(!showStaffCurrentPin)}
-              className="min-h-[44px] px-3.5 rounded-[6px] border border-[#B9BBC6] text-[12px] font-normal text-[#303030] hover:bg-[#F3F3F5] transition-colors flex items-center gap-1.5"
+              className="min-h-[44px] px-3.5 rounded-[6px] border border-[#B9BBC6] text-[12px] font-medium text-[#15191E] hover:bg-[#F3F3F7] transition-colors flex items-center gap-1.5 shrink-0"
             >
-              {showStaffCurrentPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              {showStaffCurrentPin ? <EyeOff className="w-3.5 h-3.5" aria-hidden="true" /> : <Eye className="w-3.5 h-3.5" aria-hidden="true" />}
               {showStaffCurrentPin ? 'Hide PIN' : 'Reveal PIN'}
             </button>
           </div>
@@ -291,10 +291,10 @@ export const SecuritySettings: React.FC = () => {
         </div>
 
         {/* Current Admin Verification */}
-        <div className="bg-[#F8F9FA] border border-[#B9BBC6] rounded-[8px] p-4">
+        <div className="bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] p-4">
           <label htmlFor="sec-current-admin-pin" className="block text-[12px] font-medium text-[#000000] mb-1 flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5 text-[#FF5900]" aria-hidden="true" />
-            Current Admin PIN (Required) <span className="text-[#FF3D00]">*</span>
+            Current Admin PIN (Required) <span className="text-[#CF1322]">*</span>
           </label>
           <p className="text-[12px] text-[#60646C] mb-2">
             Enter your existing Administrator passcode to authorize updates.
@@ -308,24 +308,24 @@ export const SecuritySettings: React.FC = () => {
             onChange={(e) => setCurrentAdminPin(e.target.value.replace(/\D/g, ''))}
             placeholder="••••"
             required
-            className="w-full sm:w-64 min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[16px] font-mono tabular-nums font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900]"
+            className="tcn-input sm:w-64 font-mono tabular-nums font-medium tracking-widest text-[#000000]"
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-2">
           {/* Admin PIN Block */}
-          <div className="space-y-4 border border-[#EAEAEA] rounded-[8px] p-4 bg-[#FFFFFF]">
-            <div className="flex items-center justify-between">
+          <div className="space-y-4 border border-[#B9BBC6] rounded-[8px] p-4 bg-[#FFFFFF]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[14px] font-semibold text-[#000000] flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#006EF5]" />
+                <ShieldCheck className="w-4 h-4 text-[#0052CC]" aria-hidden="true" />
                 New Administrator PIN
               </h3>
-              <span className="text-[11px] text-[#60646C]">Optional if unchanged</span>
+              <span className="text-[12px] text-[#60646C]">Optional if unchanged</span>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label htmlFor="sec-new-admin-pin" className="block text-[12px] font-medium text-[#303030] mb-1">
+                <label htmlFor="sec-new-admin-pin" className="block text-[12px] font-medium text-[#15191E] mb-1">
                   New 4-Digit Passcode
                 </label>
                 <div className="relative">
@@ -337,7 +337,7 @@ export const SecuritySettings: React.FC = () => {
                     value={newAdminPin}
                     onChange={(e) => setNewAdminPin(e.target.value.replace(/\D/g, ''))}
                     placeholder="Enter 4 digits"
-                    className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[15px] font-mono tabular-nums font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] pr-12"
+                    className="tcn-input pr-12 font-mono tabular-nums font-medium tracking-widest text-[#000000]"
                   />
                   <button
                     type="button"
@@ -345,13 +345,13 @@ export const SecuritySettings: React.FC = () => {
                     className="min-w-[44px] min-h-[44px] absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center text-[#60646C] hover:text-[#000000]"
                     aria-label="Toggle Admin PIN visibility"
                   >
-                    {showNewAdminPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showNewAdminPin ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                   </button>
                 </div>
               </div>
 
               <div>
-                <label htmlFor="sec-confirm-admin-pin" className="block text-[12px] font-medium text-[#303030] mb-1">
+                <label htmlFor="sec-confirm-admin-pin" className="block text-[12px] font-medium text-[#15191E] mb-1">
                   Confirm Administrator PIN
                 </label>
                 <input
@@ -363,25 +363,25 @@ export const SecuritySettings: React.FC = () => {
                   onChange={(e) => setConfirmAdminPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="Re-enter 4 digits"
                   disabled={newAdminPin.length === 0}
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[15px] font-mono tabular-nums font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] disabled:bg-[#F3F3F5] disabled:cursor-not-allowed"
+                  className="tcn-input font-mono tabular-nums font-medium tracking-widest text-[#000000] disabled:bg-[#F3F3F7] disabled:cursor-not-allowed"
                 />
               </div>
             </div>
           </div>
 
           {/* Staff PIN Block */}
-          <div className="space-y-4 border border-[#EAEAEA] rounded-[8px] p-4 bg-[#FFFFFF]">
-            <div className="flex items-center justify-between">
+          <div className="space-y-4 border border-[#B9BBC6] rounded-[8px] p-4 bg-[#FFFFFF]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[14px] font-medium text-[#000000] flex items-center gap-2">
-                <UserCheck className="w-4 h-4 text-[#FF5900]" />
+                <UserCheck className="w-4 h-4 text-[#FF5900]" aria-hidden="true" />
                 New Floor Staff PIN
               </h3>
-              <span className="text-[11px] text-[#60646C]">Optional if unchanged</span>
+              <span className="text-[12px] text-[#60646C]">Optional if unchanged</span>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label htmlFor="sec-new-staff-pin" className="block text-[12px] font-medium text-[#303030] mb-1">
+                <label htmlFor="sec-new-staff-pin" className="block text-[12px] font-medium text-[#15191E] mb-1">
                   New 4-Digit Passcode
                 </label>
                 <div className="relative">
@@ -393,7 +393,7 @@ export const SecuritySettings: React.FC = () => {
                     value={newStaffPin}
                     onChange={(e) => setNewStaffPin(e.target.value.replace(/\D/g, ''))}
                     placeholder="Enter 4 digits"
-                    className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[15px] font-mono tabular-nums font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] pr-12"
+                    className="tcn-input pr-12 font-mono tabular-nums font-medium tracking-widest text-[#000000]"
                   />
                   <button
                     type="button"
@@ -401,13 +401,13 @@ export const SecuritySettings: React.FC = () => {
                     className="min-w-[44px] min-h-[44px] absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center text-[#60646C] hover:text-[#000000]"
                     aria-label="Toggle Staff PIN visibility"
                   >
-                    {showNewStaffPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showNewStaffPin ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                   </button>
                 </div>
               </div>
 
               <div>
-                <label htmlFor="sec-confirm-staff-pin" className="block text-[12px] font-medium text-[#303030] mb-1">
+                <label htmlFor="sec-confirm-staff-pin" className="block text-[12px] font-medium text-[#15191E] mb-1">
                   Confirm Floor Staff PIN
                 </label>
                 <input
@@ -419,7 +419,7 @@ export const SecuritySettings: React.FC = () => {
                   onChange={(e) => setConfirmStaffPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="Re-enter 4 digits"
                   disabled={newStaffPin.length === 0}
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[15px] font-mono tabular-nums font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] disabled:bg-[#F3F3F5] disabled:cursor-not-allowed"
+                  className="tcn-input font-mono tabular-nums font-medium tracking-widest text-[#000000] disabled:bg-[#F3F3F7] disabled:cursor-not-allowed"
                 />
               </div>
             </div>
@@ -427,7 +427,7 @@ export const SecuritySettings: React.FC = () => {
         </div>
 
         {/* Submit Actions */}
-        <div className="pt-4 border-t border-[#EAEAEA] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="pt-4 border-t border-[#B9BBC6]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-[12px] text-[#60646C]">
             Changes take effect immediately on this kiosk and persist across reloads.
           </p>
@@ -435,21 +435,21 @@ export const SecuritySettings: React.FC = () => {
             type="submit"
             variant="primary"
             disabled={isSubmitting || currentAdminPin.length !== 4}
-            className="w-full sm:w-auto bg-[#FF5900] hover:bg-[#E04F00] text-[#FFFFFF]"
+            className="w-full sm:w-auto"
           >
-            <KeyRound className="w-4 h-4 mr-2" />
+            <KeyRound className="w-4 h-4 mr-2" aria-hidden="true" />
             {isSubmitting ? 'Saving Passcodes...' : 'Save Updated Passcodes'}
           </Button>
         </div>
       </form>
 
       {/* Danger Zone: Factory Reset */}
-      <div className="bg-[#FFFFFF] border border-[#FF3D00]/30 rounded-[10px] p-6 shadow-sm space-y-4">
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-[6px] bg-[#FF3D00]/10 text-[#FF3D00] flex items-center justify-center shrink-0 border border-[#FF3D00]/20">
-            <AlertTriangle className="w-5 h-5" />
+      <div className="bg-[#FFFFFF] border border-[#CF1322]/30 rounded-[10px] p-4 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+          <div className="w-9 h-9 rounded-[6px] bg-[#FFF1F0] text-[#CF1322] flex items-center justify-center shrink-0 border border-[#CF1322]/25">
+            <AlertTriangle className="w-5 h-5" aria-hidden="true" />
           </div>
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <h3 className="text-[15px] font-semibold text-[#000000]">Emergency Reset to Factory Defaults</h3>
             <p className="text-[13px] text-[#60646C] mt-0.5">
               If passcodes are forgotten or staff turnover occurs, this restores initial setup passcodes for Administrator and Floor Staff. Rotate custom PINs immediately after reset.
@@ -459,13 +459,23 @@ export const SecuritySettings: React.FC = () => {
             type="button"
             variant="danger"
             onClick={handleResetDefaults}
-            className="shrink-0 text-[13px]"
+            className="w-full sm:w-auto shrink-0 text-[13px]"
           >
-            <RotateCcw className="w-4 h-4 mr-1.5" />
+            <RotateCcw className="w-4 h-4 mr-1.5" aria-hidden="true" />
             Restore Defaults
           </Button>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={isResetConfirmOpen}
+        onClose={() => setIsResetConfirmOpen(false)}
+        onConfirm={confirmResetDefaults}
+        title="Restore Factory Default Passcodes"
+        message="Are you sure you want to restore initial default terminal passcodes for Administrator and Floor Staff? Update both PINs immediately afterward."
+        confirmLabel="Restore Defaults"
+        variant="danger"
+      />
     </div>
   );
 };
