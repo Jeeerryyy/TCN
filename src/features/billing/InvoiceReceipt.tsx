@@ -280,16 +280,16 @@ ${config.footerMessage1}`;
               onClick={copyReceiptSummary}
               className="w-full sm:w-auto min-h-[44px] flex items-center justify-center gap-1.5"
             >
-              <Copy className="w-4 h-4 text-[#60646C]" />
+              <Copy className="w-4 h-4 text-[#60646C]" aria-hidden="true" />
               <span>Copy</span>
             </Button>
             <Button
               variant="outline"
               size="md"
               onClick={() => setIsEditModalOpen(true)}
-              className="w-full sm:w-auto min-h-[44px] flex items-center justify-center gap-1.5 border-[#FF5900]/40 text-[#FF5900] hover:bg-[#FFF4ED]"
+              className="w-full sm:w-auto min-h-[44px] flex items-center justify-center gap-1.5 border-[#FF5900]/40 text-[#C44200] [@media(hover:hover)]:hover:bg-[#FFF4ED]"
             >
-              <Pencil className="w-4 h-4" />
+              <Pencil className="w-4 h-4" aria-hidden="true" />
               <span>Edit</span>
             </Button>
           </div>
@@ -307,9 +307,9 @@ ${config.footerMessage1}`;
               variant="primary"
               size="md"
               onClick={handlePrint}
-              className="min-h-[44px] w-full sm:w-auto flex items-center justify-center gap-2 bg-[#FF5900] hover:bg-[#E64E00] text-white"
+              className="min-h-[44px] w-full sm:w-auto flex items-center justify-center gap-2 bg-[#C44200] [@media(hover:hover)]:hover:bg-[#B84100] text-white"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4" aria-hidden="true" />
               <span>Print</span>
             </Button>
           </div>

@@ -144,10 +144,10 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
         {/* Live Variance Calculation */}
         {diff !== 0 && (
           <div
-            className={`p-2.5 rounded-[6px] border text-xs flex items-center justify-between font-mono ${
+            className={`p-3 rounded-[6px] border text-[12px] flex items-center justify-between font-mono tabular-nums ${
               diff < 0
-                ? 'bg-[#EBF7EE] border-[#0D9926]/30 text-[#0D9926]'
-                : 'bg-[#FFF4ED] border-[#FF5900]/30 text-[#FF5900]'
+                ? 'bg-[#D1F4D2] border-[#0D9926]/30 text-[#096B1A]'
+                : 'bg-[#FFF4ED] border-[#FF5900]/30 text-[#C44200]'
             }`}
           >
             <span>Adjustment Variance:</span>
@@ -159,8 +159,8 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
 
         {/* Reason for Edit */}
         <div>
-          <label htmlFor="edit-bill-amount-reason" className="block text-xs font-semibold text-[#15191E] mb-1">
-            Reason for Adjustment <span className="text-[#FF5900]">*</span>
+          <label htmlFor="edit-bill-amount-reason" className="block text-[12px] font-semibold text-[#15191E] mb-1.5">
+            Reason for Adjustment <span className="text-[#CF1322]">*</span>
           </label>
           <input
             id="edit-bill-amount-reason"
@@ -168,34 +168,35 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
             required
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="e.g. VIP discount approved by management, waived round-off"
-            className="w-full min-h-[44px] px-3 text-xs bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+            placeholder="e.g. VIP discount approved, waived round-off"
+            className="tcn-input"
           />
         </div>
 
         {/* Admin PIN */}
         <div>
-          <label htmlFor="edit-bill-amount-pin" className="block text-xs font-semibold text-[#15191E] mb-1 flex items-center justify-between">
+          <label htmlFor="edit-bill-amount-pin" className="block text-[12px] font-semibold text-[#15191E] mb-1.5 flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5 text-[#FF5900]" aria-hidden="true" /> Admin Authorization PIN <span className="text-[#FF5900]">*</span>
+              <KeyRound className="w-3.5 h-3.5 text-[#C44200]" aria-hidden="true" /> Admin Authorization PIN <span className="text-[#CF1322]">*</span>
             </span>
-            <span className="text-[11px] text-[#60646C] font-medium">Admin Required</span>
+            <span className="text-[12px] text-[#60646C] font-medium">Admin Required</span>
           </label>
           <input
             id="edit-bill-amount-pin"
             type="password"
+            inputMode="numeric"
             maxLength={4}
             required
             value={adminPin}
             onChange={(e) => setAdminPin(e.target.value.replace(/\D/g, ''))}
             placeholder="Enter 4-digit Admin PIN"
-            className="w-full min-h-[44px] px-3 text-center tracking-[0.5em] font-mono tabular-nums font-bold text-sm bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+            className="tcn-input text-center tracking-[0.5em] font-mono tabular-nums font-bold"
           />
         </div>
 
         {/* Error Notification */}
         {errorMessage && (
-          <div className="text-xs text-[#CF1322] font-semibold bg-[#FFF1F0] p-2 rounded border border-[#FFCCC7]">
+          <div role="alert" className="text-[12px] text-[#CF1322] font-semibold bg-[#FFF1F0] p-2.5 rounded-[6px] border border-[#CF1322]/30">
             {errorMessage}
           </div>
         )}
@@ -203,19 +204,19 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
         {/* Past Audit Log entries if this bill was previously edited */}
         {bill.auditLog && bill.auditLog.length > 0 && (
           <div className="pt-2 border-t border-[#B9BBC6] space-y-1.5">
-            <span className="text-[10px] uppercase font-bold text-[#60646C] tracking-wider flex items-center gap-1">
-              <History className="w-3 h-3" /> Audit Log ({bill.auditLog.length} previous adjustments)
+            <span className="text-[12px] uppercase font-bold text-[#60646C] tracking-wider flex items-center gap-1">
+              <History className="w-3.5 h-3.5" aria-hidden="true" /> Audit Log ({bill.auditLog.length} previous)
             </span>
-            <div className="max-h-28 overflow-y-auto space-y-1 text-[11px] bg-[#F8F9FA] p-2 rounded border border-[#B9BBC6]/60">
+            <div className="max-h-28 overflow-y-auto space-y-1.5 text-[12px] bg-[#F3F3F7] p-2.5 rounded-[6px] border border-[#B9BBC6]/70">
               {bill.auditLog.map((log) => (
-                <div key={log.id} className="text-[#60646C] font-mono flex flex-col gap-0.5">
+                <div key={log.id} className="text-[#60646C] font-mono flex flex-col gap-0.5 tabular-nums">
                   <div className="flex items-center justify-between text-[#15191E]">
                     <span>
-                      {formatINR(log.originalAmount)} <ArrowRight className="inline w-2.5 h-2.5 mx-1" /> {formatINR(log.newAmount)}
+                      {formatINR(log.originalAmount)} <ArrowRight className="inline w-3 h-3 mx-1" aria-hidden="true" /> {formatINR(log.newAmount)}
                     </span>
-                    <span className="text-[10px] text-[#8B8D98]">{log.changedBy}</span>
+                    <span className="text-[12px] text-[#60646C]">{log.changedBy}</span>
                   </div>
-                  <div className="text-[10px]">{log.reason} · {formatDateTime(log.timestamp)}</div>
+                  <div className="text-[12px]">{log.reason} · {formatDateTime(log.timestamp)}</div>
                 </div>
               ))}
             </div>
@@ -223,8 +224,8 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
         )}
 
         {/* Actions */}
-        <div className="pt-3 border-t border-[#B9BBC6] flex items-center justify-end gap-2">
-          <Button type="button" variant="secondary" size="md" onClick={handleClose} disabled={isSubmitting}>
+        <div className="pt-3 border-t border-[#B9BBC6] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
+          <Button type="button" variant="secondary" size="md" onClick={handleClose} disabled={isSubmitting} className="w-full sm:w-auto">
             Cancel
           </Button>
           <Button
@@ -232,7 +233,8 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
             variant="primary"
             size="md"
             disabled={isSubmitting || adminPin.length !== 4 || !reason.trim() || newAmount === ''}
-            icon={<ShieldCheck className="w-4 h-4" />}
+            icon={<ShieldCheck className="w-4 h-4" aria-hidden="true" />}
+            className="w-full sm:w-auto"
           >
             {isSubmitting ? 'Saving...' : 'Save Amount & Log Audit'}
           </Button>
