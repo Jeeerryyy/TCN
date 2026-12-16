@@ -5,9 +5,11 @@ import { CafeCategory, MenuItem } from '../../types/cafe.types';
 import { useCafe } from '../../context/CafeContext';
 import { useAuth } from '../../context/AuthContext';
 import { SearchInput } from '../../components/ui/SearchInput';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { Modal } from '../../components/ui/Modal';
+import { Button } from '../../components/ui/Button';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { formatINR } from '../../utils/formatters';
-import { Plus, Trash2, Edit2, X, AlertCircle } from 'lucide-react';
+import { Plus, Trash2, Edit2, AlertCircle, Check } from 'lucide-react';
 
 export const MenuCatalog: React.FC = () => {
   const { menu, addToCart, addMenuItem, updateMenuItem, deleteMenuItem } = useCafe();
@@ -19,8 +21,7 @@ export const MenuCatalog: React.FC = () => {
   // Admin Quick Item Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
-
-  useEscapeKey(isModalOpen, () => setIsModalOpen(false));
+  const [deletingItem, setDeletingItem] = useState<MenuItem | null>(null);
   const [itemName, setItemName] = useState('');
   const [itemCategory, setItemCategory] = useState<CafeCategory>('beverages');
   const [itemPrice, setItemPrice] = useState('');
@@ -118,25 +119,29 @@ export const MenuCatalog: React.FC = () => {
   };
 
   const handleDeleteItem = (item: MenuItem) => {
-    if (window.confirm(`Are you sure you want to remove "${item.name}" from the café menu?`)) {
-      deleteMenuItem(item.id);
-    }
+    setDeletingItem(item);
+  };
+
+  const confirmDeleteItem = () => {
+    if (!deletingItem) return;
+    deleteMenuItem(deletingItem.id);
+    setDeletingItem(null);
   };
 
   return (
     <div className="space-y-4">
       {/* Category Pills & Search & Admin Controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5 max-w-full">
+        <div className="flex flex-wrap items-center gap-2 max-w-full">
           {categories.map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`min-h-[44px] px-3.5 py-1.5 rounded-[6px] text-xs font-normal whitespace-nowrap transition-colors duration-150 ${
+              className={`min-h-[44px] px-3.5 py-1.5 rounded-[6px] text-xs whitespace-nowrap transition-colors duration-150 ${
                 selectedCategory === cat.id
-                  ? 'bg-[#FF5900] text-white font-medium'
-                  : 'bg-[#FFFFFF] hover:bg-[#15191E]/[0.04] text-[#15191E] border border-[#B9BBC6]'
+                  ? 'bg-[#C44200] text-white font-medium'
+                  : 'bg-[#FFFFFF] hover:bg-[#15191E]/[0.04] text-[#15191E] font-normal border border-[#B9BBC6]'
               }`}
             >
               {cat.label}
@@ -156,10 +161,10 @@ export const MenuCatalog: React.FC = () => {
             <button
               type="button"
               onClick={openAddModal}
-              className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-xs font-normal flex items-center gap-1.5 shrink-0 transition-colors"
+              className="min-h-[44px] px-3.5 rounded-[6px] bg-[#C44200] hover:bg-[#B84100] active:bg-[#9E3400] text-white text-xs font-medium flex items-center gap-1.5 shrink-0 transition-colors"
               title="Admin: Add new drink or menu item"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Add Item</span>
             </button>
           )}
@@ -168,13 +173,13 @@ export const MenuCatalog: React.FC = () => {
 
       {/* Grid of Menu Items */}
       {filteredMenu.length === 0 ? (
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-8 text-center text-[#8B8D98]">
-          <p className="text-sm">No items found in this category.</p>
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-8 text-center text-[#60646C]">
+          <p className="text-sm text-[#15191E] font-medium">No items found in this category.</p>
           {isAdmin && (
             <button
               type="button"
               onClick={openAddModal}
-              className="mt-3 min-h-[44px] px-4 py-2 bg-[#FF5900] text-white rounded-[6px] text-xs font-normal hover:bg-[#E64E00]"
+              className="mt-3 min-h-[44px] px-4 py-2 bg-[#C44200] hover:bg-[#B84100] text-white rounded-[6px] text-xs font-medium"
             >
               Add First Item
             </button>
@@ -216,28 +221,30 @@ export const MenuCatalog: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[#B9BBC6]">
-                <span className="text-sm font-mono font-medium text-[#15191E]">
+                <span className="text-sm font-mono tabular-nums font-medium text-[#15191E]">
                   {formatINR(item.price)}
                 </span>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-2">
                   {isAdmin && (
                     <>
                       <button
                         type="button"
                         onClick={() => openEditModal(item)}
-                        className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#F3F3F7] flex items-center justify-center text-[#60646C] hover:text-[#15191E]"
+                        aria-label={`Edit ${item.name}`}
+                        className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#F3F3F7] flex items-center justify-center text-[#60646C] hover:text-[#15191E] transition-colors"
                         title="Edit item"
                       >
-                        <Edit2 className="w-4 h-4" />
+                        <Edit2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteItem(item)}
-                        className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#FFF1F0] flex items-center justify-center text-[#CF1322]"
+                        aria-label={`Remove ${item.name} from menu`}
+                        className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#FFF1F0] flex items-center justify-center text-[#CF1322] transition-colors"
                         title="Remove item from menu"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </>
                   )}
@@ -246,12 +253,12 @@ export const MenuCatalog: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => addToCart(item)}
-                      className="min-h-[44px] px-3.5 rounded-[6px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#FF5900] hover:border-[#FF5900] hover:text-white text-[#15191E] font-normal text-xs flex items-center gap-1.5 transition-colors duration-150"
+                      className="min-h-[44px] px-3.5 rounded-[6px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#C44200] hover:border-[#C44200] hover:text-white text-[#15191E] font-medium text-xs flex items-center gap-1.5 transition-colors duration-150"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Add
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add
                     </button>
                   ) : (
-                    <span className="text-xs text-[#8B8D98] font-normal">Sold Out</span>
+                    <span className="text-xs text-[#60646C] font-medium">Sold Out</span>
                   )}
                 </div>
               </div>
@@ -261,152 +268,175 @@ export const MenuCatalog: React.FC = () => {
       )}
 
       {/* Admin Quick Add/Edit Modal */}
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-[1300] bg-[#15191E]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setIsModalOpen(false);
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="menu-catalog-modal-heading"
-            className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] w-full max-w-md shadow-[0px_14px_36px_rgba(21,25,30,0.22)] overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh] tcn-reveal"
-          >
-            <div className="px-4 sm:px-6 py-3.5 border-b border-[#B9BBC6] flex items-center justify-between bg-[#F3F3F7] shrink-0">
-              <h3 id="menu-catalog-modal-heading" className="text-[15px] font-medium text-[#15191E] truncate">
-                {editingItem ? `Edit Menu Item: ${editingItem.name}` : 'Add New Drink or Item'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                aria-label="Close menu item dialog"
-                className="min-w-[44px] min-h-[44px] rounded-[8px] [@media(hover:hover)]:hover:bg-[#E5E5EB] flex items-center justify-center text-[#60646C]"
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingItem ? `Edit Menu Item: ${editingItem.name}` : 'Add New Drink or Item'}
+        maxWidth="md"
+        footer={
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 w-full">
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              onClick={() => setIsModalOpen(false)}
+              className="w-full sm:w-auto"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="menu-catalog-item-form"
+              variant="primary"
+              size="md"
+              className="w-full sm:w-auto"
+            >
+              {editingItem ? 'Save Changes' : 'Add Item'}
+            </Button>
+          </div>
+        }
+      >
+        <form id="menu-catalog-item-form" onSubmit={handleSaveItem} className="space-y-4">
+          {formError && (
+            <div className="p-3 rounded-[6px] bg-[#FFF1F0] border border-[#FFCCC7] text-[#CF1322] text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{formError}</span>
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="menu-catalog-name" className="block text-xs font-semibold text-[#15191E] mb-1">
+              Item Name *
+            </label>
+            <input
+              id="menu-catalog-name"
+              type="text"
+              value={itemName}
+              onChange={(e) => setItemName(e.target.value)}
+              placeholder="e.g. Fanta, Redbull, Cola..."
+              className="tcn-input"
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="menu-catalog-category" className="block text-xs font-medium text-[#15191E] mb-1">
+                Category *
+              </label>
+              <select
+                id="menu-catalog-category"
+                value={itemCategory}
+                onChange={(e) => setItemCategory(e.target.value as CafeCategory)}
+                className="tcn-input"
               >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
+                <option value="beverages">Beverages</option>
+                <option value="coffee">Coffee</option>
+                <option value="shakes">Shakes</option>
+                <option value="snacks">Snacks</option>
+                <option value="sandwiches">Sandwiches</option>
+                <option value="quick_bites">Quick Bites</option>
+                <option value="desserts">Desserts</option>
+              </select>
             </div>
 
-            <form onSubmit={handleSaveItem} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
-              {formError && (
-                <div className="p-3 rounded-[6px] bg-[#FFF1F0] border border-[#FFCCC7] text-[#CF1322] text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{formError}</span>
-                </div>
-              )}
-
-              <div>
-                <label htmlFor="menu-catalog-name" className="block text-xs font-semibold text-[#15191E] mb-1">
-                  Item Name *
-                </label>
-                <input
-                  id="menu-catalog-name"
-                  type="text"
-                  value={itemName}
-                  onChange={(e) => setItemName(e.target.value)}
-                  placeholder="e.g. Fanta, Redbull, Cola..."
-                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="menu-catalog-category" className="block text-xs font-medium text-[#15191E] mb-1">
-                    Category *
-                  </label>
-                  <select
-                    id="menu-catalog-category"
-                    value={itemCategory}
-                    onChange={(e) => setItemCategory(e.target.value as CafeCategory)}
-                    className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
-                  >
-                    <option value="beverages">Beverages</option>
-                    <option value="coffee">Coffee</option>
-                    <option value="shakes">Shakes</option>
-                    <option value="snacks">Snacks</option>
-                    <option value="sandwiches">Sandwiches</option>
-                    <option value="quick_bites">Quick Bites</option>
-                    <option value="desserts">Desserts</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="menu-catalog-price" className="block text-xs font-medium text-[#15191E] mb-1">
-                    Price (₹) *
-                  </label>
-                  <input
-                    id="menu-catalog-price"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={itemPrice}
-                    onChange={(e) => setItemPrice(e.target.value)}
-                    placeholder="e.g. 40"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] font-mono tabular-nums focus:outline-none focus:border-[#FF5900]"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="menu-catalog-desc" className="block text-xs font-medium text-[#15191E] mb-1">
-                  Description (Optional)
-                </label>
-                <input
-                  id="menu-catalog-desc"
-                  type="text"
-                  value={itemDesc}
-                  onChange={(e) => setItemDesc(e.target.value)}
-                  placeholder="e.g. Chilled sparkling orange soda"
-                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
-                />
-              </div>
-
-              <div className="flex items-center justify-between pt-2">
-                <label htmlFor="menu-catalog-available" className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
-                  <input
-                    id="menu-catalog-available"
-                    type="checkbox"
-                    checked={isAvailable}
-                    onChange={(e) => setIsAvailable(e.target.checked)}
-                    className="w-4 h-4 text-[#FF5900] rounded focus:ring-0"
-                  />
-                  <span>In Stock</span>
-                </label>
-
-                <label htmlFor="menu-catalog-veg" className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
-                  <input
-                    id="menu-catalog-veg"
-                    type="checkbox"
-                    checked={isVegetarian}
-                    onChange={(e) => setIsVegetarian(e.target.checked)}
-                    className="w-4 h-4 text-[#0D9926] rounded focus:ring-0"
-                  />
-                  <span>Vegetarian</span>
-                </label>
-              </div>
-
-              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-4 border-t border-[#B9BBC6]">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="min-h-[44px] px-4 rounded-[6px] border border-[#B9BBC6] hover:bg-[#F3F3F7] text-xs font-normal text-[#60646C]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="min-h-[44px] px-5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-xs font-normal transition-colors"
-                >
-                  {editingItem ? 'Save Changes' : 'Add Item'}
-                </button>
-              </div>
-            </form>
+            <div>
+              <label htmlFor="menu-catalog-price" className="block text-xs font-medium text-[#15191E] mb-1">
+                Price (₹) *
+              </label>
+              <input
+                id="menu-catalog-price"
+                type="number"
+                min="0"
+                step="1"
+                value={itemPrice}
+                onChange={(e) => setItemPrice(e.target.value)}
+                placeholder="e.g. 40"
+                className="tcn-input font-mono tabular-nums"
+                required
+              />
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label htmlFor="menu-catalog-desc" className="block text-xs font-medium text-[#15191E] mb-1">
+              Description (Optional)
+            </label>
+            <input
+              id="menu-catalog-desc"
+              type="text"
+              value={itemDesc}
+              onChange={(e) => setItemDesc(e.target.value)}
+              placeholder="e.g. Chilled sparkling orange soda"
+              className="tcn-input"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <label
+              htmlFor="menu-catalog-available"
+              className={`min-h-[44px] px-3 rounded-[8px] border flex items-center gap-2.5 cursor-pointer text-xs font-medium select-none transition-colors focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
+                isAvailable ? 'bg-[#FFF5F0] border-[#FF5900]/40 text-[#15191E]' : 'bg-[#F3F3F7] border-[#B9BBC6] text-[#60646C]'
+              }`}
+            >
+              <input
+                id="menu-catalog-available"
+                type="checkbox"
+                checked={isAvailable}
+                onChange={(e) => setIsAvailable(e.target.checked)}
+                className="sr-only"
+              />
+              <span
+                className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 ${
+                  isAvailable ? 'bg-[#C44200] border-[#C44200] text-white' : 'bg-[#FFFFFF] border-[#B9BBC6]'
+                }`}
+                aria-hidden="true"
+              >
+                {isAvailable && <Check className="w-3.5 h-3.5" />}
+              </span>
+              <span>In Stock</span>
+            </label>
+
+            <label
+              htmlFor="menu-catalog-veg"
+              className={`min-h-[44px] px-3 rounded-[8px] border flex items-center gap-2.5 cursor-pointer text-xs font-medium select-none transition-colors focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
+                isVegetarian ? 'bg-[#D1F4D2]/50 border-[#096B1A]/40 text-[#15191E]' : 'bg-[#F3F3F7] border-[#B9BBC6] text-[#60646C]'
+              }`}
+            >
+              <input
+                id="menu-catalog-veg"
+                type="checkbox"
+                checked={isVegetarian}
+                onChange={(e) => setIsVegetarian(e.target.checked)}
+                className="sr-only"
+              />
+              <span
+                className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 ${
+                  isVegetarian ? 'bg-[#096B1A] border-[#096B1A] text-white' : 'bg-[#FFFFFF] border-[#B9BBC6]'
+                }`}
+                aria-hidden="true"
+              >
+                {isVegetarian && <Check className="w-3.5 h-3.5" />}
+              </span>
+              <span>Vegetarian</span>
+            </label>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        isOpen={!!deletingItem}
+        onClose={() => setDeletingItem(null)}
+        onConfirm={confirmDeleteItem}
+        title="Remove Café Item"
+        message={
+          deletingItem
+            ? `Remove "${deletingItem.name}" from the café menu? Existing historical receipts remain unaffected.`
+            : ''
+        }
+        confirmLabel="Remove Item"
+        variant="danger"
+      />
     </div>
   );
 };

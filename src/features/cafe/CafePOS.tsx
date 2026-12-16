@@ -48,7 +48,7 @@ export const CafePOS: React.FC = () => {
 
         {/* View Switcher: Menu Catalog vs Active Standalone Orders */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] p-1 rounded-[8px] flex flex-wrap items-center gap-1">
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] p-1 rounded-[8px] flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -57,11 +57,11 @@ export const CafePOS: React.FC = () => {
               }}
               className={`min-h-[44px] py-1.5 px-3 text-xs font-medium rounded-[5px] flex items-center gap-1.5 transition-colors ${
                 activeView === 'catalog'
-                  ? 'bg-[#FF5900] text-white'
+                  ? 'bg-[#C44200] text-white'
                   : 'text-[#60646C] hover:text-[#15191E]'
               }`}
             >
-              <Utensils className="w-3.5 h-3.5" />
+              <Utensils className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Menu Catalog</span>
             </button>
             <button
@@ -72,16 +72,16 @@ export const CafePOS: React.FC = () => {
               }}
               className={`min-h-[44px] py-1.5 px-3 text-xs font-medium rounded-[5px] flex items-center gap-1.5 transition-colors ${
                 activeView === 'active-bills'
-                  ? 'bg-[#FF5900] text-white'
+                  ? 'bg-[#C44200] text-white'
                   : 'text-[#60646C] hover:text-[#15191E]'
               }`}
             >
-              <Receipt className="w-3.5 h-3.5" />
+              <Receipt className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Active Bills</span>
               {unbilledStandaloneOrders.length > 0 && (
                 <span
-                  className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium ${
-                    activeView === 'active-bills' ? 'bg-white text-[#FF5900]' : 'bg-[#FF5900] text-white'
+                  className={`ml-1 px-1.5 py-0.5 rounded-full text-[12px] font-mono tabular-nums font-semibold ${
+                    activeView === 'active-bills' ? 'bg-white text-[#C44200]' : 'bg-[#C44200] text-white'
                   }`}
                 >
                   {unbilledStandaloneOrders.length}
@@ -97,11 +97,11 @@ export const CafePOS: React.FC = () => {
               onClick={() => setMobileTab('cart')}
               className={`min-h-[44px] py-1.5 px-3 text-xs font-medium rounded-[4px] flex items-center justify-center gap-1.5 transition-colors ${
                 mobileTab === 'cart'
-                  ? 'bg-[#FF5900] text-white'
+                  ? 'bg-[#C44200] text-white'
                   : 'text-[#60646C] hover:text-[#15191E]'
               }`}
             >
-              <ShoppingBag className="w-3.5 h-3.5" />
+              <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Order Cart ({cartItemCount})</span>
             </button>
           </div>
@@ -132,8 +132,8 @@ export const CafePOS: React.FC = () => {
               </div>
 
               {unbilledStandaloneOrders.length === 0 ? (
-                <div className="py-12 flex flex-col items-center justify-center text-center space-y-2 text-[#8B8D98]">
-                  <CheckCircle2 className="w-10 h-10 text-[#0D9926] stroke-1" />
+                <div className="py-12 flex flex-col items-center justify-center text-center space-y-2 text-[#60646C]">
+                  <CheckCircle2 className="w-10 h-10 text-[#096B1A] stroke-1" aria-hidden="true" />
                   <p className="text-sm font-medium text-[#15191E]">All standalone orders are settled!</p>
                   <p className="text-xs text-[#60646C] max-w-sm">
                     No open tabs for counter guests. Switch to Menu Catalog to take a new snacks & drinks order.
@@ -141,7 +141,7 @@ export const CafePOS: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveView('catalog')}
-                    className="mt-2 text-xs font-semibold text-[#FF5900] underline"
+                    className="mt-2 min-h-[44px] px-3 text-xs font-semibold text-[#C44200] underline"
                   >
                     Open Menu Catalog
                   </button>
@@ -179,14 +179,14 @@ export const CafePOS: React.FC = () => {
                                 <span>{order.customerName || 'Walk-in Guest'}</span>
                               </div>
                               {order.customerPhone && (
-                                <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#60646C]">
-                                  <Phone className="w-3 h-3 text-[#8B8D98]" />
+                                <div className="flex items-center gap-1.5 text-[12px] font-mono tabular-nums text-[#60646C]">
+                                  <Phone className="w-3 h-3 text-[#60646C]" aria-hidden="true" />
                                   <span>{order.customerPhone}</span>
                                 </div>
                               )}
                             </div>
 
-                            <span className="text-[10px] text-[#8B8D98] font-mono">
+                            <span className="text-[12px] text-[#60646C] font-mono tabular-nums">
                               {formatDateTime(order.createdAt).split(',')[1]}
                             </span>
                           </div>
@@ -198,7 +198,7 @@ export const CafePOS: React.FC = () => {
                                 <span>
                                   <strong className="font-mono text-[#000000]">{i.quantity}x</strong> {i.name}
                                 </span>
-                                <span className="font-mono text-[#60646C]">
+                                <span className="font-mono tabular-nums text-[#60646C]">
                                   {formatINR(i.price * i.quantity)}
                                 </span>
                               </div>
@@ -209,8 +209,8 @@ export const CafePOS: React.FC = () => {
                         {/* Order Subtotal & Settlement Button */}
                         <div className="pt-2 border-t border-[#B9BBC6] flex items-center justify-between gap-2">
                           <div>
-                            <span className="text-[10px] text-[#60646C] uppercase font-semibold">Payable</span>
-                            <div className="text-base font-mono font-bold text-[#FF5900]">
+                            <span className="text-[12px] text-[#60646C] uppercase font-semibold">Payable</span>
+                            <div className="text-base font-mono tabular-nums font-bold text-[#C44200]">
                               {formatINR(order.subtotal)}
                             </div>
                           </div>
@@ -218,9 +218,9 @@ export const CafePOS: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setOrderToSettle(order)}
-                            className="h-[36px] px-3.5 rounded-[6px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors"
+                            className="min-h-[44px] px-3.5 rounded-[6px] bg-[#C44200] hover:bg-[#B84100] active:bg-[#9E3400] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors"
                           >
-                            <Receipt className="w-3.5 h-3.5" />
+                            <Receipt className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Generate Bill</span>
                           </button>
                         </div>
@@ -241,19 +241,19 @@ export const CafePOS: React.FC = () => {
 
       {/* Mobile Sticky Floating Cart Bar (when viewing catalog on mobile and cart has items) */}
       {mobileTab === 'catalog' && cartItemCount > 0 && (
-        <div className="lg:hidden fixed bottom-[72px] left-3 right-3 z-30">
+        <div className="lg:hidden fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] left-3 right-3 z-30">
           <button
             type="button"
             onClick={() => setMobileTab('cart')}
-            className="w-full h-[48px] bg-[#FF5900] text-white rounded-[8px] px-4 flex items-center justify-between shadow-[0px_8px_20px_rgba(255,89,0,0.35)] font-medium text-xs sm:text-sm active:scale-[0.99] transition-transform"
+            className="w-full min-h-[48px] bg-[#C44200] hover:bg-[#B84100] active:bg-[#9E3400] text-white rounded-[8px] px-4 flex items-center justify-between shadow-tcn-accent font-medium text-xs sm:text-sm transition-colors"
           >
             <div className="flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="w-4 h-4" aria-hidden="true" />
               <span>{cartItemCount} {cartItemCount === 1 ? 'item' : 'items'} in cart</span>
             </div>
-            <div className="flex items-center gap-2 font-mono">
+            <div className="flex items-center gap-2 font-mono tabular-nums">
               <span>{formatINR(cartTotal)}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </div>
           </button>
         </div>

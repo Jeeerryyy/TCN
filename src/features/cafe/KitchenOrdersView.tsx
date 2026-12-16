@@ -66,13 +66,13 @@ export const KitchenOrdersView: React.FC = () => {
       </div>
 
       {/* Mobile Stage Selector */}
-      <div className="md:hidden flex flex-wrap items-center gap-1.5 max-w-full">
+      <div className="md:hidden flex flex-wrap items-center gap-2 max-w-full">
         <button
           type="button"
           onClick={() => setMobileStage('all')}
           className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-xs font-medium whitespace-nowrap transition-colors ${
             mobileStage === 'all'
-              ? 'bg-[#FF5900] text-white'
+              ? 'bg-[#C44200] text-white'
               : 'bg-[#FFFFFF] text-[#15191E] border border-[#B9BBC6]'
           }`}
         >
@@ -87,7 +87,7 @@ export const KitchenOrdersView: React.FC = () => {
               onClick={() => setMobileStage(col.id)}
               className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-xs font-medium whitespace-nowrap transition-colors ${
                 mobileStage === col.id
-                  ? 'bg-[#FF5900] text-white'
+                  ? 'bg-[#C44200] text-white'
                   : 'bg-[#FFFFFF] text-[#15191E] border border-[#B9BBC6]'
               }`}
             >
@@ -124,7 +124,7 @@ export const KitchenOrdersView: React.FC = () => {
               {/* Order Cards */}
               <div className="space-y-3 flex-1 overflow-y-auto max-h-[650px] pr-1">
                 {colOrders.length === 0 ? (
-                  <div className="h-32 flex items-center justify-center text-center text-xs text-[#8B8D98]">
+                  <div className="h-32 flex items-center justify-center text-center text-xs text-[#60646C]">
                     No tickets in this state
                   </div>
                 ) : (
@@ -135,8 +135,8 @@ export const KitchenOrdersView: React.FC = () => {
                     >
                       {/* Ticket Meta */}
                       <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="text-xs font-bold text-[#000000] font-mono flex items-center gap-2">
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-[#000000] font-mono tabular-nums flex items-center gap-2 flex-wrap">
                             <span>{order.orderNumber}</span>
                             {order.tableName ? (
                               <Badge variant="amber" size="sm">
@@ -148,22 +148,23 @@ export const KitchenOrdersView: React.FC = () => {
                               </Badge>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#60646C] font-medium mt-0.5">
+                          <div className="text-[12px] text-[#60646C] font-medium mt-0.5 truncate">
                             {order.customerName}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] text-[#8B8D98] font-mono">
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[12px] text-[#60646C] font-mono tabular-nums">
                             {formatDateTime(order.createdAt).split(',')[1]}
                           </span>
                           <button
                             type="button"
                             onClick={() => setDeletingOrder(order)}
-                            className="min-w-[44px] min-h-[44px] -mr-2 rounded hover:bg-[#FFF1F0] text-[#8B8D98] hover:text-[#CF1322] flex items-center justify-center transition-colors"
+                            aria-label={`Delete order ${order.orderNumber}`}
+                            className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#FFF1F0] text-[#60646C] hover:text-[#CF1322] flex items-center justify-center transition-colors"
                             title="Delete order ticket (Admin PIN required)"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
@@ -177,7 +178,7 @@ export const KitchenOrdersView: React.FC = () => {
                               {item.name}
                             </span>
                             {item.notes && (
-                              <span className="text-[11px] text-[#006EF5] font-normal shrink-0">
+                              <span className="text-[12px] text-[#0052CC] font-normal shrink-0">
                                 ({item.notes})
                               </span>
                             )}
@@ -203,7 +204,7 @@ export const KitchenOrdersView: React.FC = () => {
                             <Button
                               variant="primary"
                               size="sm"
-                              className="w-full text-xs font-normal"
+                              className="w-full text-xs font-medium"
                               onClick={() => updateOrderStatus(order.id, 'ready')}
                             >
                               Mark Ready
@@ -214,7 +215,7 @@ export const KitchenOrdersView: React.FC = () => {
                             <Button
                               variant="primary"
                               size="sm"
-                              className="w-full text-xs font-normal bg-[#0D9926] hover:bg-[#0D9926]/90 border-transparent text-white"
+                              className="w-full text-xs font-medium bg-[#096B1A] hover:bg-[#075514] border-transparent text-white"
                               onClick={() => updateOrderStatus(order.id, 'served')}
                             >
                               Confirm Served
@@ -222,8 +223,8 @@ export const KitchenOrdersView: React.FC = () => {
                           )}
 
                           {order.status === 'served' && (
-                            <div className="text-[11px] text-[#0D9926] font-semibold flex items-center justify-center w-full py-1">
-                              <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-[#0D9926]" /> Served
+                            <div className="text-[12px] text-[#096B1A] font-semibold flex items-center justify-center w-full py-1.5">
+                              <CheckCircle2 className="w-4 h-4 mr-1 text-[#096B1A]" aria-hidden="true" /> Served
                             </div>
                           )}
                         </div>
@@ -231,16 +232,16 @@ export const KitchenOrdersView: React.FC = () => {
                         {/* Separate Snacks & Drinks Customer Bill Generation */}
                         {(!order.tableName || order.destination === 'counter' || order.destination === 'takeaway') && (
                           order.isBilled ? (
-                            <div className="text-[10px] font-mono text-[#0D9926] font-semibold text-center bg-[#D1F4D2]/40 border border-[#0D9926]/20 py-0.5 rounded">
+                            <div className="text-[12px] font-mono text-[#096B1A] font-semibold text-center bg-[#D1F4D2]/60 border border-[#096B1A]/30 py-1.5 rounded-[6px]">
                               ✓ Bill Settled
                             </div>
                           ) : (
                             <Button
                               variant="secondary"
                               size="sm"
-                              className="w-full text-xs font-semibold text-[#FF5900] border-[#FF5900]/30 hover:bg-[#FFF4ED]"
+                              className="w-full text-xs font-semibold text-[#C44200] border-[#FF5900]/35 hover:bg-[#FFF4ED]"
                               onClick={() => setOrderToSettle(order)}
-                              icon={<Receipt className="w-3.5 h-3.5 text-[#FF5900]" />}
+                              icon={<Receipt className="w-3.5 h-3.5 text-[#C44200]" aria-hidden="true" />}
                             >
                               Generate Bill ({formatINR(order.subtotal)})
                             </Button>

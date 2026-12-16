@@ -89,7 +89,7 @@ export const OrderCart: React.FC = () => {
             <button
               type="button"
               onClick={clearCart}
-              className="text-xs text-[#60646C] hover:text-[#FF3D00] transition-colors font-normal"
+              className="min-h-[44px] px-2.5 rounded-[6px] text-xs text-[#60646C] hover:text-[#CF1322] hover:bg-[#FFF1F0] transition-colors font-medium"
             >
               Clear All
             </button>
@@ -97,7 +97,7 @@ export const OrderCart: React.FC = () => {
         </div>
 
         {orderSentMessage && (
-          <div className="mt-3 p-3 bg-[#D1F4D2] border border-[#0D9926]/30 rounded-[6px] text-xs text-[#0D9926] font-semibold">
+          <div className="mt-3 p-3 bg-[#D1F4D2] border border-[#096B1A]/30 rounded-[6px] text-xs text-[#096B1A] font-semibold">
             {orderSentMessage}
           </div>
         )}
@@ -105,20 +105,20 @@ export const OrderCart: React.FC = () => {
         {/* Cart Items List */}
         <div className="flex-1 overflow-y-auto py-3 space-y-2 max-h-[300px]">
           {cart.length === 0 ? (
-            <div className="h-36 flex flex-col items-center justify-center text-center text-[#8B8D98] space-y-1">
-              <UtensilsCrossed className="w-8 h-8 text-[#8B8D98] stroke-1" />
+            <div className="h-36 flex flex-col items-center justify-center text-center text-[#60646C] space-y-1">
+              <UtensilsCrossed className="w-8 h-8 text-[#60646C] stroke-1" aria-hidden="true" />
               <p className="text-xs font-medium text-[#15191E]">No items in order</p>
-              <p className="text-[11px] text-[#60646C]">Select items from menu to start order</p>
+              <p className="text-[12px] text-[#60646C]">Select items from menu to start order</p>
             </div>
           ) : (
             cart.map((item) => (
               <div
                 key={item.id}
-                className="bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] p-3 flex items-center justify-between text-xs"
+                className="bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] p-3 flex items-center justify-between gap-2 text-xs"
               >
-                <div className="flex-1 min-w-0 pr-2">
+                <div className="flex-1 min-w-0 pr-1">
                   <div className="font-medium text-xs text-[#000000] truncate">{item.name}</div>
-                  <div className="text-[11px] text-[#60646C] font-mono mt-0.5">
+                  <div className="text-[12px] text-[#60646C] font-mono tabular-nums mt-0.5">
                     {formatINR(item.price)} each
                   </div>
                 </div>
@@ -129,29 +129,32 @@ export const OrderCart: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => updateCartQuantity(item.id, item.quantity - 1)}
-                      className="p-1 hover:bg-[#15191E]/[0.05] text-[#15191E] transition-colors"
+                      aria-label={`Decrease ${item.name} quantity`}
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-[#15191E]/[0.05] text-[#15191E] transition-colors"
                     >
-                      <Minus className="w-3 h-3" />
+                      <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
-                    <span className="w-6 text-center font-mono font-semibold text-[#15191E] text-xs">
+                    <span className="w-7 text-center font-mono tabular-nums font-semibold text-[#15191E] text-xs">
                       {item.quantity}
                     </span>
                     <button
                       type="button"
                       onClick={() => updateCartQuantity(item.id, item.quantity + 1)}
-                      className="p-1 hover:bg-[#15191E]/[0.05] text-[#15191E] transition-colors"
+                      aria-label={`Increase ${item.name} quantity`}
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-[#15191E]/[0.05] text-[#15191E] transition-colors"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => removeFromCart(item.id)}
-                    className="p-1 text-[#60646C] hover:text-[#FF3D00] transition-colors"
+                    aria-label={`Remove ${item.name} from order`}
+                    className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#FFF1F0] flex items-center justify-center text-[#60646C] hover:text-[#CF1322] transition-colors"
                     title="Remove item"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -166,17 +169,17 @@ export const OrderCart: React.FC = () => {
             <label className="block text-xs font-semibold text-[#60646C] uppercase tracking-wider mb-1.5">
               Order Type
             </label>
-            <div className="grid grid-cols-2 gap-1 bg-[#F3F3F7] border border-[#B9BBC6] p-1 rounded-[6px]">
+            <div className="grid grid-cols-2 gap-2 bg-[#F3F3F7] border border-[#B9BBC6] p-1 rounded-[6px]">
               <button
                 type="button"
                 onClick={() => setCartDestination('counter')}
                 className={`min-h-[44px] py-1.5 px-2 rounded-[4px] text-xs transition-colors duration-150 flex items-center justify-center gap-1.5 ${
                   isStandalone
-                    ? 'bg-[#FF5900] text-white font-medium'
+                    ? 'bg-[#C44200] text-white font-medium'
                     : 'text-[#60646C] hover:text-[#15191E] font-normal'
                 }`}
               >
-                <Coffee className="w-3.5 h-3.5" />
+                <Coffee className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Snacks & Drinks Only</span>
               </button>
               <button
@@ -184,11 +187,11 @@ export const OrderCart: React.FC = () => {
                 onClick={() => setCartDestination('table')}
                 className={`min-h-[44px] py-1.5 px-2 rounded-[4px] text-xs transition-colors duration-150 flex items-center justify-center gap-1.5 ${
                   cartDestination === 'table'
-                    ? 'bg-[#FF5900] text-white font-medium'
+                    ? 'bg-[#C44200] text-white font-medium'
                     : 'text-[#60646C] hover:text-[#15191E] font-normal'
                 }`}
               >
-                <Grid className="w-3.5 h-3.5" />
+                <Grid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Link to Table Tab</span>
               </button>
             </div>
@@ -198,17 +201,17 @@ export const OrderCart: React.FC = () => {
           {isStandalone && (
             <div className="space-y-2.5 bg-[#FFF4ED]/60 border border-[#FF5900]/25 rounded-[6px] p-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-[#FF5900] flex items-center gap-1">
-                  <Coffee className="w-3 h-3" /> Separate Customer
+                <span className="text-[12px] font-medium text-[#C44200] flex items-center gap-1">
+                  <Coffee className="w-3.5 h-3.5" aria-hidden="true" /> Separate Customer
                 </span>
                 {/* Counter vs Takeaway toggle */}
-                <div className="flex bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] p-0.5 text-[11px]">
+                <div className="flex gap-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setCartDestination('counter')}
                     className={`min-h-[44px] px-2.5 py-1 rounded-[3px] font-medium transition-colors ${
                       cartDestination === 'counter'
-                        ? 'bg-[#FF5900] text-white'
+                        ? 'bg-[#C44200] text-white'
                         : 'text-[#60646C]'
                     }`}
                   >
@@ -219,7 +222,7 @@ export const OrderCart: React.FC = () => {
                     onClick={() => setCartDestination('takeaway')}
                     className={`min-h-[44px] px-2.5 py-1 rounded-[3px] font-medium transition-colors ${
                       cartDestination === 'takeaway'
-                        ? 'bg-[#FF5900] text-white'
+                        ? 'bg-[#C44200] text-white'
                         : 'text-[#60646C]'
                     }`}
                   >
@@ -228,7 +231,7 @@ export const OrderCart: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <div className="relative">
                   <input
                     id="cart-customer-name"
@@ -238,23 +241,24 @@ export const OrderCart: React.FC = () => {
                     onChange={(e) => setCartCustomerName(e.target.value)}
                     placeholder="Customer Name (Optional)"
                     aria-label="Customer Name (Optional)"
-                    className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] pl-8 pr-2.5 text-xs text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#006EF5]"
+                    className="tcn-input pl-9 pr-3"
                   />
-                  <User className="w-3.5 h-3.5 text-[#60646C] absolute left-2.5 top-3.5" aria-hidden="true" />
+                  <User className="w-4 h-4 text-[#60646C] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 </div>
 
                 <div className="relative">
                   <input
                     id="cart-customer-phone"
                     type="tel"
+                    inputMode="tel"
                     autoComplete="tel"
                     value={cartCustomerPhone}
                     onChange={(e) => setCartCustomerPhone(e.target.value)}
                     placeholder="Phone Number (for SMS & Invoice)"
                     aria-label="Customer Phone Number"
-                    className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] pl-8 pr-2.5 text-xs text-[#15191E] font-mono tabular-nums placeholder-[#60646C] focus:outline-none focus:border-[#006EF5]"
+                    className="tcn-input pl-9 pr-3 font-mono tabular-nums"
                   />
-                  <Phone className="w-3.5 h-3.5 text-[#60646C] absolute left-2.5 top-3.5" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-[#60646C] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 </div>
               </div>
             </div>
@@ -267,15 +271,15 @@ export const OrderCart: React.FC = () => {
                 Select Active Game Table
               </label>
               {occupiedTables.length === 0 ? (
-                <div className="p-3 bg-[#FFA500]/15 border border-[#FFA500]/30 rounded-[6px] text-xs text-[#15191E] flex flex-col gap-1.5 font-medium">
-                  <div className="flex items-center gap-1.5">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-[#FF5900]" />
+                <div className="p-3 bg-[#FFF8E6] border border-[#FFA500]/40 rounded-[6px] text-xs text-[#15191E] flex flex-col gap-1 font-medium">
+                  <div className="flex items-center gap-1.5 text-[#875200]">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-[#875200]" aria-hidden="true" />
                     <span>No tables currently playing.</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setCartDestination('counter')}
-                    className="text-left text-xs text-[#FF5900] underline font-semibold mt-0.5"
+                    className="min-h-[44px] text-left text-xs text-[#C44200] underline font-semibold"
                   >
                     Switch to Snacks & Drinks Only
                   </button>
@@ -286,7 +290,7 @@ export const OrderCart: React.FC = () => {
                   value={selectedTableId}
                   onChange={(e) => setSelectedTableId(e.target.value)}
                   required
-                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-xs text-[#15191E] focus:outline-none focus:border-[#006EF5]"
+                  className="tcn-input"
                 >
                   <option value="" disabled>Select a table</option>
                   {occupiedTables.map((t) => {
@@ -305,7 +309,7 @@ export const OrderCart: React.FC = () => {
           {/* Subtotal Display */}
           <div className="flex items-center justify-between text-xs pt-1">
             <span className="text-[#60646C] font-normal">Order Subtotal</span>
-            <span className="text-base font-mono font-bold text-[#FF5900]">{formatINR(subtotal)}</span>
+            <span className="text-base font-mono tabular-nums font-bold text-[#C44200]">{formatINR(subtotal)}</span>
           </div>
 
           {/* Action Buttons */}
@@ -315,11 +319,11 @@ export const OrderCart: React.FC = () => {
               <Button
                 variant="primary"
                 size="md"
-                className="w-full font-semibold bg-[#FF5900] hover:bg-[#E64E00]"
+                className="w-full font-semibold"
                 type="button"
                 onClick={handleOpenSettle}
                 disabled={cart.length === 0}
-                icon={<Receipt className="w-4 h-4" />}
+                icon={<Receipt className="w-4 h-4" aria-hidden="true" />}
               >
                 Settle & Generate Bill ({formatINR(subtotal)})
               </Button>
@@ -328,11 +332,11 @@ export const OrderCart: React.FC = () => {
               <Button
                 variant="secondary"
                 size="sm"
-                className="w-full font-normal text-xs text-[#60646C]"
+                className="w-full"
                 type="button"
                 onClick={handleSendKOT}
                 disabled={cart.length === 0}
-                icon={<Send className="w-3.5 h-3.5" />}
+                icon={<Send className="w-3.5 h-3.5" aria-hidden="true" />}
               >
                 Send KOT to Kitchen (Pay Later)
               </Button>
@@ -341,11 +345,11 @@ export const OrderCart: React.FC = () => {
             <Button
               variant="primary"
               size="md"
-              className="w-full font-normal"
+              className="w-full"
               type="button"
               onClick={handleSendKOT}
               disabled={cart.length === 0 || !selectedTableId}
-              icon={<Send className="w-4 h-4" />}
+              icon={<Send className="w-4 h-4" aria-hidden="true" />}
             >
               Send KOT & Charge Table
             </Button>

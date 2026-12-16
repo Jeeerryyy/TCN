@@ -21,11 +21,13 @@ import {
   Search,
 } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
+import { Modal } from '../../components/ui/Modal';
+import { Button } from '../../components/ui/Button';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useCustomers } from '../../context/CustomerContext';
 import { CustomerAutoSuggestInput } from '../../components/ui/CustomerAutoSuggestInput';
 import { KnownCustomerSummary } from '../../hooks/useCustomerLookup';
 import { exportBookingsToCSV, exportBookingsToPDF } from '../../utils/exportBookings';
-import { useEscapeKey } from '../../hooks/useEscapeKey';
 
 export const BookingManager: React.FC = () => {
   const {
@@ -63,6 +65,8 @@ export const BookingManager: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | 'confirmed' | 'checked-in' | 'cancelled'>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
+  const [cancellingBooking, setCancellingBooking] = useState<TableBooking | null>(null);
+  const [isClearAllOpen, setIsClearAllOpen] = useState(false);
 
   // Reset page on search or status change
   React.useEffect(() => {
@@ -133,8 +137,6 @@ export const BookingManager: React.FC = () => {
     setIsAddModalOpen(false);
     closeNewBookingModal();
   };
-
-  useEscapeKey(isModalOpen, handleCloseModal);
 
   // Sync when opened externally via global footer CTA
   React.useEffect(() => {
@@ -220,11 +222,21 @@ export const BookingManager: React.FC = () => {
   };
 
   const handleCancel = (booking: TableBooking) => {
-    if (confirm(`Cancel reservation for ${booking.customerName}?`)) {
-      cancelBooking(booking.id);
-      setSuccessMessage(`Reservation #${booking.id.slice(-4)} cancelled.`);
-      setTimeout(() => setSuccessMessage(null), 3000);
-    }
+    setCancellingBooking(booking);
+  };
+
+  const confirmCancelBooking = () => {
+    if (!cancellingBooking) return;
+    cancelBooking(cancellingBooking.id);
+    setSuccessMessage(`Reservation #${cancellingBooking.id.slice(-4)} cancelled.`);
+    setTimeout(() => setSuccessMessage(null), 3000);
+    setCancellingBooking(null);
+  };
+
+  const confirmClearAllBookings = () => {
+    clearAllBookings();
+    setSuccessMessage('All booking records have been cleared.');
+    setTimeout(() => setSuccessMessage(null), 3000);
   };
 
   return (
@@ -244,17 +256,11 @@ export const BookingManager: React.FC = () => {
           {bookings.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                if (confirm('Clear all advance booking records? This will leave your booking schedule completely empty and clean for live reservations.')) {
-                  clearAllBookings();
-                  setSuccessMessage('All booking records have been cleared.');
-                  setTimeout(() => setSuccessMessage(null), 3000);
-                }
-              }}
-              className="min-h-[44px] px-3.5 rounded-[8px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#FF3D00] text-[12px] font-normal transition-colors border border-[#B9BBC6] flex items-center gap-1.5 shrink-0"
+              onClick={() => setIsClearAllOpen(true)}
+              className="min-h-[44px] px-3.5 rounded-[8px] bg-[#FFFFFF] hover:bg-[#FFF1F0] text-[#CF1322] text-[13px] font-medium transition-colors border border-[#B9BBC6] flex items-center gap-1.5 shrink-0"
               title="Clear all reservations from ledger"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
               <span>Clear All</span>
             </button>
           )}
@@ -262,55 +268,55 @@ export const BookingManager: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenModal}
-            className="min-h-[44px] px-4 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-[13px] font-normal transition-colors duration-150 border border-[rgba(66,87,138,0.15)] flex items-center gap-2 shrink-0"
+            className="min-h-[44px] px-4 rounded-[8px] bg-[#C44200] hover:bg-[#B84100] active:bg-[#9E3400] text-white text-[13px] font-medium transition-colors duration-150 border border-[rgba(66,87,138,0.15)] flex items-center gap-2 shrink-0"
           >
-            <Plus className="w-4 h-4" /> New Reservation
+            <Plus className="w-4 h-4" aria-hidden="true" /> New Reservation
           </button>
         </div>
       </div>
 
       {/* Notifications */}
       {successMessage && (
-        <div className="bg-[#D1F4D2] border border-[#0D9926]/30 rounded-[6px] p-3 text-xs font-semibold text-[#0D9926] flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-[#0D9926]" /> {successMessage}
+        <div className="bg-[#D1F4D2] border border-[#096B1A]/30 rounded-[6px] p-3 text-xs font-semibold text-[#096B1A] flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-[#096B1A] shrink-0" aria-hidden="true" /> {successMessage}
         </div>
       )}
       {errorMessage && (
-        <div className="bg-[rgba(255,61,0,0.10)] border border-[#FF3D00]/30 rounded-[6px] p-3 text-xs font-semibold text-[#FF3D00] flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-[#FF3D00]" /> {errorMessage}
+        <div className="bg-[#FFF1F0] border border-[#CF1322]/30 rounded-[6px] p-3 text-xs font-semibold text-[#CF1322] flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-[#CF1322] shrink-0" aria-hidden="true" /> {errorMessage}
         </div>
       )}
 
       {/* Booking Statistics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-6 space-y-1 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-5 sm:p-6 space-y-1 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
           <div className="text-xs text-[#60646C] font-semibold uppercase tracking-wider">
             Active Bookings
           </div>
-          <div className="text-2xl font-mono font-bold text-[#FF5900]">
+          <div className="text-2xl font-mono tabular-nums font-bold text-[#C44200]">
             {confirmedBookings.length}
           </div>
-          <div className="text-[11px] text-[#8B8D98]">Scheduled upcoming reservations</div>
+          <div className="text-[12px] text-[#60646C]">Scheduled upcoming reservations</div>
         </div>
 
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-6 space-y-1 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-5 sm:p-6 space-y-1 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
           <div className="text-xs text-[#60646C] font-semibold uppercase tracking-wider">
             Advance Deposits
           </div>
-          <div className="text-2xl font-mono font-bold text-[#0D9926]">
+          <div className="text-2xl font-mono tabular-nums font-bold text-[#096B1A]">
             {formatINR(totalDepositCollected)}
           </div>
-          <div className="text-[11px] text-[#8B8D98]">Collected for upcoming games</div>
+          <div className="text-[12px] text-[#60646C]">Collected for upcoming games</div>
         </div>
 
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-6 space-y-1 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-5 sm:p-6 space-y-1 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
           <div className="text-xs text-[#60646C] font-semibold uppercase tracking-wider">
             Total History
           </div>
-          <div className="text-2xl font-mono font-bold text-[#15191E]">
+          <div className="text-2xl font-mono tabular-nums font-bold text-[#15191E]">
             {bookings.length}
           </div>
-          <div className="text-[11px] text-[#8B8D98]">Recorded booking records</div>
+          <div className="text-[12px] text-[#60646C]">Recorded booking records</div>
         </div>
       </div>
 
@@ -350,7 +356,7 @@ export const BookingManager: React.FC = () => {
         </div>
 
         {/* Ledger Filter & Search Bar */}
-        <div className="px-4 sm:px-6 py-3 bg-[#F8F9FA] border-b border-[#B9BBC6] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-3 bg-[#F3F3F7] border-b border-[#B9BBC6] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="relative flex-1 max-w-sm">
             <Search className="w-4 h-4 text-[#60646C] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
@@ -361,7 +367,7 @@ export const BookingManager: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search customer, phone, table..."
               aria-label="Search reservations by customer, phone, or table"
-              className="w-full min-h-[44px] pl-9 pr-11 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[13px] text-[#15191E] outline-none focus:border-[#006EF5] placeholder:text-[#60646C]"
+              className="tcn-input pl-9 pr-11"
             />
             {searchQuery && (
               <button
@@ -370,19 +376,19 @@ export const BookingManager: React.FC = () => {
                 aria-label="Clear booking search"
                 className="absolute right-0 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-xs text-[#60646C] hover:text-[#15191E]"
               >
-                ✕
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
           </div>
 
           {/* Status Filter Buttons */}
-          <div className="flex flex-wrap gap-1.5 text-[12px]">
+          <div className="flex flex-wrap gap-2 text-[12px]">
             <button
               type="button"
               onClick={() => setStatusFilter('all')}
               className={`min-h-[44px] px-3 py-1.5 rounded-[6px] border transition-colors whitespace-nowrap ${
                 statusFilter === 'all'
-                  ? 'bg-[#FF5900] border-[#FF5900] text-white font-medium'
+                  ? 'bg-[#C44200] border-[#C44200] text-white font-medium'
                   : 'bg-[#FFFFFF] border-[#B9BBC6] text-[#60646C] hover:text-[#15191E]'
               }`}
             >
@@ -393,7 +399,7 @@ export const BookingManager: React.FC = () => {
               onClick={() => setStatusFilter('confirmed')}
               className={`min-h-[44px] px-3 py-1.5 rounded-[6px] border transition-colors whitespace-nowrap ${
                 statusFilter === 'confirmed'
-                  ? 'bg-[#006EF5] border-[#006EF5] text-white font-medium'
+                  ? 'bg-[#0052CC] border-[#0052CC] text-white font-medium'
                   : 'bg-[#FFFFFF] border-[#B9BBC6] text-[#60646C] hover:text-[#15191E]'
               }`}
             >
@@ -404,7 +410,7 @@ export const BookingManager: React.FC = () => {
               onClick={() => setStatusFilter('checked-in')}
               className={`min-h-[44px] px-3 py-1.5 rounded-[6px] border transition-colors whitespace-nowrap ${
                 statusFilter === 'checked-in'
-                  ? 'bg-[#0D9926] border-[#0D9926] text-white font-medium'
+                  ? 'bg-[#096B1A] border-[#096B1A] text-white font-medium'
                   : 'bg-[#FFFFFF] border-[#B9BBC6] text-[#60646C] hover:text-[#15191E]'
               }`}
             >
@@ -425,13 +431,13 @@ export const BookingManager: React.FC = () => {
         </div>
 
         {bookings.length === 0 ? (
-          <div className="p-12 text-center text-[#8B8D98]">
-            <Calendar className="w-8 h-8 mx-auto mb-2 opacity-40 text-[#60646C]" />
-            <p className="text-[13px] font-medium">No advance bookings recorded yet.</p>
+          <div className="p-12 text-center text-[#60646C]">
+            <Calendar className="w-8 h-8 mx-auto mb-2 opacity-60 text-[#60646C]" aria-hidden="true" />
+            <p className="text-[13px] font-medium text-[#15191E]">No advance bookings recorded yet.</p>
           </div>
         ) : filteredBookings.length === 0 ? (
-          <div className="p-12 text-center text-[#8B8D98] space-y-2">
-            <Search className="w-8 h-8 mx-auto opacity-40 text-[#60646C]" />
+          <div className="p-12 text-center text-[#60646C] space-y-2">
+            <Search className="w-8 h-8 mx-auto opacity-60 text-[#60646C]" aria-hidden="true" />
             <p className="text-[13px] font-medium text-[#15191E]">No reservations match your search or filter.</p>
             <button
               type="button"
@@ -439,7 +445,7 @@ export const BookingManager: React.FC = () => {
                 setSearchQuery('');
                 setStatusFilter('all');
               }}
-              className="min-h-[44px] px-4 text-[12px] text-[#006EF5] hover:underline font-medium"
+              className="min-h-[44px] px-4 text-[13px] text-[#0052CC] hover:underline font-medium"
             >
               Clear filters
             </button>
@@ -451,16 +457,16 @@ export const BookingManager: React.FC = () => {
               {paginatedBookings.map((booking) => (
                 <div key={booking.id} className="p-4 space-y-2.5 text-[13px]">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
+                    <div className="min-w-0">
                       <div className="font-medium text-[#000000] flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-[#FF5900]" />
-                        <span>{booking.customerName}</span>
+                        <User className="w-3.5 h-3.5 text-[#FF5900] shrink-0" aria-hidden="true" />
+                        <span className="truncate">{booking.customerName}</span>
                       </div>
-                      <div className="text-[12px] text-[#60646C] font-mono flex items-center gap-1 mt-0.5">
-                        <Phone className="w-3 h-3 text-[#8B8D98]" /> {booking.customerPhone}
+                      <div className="text-[12px] text-[#60646C] font-mono tabular-nums flex items-center gap-1 mt-0.5">
+                        <Phone className="w-3 h-3 text-[#60646C] shrink-0" aria-hidden="true" /> {booking.customerPhone}
                       </div>
                     </div>
-                    <div>
+                    <div className="shrink-0">
                       {booking.status === 'confirmed' && <Badge variant="blue" dot size="sm">Confirmed</Badge>}
                       {booking.status === 'checked-in' && <Badge variant="emerald" dot size="sm">Checked In</Badge>}
                       {booking.status === 'cancelled' && <Badge variant="slate" size="sm">Cancelled</Badge>}
@@ -469,14 +475,14 @@ export const BookingManager: React.FC = () => {
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#60646C]">
                     <span className="font-medium text-[#15191E]">{booking.tableName}</span>
-                    <span className="font-mono">{booking.bookingDate} · {booking.startTime}</span>
+                    <span className="font-mono tabular-nums">{booking.bookingDate} · {booking.startTime}</span>
                   </div>
 
                   <div className="flex items-center justify-between text-[12px]">
                     <span className="text-[#60646C]">
                       {booking.durationMinutes} mins ({booking.playersCount} players)
                     </span>
-                    <span className="font-mono font-medium text-[#0D9926]">
+                    <span className="font-mono tabular-nums font-medium text-[#096B1A]">
                       Deposit: {formatINR(booking.advanceDeposit)}
                     </span>
                   </div>
@@ -486,17 +492,17 @@ export const BookingManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleCheckIn(booking)}
-                        className="flex-1 min-h-[44px] px-3 rounded-[6px] bg-[#D1F4D2] hover:bg-[#0D9926]/20 text-[#0D9926] font-medium text-[12px] flex items-center justify-center gap-1.5 transition-colors"
+                        className="flex-1 min-h-[44px] px-3 rounded-[6px] bg-[#D1F4D2] hover:bg-[#096B1A]/20 text-[#096B1A] font-medium text-[12px] flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                       >
-                        <Play className="w-3.5 h-3.5 fill-current" /> Check-In
+                        <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" /> Check-In
                       </button>
                       <button
                         type="button"
                         onClick={() => handleCancel(booking)}
-                        className="min-w-[44px] min-h-[44px] px-3 rounded-[6px] border border-[#FFCCC7] bg-[#FFF1F0] hover:bg-[#FF3D00] hover:text-white text-[#FF3D00] text-[12px] flex items-center justify-center gap-1 transition-colors"
+                        className="min-w-[44px] min-h-[44px] px-3 rounded-[6px] border border-[#FFCCC7] bg-[#FFF1F0] hover:bg-[#CF1322] hover:text-white text-[#CF1322] text-[12px] font-medium flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
                         title="Cancel Reservation"
                       >
-                        <XCircle className="w-4 h-4" />
+                        <XCircle className="w-4 h-4" aria-hidden="true" />
                         <span>Cancel</span>
                       </button>
                     </div>
@@ -527,29 +533,29 @@ export const BookingManager: React.FC = () => {
                     >
                       <td className="px-6 py-4">
                         <div className="font-medium text-[#000000] flex items-center gap-1.5">
-                          <User className="w-3.5 h-3.5 text-[#FF5900]" />
+                          <User className="w-3.5 h-3.5 text-[#FF5900] shrink-0" aria-hidden="true" />
                           {booking.customerName}
                         </div>
-                        <div className="text-[12px] text-[#60646C] font-mono flex items-center gap-1 mt-0.5">
-                          <Phone className="w-3 h-3 text-[#8B8D98]" /> {booking.customerPhone}
+                        <div className="text-[12px] text-[#60646C] font-mono tabular-nums flex items-center gap-1 mt-0.5">
+                          <Phone className="w-3 h-3 text-[#60646C] shrink-0" aria-hidden="true" /> {booking.customerPhone}
                         </div>
                       </td>
                       <td className="px-6 py-4 font-medium text-[#15191E]">
                         {booking.tableName}
                       </td>
                       <td className="px-6 py-4">
-                        <div className="font-medium text-[#15191E]">{booking.bookingDate}</div>
-                        <div className="text-[12px] text-[#60646C] font-mono flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-[#FF5900]" /> {booking.startTime}
+                        <div className="font-medium text-[#15191E] font-mono tabular-nums">{booking.bookingDate}</div>
+                        <div className="text-[12px] text-[#60646C] font-mono tabular-nums flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-[#FF5900]" aria-hidden="true" /> {booking.startTime}
                         </div>
                       </td>
                       <td className="px-6 py-4 text-[#60646C]">
                         {booking.durationMinutes} mins ({booking.playersCount} players)
                       </td>
-                      <td className="px-6 py-4 font-mono font-medium text-[#0D9926]">
+                      <td className="px-6 py-4 font-mono tabular-nums font-medium text-[#096B1A] whitespace-nowrap">
                         {formatINR(booking.advanceDeposit)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 whitespace-nowrap">
                         {booking.status === 'confirmed' && (
                           <Badge variant="blue" dot size="sm">Confirmed</Badge>
                         )}
@@ -560,23 +566,24 @@ export const BookingManager: React.FC = () => {
                           <Badge variant="slate" size="sm">Cancelled</Badge>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
                         {booking.status === 'confirmed' && (
                           <div className="flex items-center justify-end gap-2">
                             <button
                               type="button"
                               onClick={() => handleCheckIn(booking)}
-                              className="min-h-[44px] px-3.5 rounded-[6px] bg-[#D1F4D2] hover:bg-[#0D9926]/20 text-[#0D9926] font-medium text-[12px] flex items-center gap-1.5 transition-colors"
+                              className="min-h-[44px] px-3.5 rounded-[6px] bg-[#D1F4D2] hover:bg-[#096B1A]/20 text-[#096B1A] font-medium text-[12px] flex items-center gap-1.5 transition-colors whitespace-nowrap"
                             >
-                              <Play className="w-3.5 h-3.5 fill-current" /> Check-In
+                              <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" /> Check-In
                             </button>
                             <button
                               type="button"
                               onClick={() => handleCancel(booking)}
-                              className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[rgba(255,61,0,0.12)] text-[#FF3D00] flex items-center justify-center transition-colors"
+                              aria-label={`Cancel reservation for ${booking.customerName}`}
+                              className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#FFF1F0] text-[#CF1322] flex items-center justify-center transition-colors"
                               title="Cancel Reservation"
                             >
-                              <XCircle className="w-4 h-4" />
+                              <XCircle className="w-4 h-4" aria-hidden="true" />
                             </button>
                           </div>
                         )}
@@ -642,175 +649,172 @@ export const BookingManager: React.FC = () => {
       </div>
 
       {/* New Reservation Modal */}
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-[1300] bg-[#15191E]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') handleCloseModal();
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="booking-modal-heading"
-            className="w-full max-w-lg bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] shadow-[0px_14px_36px_rgba(21,25,30,0.22)] overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90vh] tcn-reveal"
-          >
-            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#B9BBC6] flex items-center justify-between shrink-0">
-              <h3 id="booking-modal-heading" className="text-[16px] font-medium text-[#000000]">
-                New Table Reservation
-              </h3>
-              <button
-                type="button"
-                onClick={handleCloseModal}
-                aria-label="Close new reservation dialog"
-                className="min-w-[44px] min-h-[44px] rounded-[8px] [@media(hover:hover)]:hover:bg-[#15191E]/[0.08] text-[#60646C] inline-flex items-center justify-center transition-colors"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateBooking} className="p-4 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1">
-              {errorMessage && (
-                <div className="bg-[rgba(255,61,0,0.10)] border border-[#FF3D00]/30 text-[#FF3D00] p-3 rounded-[6px] font-semibold">
-                  {errorMessage}
-                </div>
-              )}
-
-              <CustomerAutoSuggestInput
-                customerName={customerName}
-                setCustomerName={setCustomerName}
-                customerPhone={customerPhone}
-                setCustomerPhone={setCustomerPhone}
-                selectedCustomer={selectedCustomer}
-                setSelectedCustomer={setSelectedCustomer}
-                onCustomerSelected={(cust) => {
-                  if (cust.notes && !notes) {
-                    setNotes(cust.notes);
-                  }
-                  if (cust.preferredGame) {
-                    const matchTable = tables.find((t) => t.type === cust.preferredGame);
-                    if (matchTable) setTableId(matchTable.id);
-                  }
-                }}
-              />
-
-              <div>
-                <label htmlFor="booking-target-table" className="block font-medium text-xs text-[#15191E] mb-1">
-                  Target Table
-                </label>
-                <select
-                  id="booking-target-table"
-                  value={tableId}
-                  onChange={(e) => setTableId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
-                >
-                  <option value="" disabled>Select a table</option>
-                  {tables.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.shortCode} - {t.name} ({t.type.toUpperCase()} · ₹{t.ratePerHour}/hr)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="booking-date" className="block font-medium text-xs text-[#15191E] mb-1">
-                    Booking Date
-                  </label>
-                  <input
-                    id="booking-date"
-                    type="date"
-                    required
-                    value={bookingDate}
-                    onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="booking-start-time" className="block font-medium text-xs text-[#15191E] mb-1">
-                    Start Time
-                  </label>
-                  <input
-                    id="booking-start-time"
-                    type="time"
-                    required
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono tabular-nums focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="booking-duration" className="block font-medium text-xs text-[#15191E] mb-1">
-                    Duration (Minutes)
-                  </label>
-                  <select
-                    id="booking-duration"
-                    value={durationMinutes}
-                    onChange={(e) => setDurationMinutes(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
-                  >
-                    <option value="" disabled>Select duration</option>
-                    <option value="30">30 Minutes</option>
-                    <option value="60">1 Hour (60 mins)</option>
-                    <option value="90">1.5 Hours (90 mins)</option>
-                    <option value="120">2 Hours (120 mins)</option>
-                    <option value="180">3 Hours (180 mins)</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="booking-advance-deposit" className="block font-medium text-xs text-[#15191E] mb-1">
-                    Advance Deposit (₹)
-                  </label>
-                  <input
-                    id="booking-advance-deposit"
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={advanceDeposit}
-                    onChange={(e) => setAdvanceDeposit(e.target.value)}
-                    placeholder="Enter the amount"
-                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono tabular-nums font-medium placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="booking-notes" className="block font-medium text-xs text-[#15191E] mb-1">
-                  Special Notes / Cues Request
-                </label>
-                <input
-                  id="booking-notes"
-                  type="text"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Enter your message"
-                  className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
-                />
-              </div>
-
-              <div className="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 border-t border-[#B9BBC6]">
-                <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  className="min-h-[44px] px-4 rounded-[6px] border border-[#15191E] text-[#15191E] font-normal hover:bg-[#15191E]/[0.08] transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="min-h-[44px] px-5 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white font-normal transition-colors border border-[rgba(66,87,138,0.15)] shadow-none"
-                >
-                  Confirm Reservation
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        title="New Table Reservation"
+        maxWidth="lg"
+        footer={
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 w-full">
+            <Button type="button" variant="secondary" size="md" onClick={handleCloseModal} className="w-full sm:w-auto">
+              Cancel
+            </Button>
+            <Button type="submit" form="new-booking-form" variant="primary" size="md" className="w-full sm:w-auto">
+              Confirm Reservation
+            </Button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <form id="new-booking-form" onSubmit={handleCreateBooking} className="space-y-4 text-xs">
+          {errorMessage && (
+            <div className="bg-[#FFF1F0] border border-[#CF1322]/30 text-[#CF1322] p-3 rounded-[6px] font-semibold">
+              {errorMessage}
+            </div>
+          )}
+
+          <CustomerAutoSuggestInput
+            customerName={customerName}
+            setCustomerName={setCustomerName}
+            customerPhone={customerPhone}
+            setCustomerPhone={setCustomerPhone}
+            selectedCustomer={selectedCustomer}
+            setSelectedCustomer={setSelectedCustomer}
+            onCustomerSelected={(cust) => {
+              if (cust.notes && !notes) {
+                setNotes(cust.notes);
+              }
+              if (cust.preferredGame) {
+                const matchTable = tables.find((t) => t.type === cust.preferredGame);
+                if (matchTable) setTableId(matchTable.id);
+              }
+            }}
+          />
+
+          <div>
+            <label htmlFor="booking-target-table" className="block font-medium text-xs text-[#15191E] mb-1">
+              Target Table
+            </label>
+            <select
+              id="booking-target-table"
+              value={tableId}
+              onChange={(e) => setTableId(e.target.value)}
+              className="tcn-input"
+            >
+              <option value="" disabled>Select a table</option>
+              {tables.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.shortCode} - {t.name} ({t.type.toUpperCase()} · ₹{t.ratePerHour}/hr)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="booking-date" className="block font-medium text-xs text-[#15191E] mb-1">
+                Booking Date
+              </label>
+              <input
+                id="booking-date"
+                type="date"
+                required
+                value={bookingDate}
+                onChange={(e) => setBookingDate(e.target.value)}
+                className="tcn-input"
+              />
+            </div>
+            <div>
+              <label htmlFor="booking-start-time" className="block font-medium text-xs text-[#15191E] mb-1">
+                Start Time
+              </label>
+              <input
+                id="booking-start-time"
+                type="time"
+                required
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+                className="tcn-input font-mono tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="booking-duration" className="block font-medium text-xs text-[#15191E] mb-1">
+                Duration (Minutes)
+              </label>
+              <select
+                id="booking-duration"
+                value={durationMinutes}
+                onChange={(e) => setDurationMinutes(e.target.value)}
+                className="tcn-input"
+              >
+                <option value="" disabled>Select duration</option>
+                <option value="30">30 Minutes</option>
+                <option value="60">1 Hour (60 mins)</option>
+                <option value="90">1.5 Hours (90 mins)</option>
+                <option value="120">2 Hours (120 mins)</option>
+                <option value="180">3 Hours (180 mins)</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="booking-advance-deposit" className="block font-medium text-xs text-[#15191E] mb-1">
+                Advance Deposit (₹)
+              </label>
+              <input
+                id="booking-advance-deposit"
+                type="number"
+                min={0}
+                step="any"
+                value={advanceDeposit}
+                onChange={(e) => setAdvanceDeposit(e.target.value)}
+                placeholder="Enter the amount"
+                className="tcn-input font-mono tabular-nums font-medium"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="booking-notes" className="block font-medium text-xs text-[#15191E] mb-1">
+              Special Notes / Cues Request
+            </label>
+            <input
+              id="booking-notes"
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Enter your message"
+              className="tcn-input"
+            />
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        isOpen={!!cancellingBooking}
+        onClose={() => setCancellingBooking(null)}
+        onConfirm={confirmCancelBooking}
+        title="Cancel Reservation"
+        message={
+          cancellingBooking
+            ? `Cancel reservation for ${cancellingBooking.customerName} on ${cancellingBooking.tableName} (${cancellingBooking.bookingDate} at ${cancellingBooking.startTime})?`
+            : ''
+        }
+        confirmLabel="Cancel Reservation"
+        cancelLabel="Keep Reservation"
+        variant="warning"
+      />
+
+      <ConfirmDialog
+        isOpen={isClearAllOpen}
+        onClose={() => setIsClearAllOpen(false)}
+        onConfirm={confirmClearAllBookings}
+        title="Clear All Advance Bookings"
+        message="This will remove every reservation record from the bookings ledger and cannot be undone."
+        confirmLabel="Clear All Bookings"
+        variant="danger"
+        requireTypedText="CLEAR"
+      />
     </div>
   );
 };
