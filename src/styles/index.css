@@ -203,35 +203,37 @@
   box-shadow: var(--tcn-shadow-focus);
 }
 
-/* Standardized interactive input surface (16px on <md prevents iOS zoom cleanly) */
-.tcn-input {
-  width: 100%;
-  min-height: 44px;
-  background-color: var(--tcn-bg-card);
-  border: 1px solid var(--tcn-border-default);
-  border-radius: var(--tcn-r-md);
-  padding: 0.5rem 0.75rem;
-  font-size: 16px;
-  line-height: 1.4;
-  color: var(--tcn-ink-primary);
-  transition: border-color var(--tcn-duration) var(--tcn-ease-standard),
-    box-shadow var(--tcn-duration) var(--tcn-ease-standard);
-}
-
-@media (min-width: 768px) {
+@layer components {
+  /* Standardized interactive input surface inside @layer components so Tailwind utilities (pl-9, pr-11, w-*) cleanly override defaults */
   .tcn-input {
-    font-size: 14px;
+    width: 100%;
+    min-height: 44px;
+    background-color: var(--tcn-bg-card);
+    border: 1px solid var(--tcn-border-default);
+    border-radius: var(--tcn-r-md);
+    padding: 0.5rem 0.75rem;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--tcn-ink-primary);
+    transition: border-color var(--tcn-duration) var(--tcn-ease-standard),
+      box-shadow var(--tcn-duration) var(--tcn-ease-standard);
   }
-}
 
-.tcn-input::placeholder {
-  color: var(--tcn-ink-secondary);
-}
+  @media (min-width: 768px) {
+    .tcn-input {
+      font-size: 14px;
+    }
+  }
 
-.tcn-input:focus {
-  outline: none;
-  border-color: var(--tcn-accent);
-  box-shadow: var(--tcn-shadow-focus);
+  .tcn-input::placeholder {
+    color: var(--tcn-ink-secondary);
+  }
+
+  .tcn-input:focus {
+    outline: none;
+    border-color: var(--tcn-accent);
+    box-shadow: var(--tcn-shadow-focus);
+  }
 }
 
 /* Compact landscape phones (<440px height): maximize viewport space cleanly */

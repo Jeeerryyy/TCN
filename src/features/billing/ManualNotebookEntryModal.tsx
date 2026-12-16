@@ -408,7 +408,7 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
 
           <label
             htmlFor="saveCrm"
-            className="relative flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-[8px] border border-[#B9BBC6]/70 bg-[#F3F3F7]/60 cursor-pointer focus-within:ring-2 focus-within:ring-[#FF5900]/40"
+            className="relative flex items-center gap-2.5 min-h-[46px] px-3 py-2 rounded-[8px] border border-[#B9BBC6]/70 bg-[#F3F3F7]/60 cursor-pointer focus-within:ring-2 focus-within:ring-[#FF5900]/40"
           >
             <input
               type="checkbox"
@@ -515,7 +515,7 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
               <span className="text-[12px] font-semibold text-[#000000] flex items-center gap-1.5">
                 <Grid className="w-4 h-4 text-[#C44200]" aria-hidden="true" /> Table &amp; Play Charges
               </span>
-              <label htmlFor="customRate" className="relative flex items-center gap-2 min-h-[44px] px-2.5 rounded-[6px] bg-[#F3F3F7] border border-[#B9BBC6] cursor-pointer focus-within:ring-2 focus-within:ring-[#FF5900]/40">
+              <label htmlFor="customRate" className="relative flex items-center gap-2 min-h-[46px] px-2.5 rounded-[6px] bg-[#F3F3F7] border border-[#B9BBC6] cursor-pointer focus-within:ring-2 focus-within:ring-[#FF5900]/40">
                 <input
                   type="checkbox"
                   id="customRate"

@@ -375,7 +375,7 @@ export const MenuCatalog: React.FC = () => {
           <div className="grid grid-cols-2 gap-2 pt-1">
             <label
               htmlFor="menu-catalog-available"
-              className={`min-h-[44px] px-3 rounded-[8px] border flex items-center gap-2.5 cursor-pointer text-xs font-medium select-none transition-colors focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
+              className={`relative min-h-[46px] px-3 rounded-[8px] border flex items-center gap-2.5 cursor-pointer text-xs font-medium select-none transition-colors focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
                 isAvailable ? 'bg-[#FFF5F0] border-[#FF5900]/40 text-[#15191E]' : 'bg-[#F3F3F7] border-[#B9BBC6] text-[#60646C]'
               }`}
             >
@@ -384,7 +384,7 @@ export const MenuCatalog: React.FC = () => {
                 type="checkbox"
                 checked={isAvailable}
                 onChange={(e) => setIsAvailable(e.target.checked)}
-                className="sr-only"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0"
               />
               <span
                 className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 ${
@@ -399,7 +399,7 @@ export const MenuCatalog: React.FC = () => {
 
             <label
               htmlFor="menu-catalog-veg"
-              className={`min-h-[44px] px-3 rounded-[8px] border flex items-center gap-2.5 cursor-pointer text-xs font-medium select-none transition-colors focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
+              className={`relative min-h-[46px] px-3 rounded-[8px] border flex items-center gap-2.5 cursor-pointer text-xs font-medium select-none transition-colors focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
                 isVegetarian ? 'bg-[#D1F4D2]/50 border-[#096B1A]/40 text-[#15191E]' : 'bg-[#F3F3F7] border-[#B9BBC6] text-[#60646C]'
               }`}
             >
@@ -408,7 +408,7 @@ export const MenuCatalog: React.FC = () => {
                 type="checkbox"
                 checked={isVegetarian}
                 onChange={(e) => setIsVegetarian(e.target.checked)}
-                className="sr-only"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0"
               />
               <span
                 className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 ${

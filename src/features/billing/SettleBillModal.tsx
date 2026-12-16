@@ -359,7 +359,7 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
               icon={<Check className="w-5 h-5 text-white" aria-hidden="true" />}
               className="w-full sm:w-auto font-bold text-sm bg-[#096B1A] [@media(hover:hover)]:hover:bg-[#075514] active:bg-[#054410] border-none shadow-tcn-sm"
             >
-              {isSettling ? 'Finalizing...' : `✓ Final Done — Generate Bill (${formatINR(finalTotal)})`}
+              {isSettling ? 'Finalizing...' : `Final Done — Generate Bill (${formatINR(finalTotal)})`}
             </Button>
           </div>
         </div>
