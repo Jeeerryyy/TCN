@@ -5,6 +5,7 @@ import { loadFromStorage, saveToStorage, clearBillsStorage } from '../utils/stor
 import { useTables } from './TableContext';
 import { useCafe } from './CafeContext';
 import { useCustomers } from './CustomerContext';
+import { useAuth } from './AuthContext';
 import { calculateElapsedSeconds, calculateSessionCharge } from '../utils/timer';
 import { formatTimeOnly } from '../utils/formatters';
 import { MEMBERSHIP_BENEFITS } from '../data/initialCustomers';
@@ -93,7 +94,7 @@ interface BillingContextType {
   updateBill: (
     billId: string,
     updates: UpdateBillInput,
-    options?: { changedBy?: string; reason?: string }
+    options?: { changedBy?: string; reason?: string; adminPin?: string }
   ) => Promise<{ success: boolean; bill?: Bill; queuedOffline?: boolean; error?: string }>;
   getPendingFolioForTable: (tableId: string) => {
     tableCharge: number;
@@ -120,6 +121,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const { tables, activeSessionsMap, endSession, bookings } = useTables();
   const { orders, markOrdersBilled } = useCafe();
   const { customers, deductWallet, updateCustomer, addCustomer } = useCustomers();
+  const { isAdmin, pins } = useAuth();
 
   // Helper to ensure customer phone numbers from bookings & CRM are synced to bills
   const reconcileBillsWithBookings = (rawBills: Bill[]): Bill[] => {
@@ -470,8 +472,11 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const updateBill = async (
     billId: string,
     updates: UpdateBillInput,
-    options?: { changedBy?: string; reason?: string }
+    options?: { changedBy?: string; reason?: string; adminPin?: string }
   ): Promise<{ success: boolean; bill?: Bill; queuedOffline?: boolean; error?: string }> => {
+    if (!isAdmin && options?.adminPin?.trim() !== pins.admin) {
+      return { success: false, error: 'Admin authorization PIN is required to edit a settled invoice.' };
+    }
     const targetBill = bills.find((b) => b.id === billId);
     if (!targetBill) {
       return { success: false, error: 'Saved bill not found in ledger.' };
@@ -867,6 +872,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const deleteBill = async (billId: string) => {
+    if (!isAdmin) return;
     setBills((prev) => {
       const next = prev.filter((b) => b.id !== billId);
       saveToStorage('bills', next);
@@ -879,9 +885,12 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     billId: string,
     newAmount: number,
     reason: string,
-    _adminPin: string,
+    adminPin: string,
     staffName: string
   ): Promise<{ success: boolean; error?: string }> => {
+    if (adminPin.trim() !== pins.admin) {
+      return { success: false, error: 'Invalid Admin authorization PIN.' };
+    }
     if (isNaN(newAmount) || newAmount < 0) {
       return { success: false, error: 'Amount must be a valid positive number' };
     }
@@ -926,9 +935,12 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const softDeleteBill = async (
     billId: string,
     reason: string,
-    _adminPin: string,
+    adminPin: string,
     staffName: string
   ): Promise<{ success: boolean; error?: string }> => {
+    if (adminPin.trim() !== pins.admin) {
+      return { success: false, error: 'Invalid Admin authorization PIN.' };
+    }
     const targetBill = bills.find((b) => b.id === billId);
     if (!targetBill) {
       return { success: false, error: 'Invoice not found' };
@@ -964,6 +976,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const clearAllBills = async () => {
+    if (!isAdmin) return;
     setBills([]);
     clearBillsStorage();
     saveToStorage('bills', []);

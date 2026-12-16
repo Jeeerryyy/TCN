@@ -153,7 +153,7 @@ export const TransactionHistory: React.FC = () => {
               <span>Sync</span>
             </button>
 
-            {bills.length > 0 && (
+            {isAdmin && bills.length > 0 && (
               <button
                 type="button"
                 onClick={() => {
@@ -161,7 +161,7 @@ export const TransactionHistory: React.FC = () => {
                     clearAllBills();
                   }
                 }}
-                className="min-h-[44px] px-3.5 bg-[#FFF1F0] border border-[#FFCCC7] hover:bg-[#FF4D4F] hover:text-[#FFFFFF] rounded-[8px] text-[13px] font-normal text-[#CF1322] inline-flex items-center gap-1.5 transition-colors"
+                className="min-h-[44px] px-3.5 bg-[#FFF1F0] border border-[#FFCCC7] hover:bg-[#FF4D4F] hover:text-[#FFFFFF] rounded-[8px] text-[13px] font-normal text-[#CF1322] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                 title="Clear all invoices from register"
               >
                 <Trash2 className="w-3.5 h-3.5" />

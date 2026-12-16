@@ -81,8 +81,9 @@ export const EditBillModal: React.FC<EditBillModalProps> = ({
   onSaved,
 }) => {
   const { updateBill } = useBilling();
-  const { currentUser } = useAuth();
+  const { currentUser, isAdmin } = useAuth();
   const { addToast } = useToast();
+  const [adminPin, setAdminPin] = useState('');
 
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -184,6 +185,7 @@ export const EditBillModal: React.FC<EditBillModalProps> = ({
     setStatus(bill.status || 'settled');
     setNotes(bill.notes || '');
     setEditReason('');
+    setAdminPin('');
     setError(null);
   }, [bill, isOpen]);
 
@@ -398,6 +400,7 @@ export const EditBillModal: React.FC<EditBillModalProps> = ({
       {
         changedBy: currentUser?.name || settledByStaff.trim() || 'Manager',
         reason: editReason.trim() || 'Invoice updated',
+        adminPin: adminPin.trim() || undefined,
       }
     );
     setIsSaving(false);
@@ -993,6 +996,25 @@ export const EditBillModal: React.FC<EditBillModalProps> = ({
                 </span>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Staff must provide live Admin PIN authorization to modify settled bills */}
+        {!isAdmin && (
+          <div className="bg-[#FFF4ED] border border-[#FF5900]/30 rounded-[8px] p-3.5 space-y-2">
+            <label htmlFor="edit-bill-admin-pin" className="block text-xs font-semibold text-[#15191E]">
+              Admin Authorization PIN Required <span className="text-[#CF1322]">*</span>
+            </label>
+            <input
+              id="edit-bill-admin-pin"
+              type="password"
+              maxLength={4}
+              required
+              value={adminPin}
+              onChange={(e) => setAdminPin(e.target.value.replace(/\D/g, ''))}
+              placeholder="Enter 4-digit Admin PIN"
+              className="w-full min-h-[44px] px-3 text-center tracking-[0.4em] font-mono font-semibold text-sm bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[#15191E]"
+            />
           </div>
         )}
 
