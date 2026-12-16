@@ -113,14 +113,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!targetUser) return false;
 
     if (role === 'admin') {
-      if (trimmed === targetUser.pin || trimmed.toLowerCase() === 'admin' || trimmed === 'admin123') {
+      if (trimmed === targetUser.pin) {
         setCurrentUser(targetUser);
         return true;
       }
       setAuthError('Invalid Admin credentials or PIN.');
       return false;
     } else {
-      if (trimmed === targetUser.pin || trimmed.toLowerCase() === 'staff') {
+      if (trimmed === targetUser.pin) {
         setCurrentUser(targetUser);
         return true;
       }

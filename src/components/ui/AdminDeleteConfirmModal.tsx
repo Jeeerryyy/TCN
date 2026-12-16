@@ -136,7 +136,7 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
             <span className="flex items-center gap-1.5">
               <KeyRound className="w-3.5 h-3.5 text-[#CF1322]" /> Admin Authorization PIN <span className="text-[#CF1322]">*</span>
             </span>
-            <span className="text-[10px] text-[#8B8D98] font-mono">Default: 8888</span>
+            <span className="text-[11px] text-[#60646C] font-medium">Admin Required</span>
           </label>
           <input
             type="password"

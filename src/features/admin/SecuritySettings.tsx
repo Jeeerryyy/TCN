@@ -168,14 +168,14 @@ export const SecuritySettings: React.FC = () => {
   const handleResetDefaults = () => {
     if (
       window.confirm(
-        'Are you sure you want to restore factory default PINs?\n\n• Admin PIN will reset to 8888\n• Staff PIN will reset to 1234'
+        'Are you sure you want to restore initial default terminal passcodes for Administrator and Floor Staff? Update them immediately afterward.'
       )
     ) {
       resetPinsToDefault();
       addToast({
         type: 'info',
-        title: 'Factory Defaults Restored',
-        message: 'Admin PIN is now 8888 and Staff PIN is now 1234.',
+        title: 'Initial Defaults Restored',
+        message: 'Terminal passcodes restored to initial setup defaults. Change both PINs immediately.',
       });
       setCurrentAdminPin('');
       setNewAdminPin('');
@@ -447,9 +447,7 @@ export const SecuritySettings: React.FC = () => {
           <div className="flex-1">
             <h3 className="text-[15px] font-semibold text-[#000000]">Emergency Reset to Factory Defaults</h3>
             <p className="text-[13px] text-[#60646C] mt-0.5">
-              If passcodes are forgotten or staff turnover occurs, this will revert Administrator to{' '}
-              <strong className="text-[#000000] font-mono">8888</strong> and Floor Staff to{' '}
-              <strong className="text-[#000000] font-mono">1234</strong>.
+              If passcodes are forgotten or staff turnover occurs, this restores initial setup passcodes for Administrator and Floor Staff. Rotate custom PINs immediately after reset.
             </p>
           </div>
           <Button
