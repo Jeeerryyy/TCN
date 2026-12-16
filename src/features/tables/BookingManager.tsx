@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useTables } from '../../context/TableContext';
 import { TableBooking } from '../../types/table.types';
-import { formatINR } from '../../utils/formatters';
+import { formatINR, getLocalDateString } from '../../utils/formatters';
 import {
   Calendar,
   Clock,
@@ -50,7 +50,7 @@ export const BookingManager: React.FC = () => {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState<KnownCustomerSummary | null>(null);
-  const [bookingDate, setBookingDate] = useState(new Date().toISOString().split('T')[0]);
+  const [bookingDate, setBookingDate] = useState(() => getLocalDateString());
   const [startTime, setStartTime] = useState('18:00');
   const [durationMinutes, setDurationMinutes] = useState('60');
   const [advanceDeposit, setAdvanceDeposit] = useState('');

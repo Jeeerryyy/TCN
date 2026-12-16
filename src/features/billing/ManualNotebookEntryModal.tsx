@@ -8,7 +8,7 @@ import { useCustomers } from '../../context/CustomerContext';
 import { useBilling, ManualBillInput } from '../../context/BillingContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { formatINR } from '../../utils/formatters';
+import { formatINR, getLocalDateString } from '../../utils/formatters';
 import { PaymentMethod } from '../../types/billing.types';
 import { Customer } from '../../types/customer.types';
 import {
@@ -44,7 +44,7 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
   const { success, warning } = useToast();
 
   // Date and Time State (Defaults to today and 1 hour ago)
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateString();
   const [entryDate, setEntryDate] = useState<string>(todayStr);
   const [startTime, setStartTime] = useState<string>('16:00');
   const [endTime, setEndTime] = useState<string>('17:30');

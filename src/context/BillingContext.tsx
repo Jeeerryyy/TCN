@@ -7,7 +7,7 @@ import { useCafe } from './CafeContext';
 import { useCustomers } from './CustomerContext';
 import { useAuth } from './AuthContext';
 import { calculateElapsedSeconds, calculateSessionCharge } from '../utils/timer';
-import { formatTimeOnly } from '../utils/formatters';
+import { formatTimeOnly, getLocalDateString } from '../utils/formatters';
 import { MEMBERSHIP_BENEFITS } from '../data/initialCustomers';
 import { dbService, mergeRemoteWithPending } from '../services/db';
 
@@ -427,7 +427,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         updateCustomer(cust.id, {
           totalVisits: cust.totalVisits + 1,
           totalSpent: cust.totalSpent + effectiveFinalTotal,
-          lastVisit: new Date().toISOString().split('T')[0],
+          lastVisit: getLocalDateString(),
           phone: finalCustomerPhone || cust.phone,
         });
       }
@@ -663,7 +663,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         updateCustomer(matchedCust.id, {
           totalVisits: (matchedCust.totalVisits || 1) + 1,
           totalSpent: (matchedCust.totalSpent || 0) + finalTotal,
-          lastVisit: new Date().toISOString().split('T')[0],
+          lastVisit: getLocalDateString(),
         });
       } else {
         const newCust = addCustomer({
@@ -674,7 +674,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         customerId = newCust.id;
         updateCustomer(newCust.id, {
           totalSpent: finalTotal,
-          lastVisit: new Date().toISOString().split('T')[0],
+          lastVisit: getLocalDateString(),
         });
       }
     }
@@ -748,7 +748,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
    * Records a manual / notebook backdated customer entry into the database & CRM
    */
   const addManualBill = (input: ManualBillInput): Bill => {
-    const rawDate = input.date || new Date().toISOString().split('T')[0];
+    const rawDate = input.date || getLocalDateString();
     const startTimeStr = input.startTime || '12:00';
     const endTimeStr = input.endTime || '13:00';
 

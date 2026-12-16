@@ -7,7 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { useTables } from '../../context/TableContext';
 import { useCafe } from '../../context/CafeContext';
 import { calculateElapsedSeconds, calculateSessionCharge } from '../../utils/timer';
-import { formatDurationHMS, formatINR, formatTimeOnly } from '../../utils/formatters';
+import { formatDurationHMS, formatINR, formatTimeOnly, getLocalDateString } from '../../utils/formatters';
 import { Play, Pause, ArrowRightLeft, Utensils, User, AlertCircle, Phone, FileCheck, Trash2 } from 'lucide-react';
 import { TableCafeItemsModal } from './TableCafeItemsModal';
 import { AdminDeleteConfirmModal } from '../../components/ui/AdminDeleteConfirmModal';
@@ -62,7 +62,7 @@ export const TableCard: React.FC<TableCardProps> = ({
   }
 
   // Active confirmed booking for today
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = getLocalDateString();
   const activeBooking = bookings.find(
     (b) => b.tableId === table.id && b.status === 'confirmed' && b.bookingDate === todayStr
   );

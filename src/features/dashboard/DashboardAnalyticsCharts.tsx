@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Bill } from '../../types/billing.types';
 import { TableSession } from '../../types/table.types';
 import { CafeOrder } from '../../types/cafe.types';
-import { formatINR } from '../../utils/formatters';
+import { formatINR, getLocalDateString } from '../../utils/formatters';
 import {
   AreaChart,
   Area,
@@ -48,10 +48,10 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
   const [customStart, setCustomStart] = useState<string>(() => {
     const d = new Date();
     d.setDate(d.getDate() - 7);
-    return d.toISOString().split('T')[0];
+    return getLocalDateString(d);
   });
   const [customEnd, setCustomEnd] = useState<string>(() => {
-    return new Date().toISOString().split('T')[0];
+    return getLocalDateString();
   });
 
   // Calculate start & end bounds based on active filter
@@ -103,7 +103,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
     // Generate date buckets
     const cur = new Date(startDate);
     while (cur <= endDate) {
-      const dateKey = cur.toISOString().split('T')[0];
+      const dateKey = getLocalDateString(cur);
       const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const label = `${cur.getDate()} ${monthNames[cur.getMonth()]}`;
       map[dateKey] = { date: dateKey, label, revenue: 0, billsCount: 0 };
@@ -111,7 +111,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
     }
 
     filteredBills.forEach((b) => {
-      const dateKey = (b.settledAt || b.createdAt).split('T')[0];
+      const dateKey = getLocalDateString(b.settledAt || b.createdAt);
       if (map[dateKey]) {
         map[dateKey].revenue += b.finalTotal;
         map[dateKey].billsCount += 1;

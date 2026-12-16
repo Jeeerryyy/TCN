@@ -7,6 +7,7 @@ import { Bill } from '../types/billing.types';
 import { CafeOrder, MenuItem } from '../types/cafe.types';
 import { INITIAL_TABLES } from '../data/initialTables';
 import { logger } from '../utils/logger';
+import { getLocalDateString } from '../utils/formatters';
 
 export type SyncAction = 'INSERT' | 'UPDATE' | 'DELETE';
 export type SyncStatus = 'connected' | 'syncing' | 'offline' | 'error';
@@ -384,7 +385,7 @@ function mapRowToBooking(row: Record<string, any>): TableBooking {
     tableName: String(row.table_name || ''),
     customerName: String(row.customer_name || ''),
     customerPhone: String(row.customer_phone || ''),
-    bookingDate: String(row.booking_date || new Date().toISOString().split('T')[0]),
+    bookingDate: String(row.booking_date || getLocalDateString()),
     startTime: String(row.start_time || '18:00'),
     durationMinutes: Number(row.duration_minutes) || 60,
     advanceDeposit: Number(row.advance_deposit) || 0,
@@ -406,8 +407,8 @@ function mapRowToCustomer(row: Record<string, any>): Customer {
     totalVisits: Number(row.total_visits) || 1,
     totalSpent: Number(row.total_spent) || 0,
     preferredGame: (row.preferred_game as any) || 'both',
-    memberSince: row.created_at ? String(row.created_at).split('T')[0] : new Date().toISOString().split('T')[0],
-    lastVisit: row.created_at ? String(row.created_at).split('T')[0] : new Date().toISOString().split('T')[0],
+    memberSince: row.created_at ? getLocalDateString(String(row.created_at)) : getLocalDateString(),
+    lastVisit: row.created_at ? getLocalDateString(String(row.created_at)) : getLocalDateString(),
     notes: row.notes ? String(row.notes) : undefined,
   };
 }

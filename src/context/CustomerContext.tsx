@@ -4,6 +4,7 @@ import { INITIAL_CUSTOMERS } from '../data/initialCustomers';
 import { loadFromStorage, saveToStorage, clearCustomersStorage } from '../utils/storage';
 import { dbService, mergeRemoteWithPending } from '../services/db';
 import { useAuth } from './AuthContext';
+import { getLocalDateString } from '../utils/formatters';
 
 interface AddCustomerInput {
   name: string;
@@ -148,8 +149,8 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       totalVisits: 1,
       totalSpent: 0,
       preferredGame: input.preferredGame || 'both',
-      memberSince: new Date().toISOString().split('T')[0],
-      lastVisit: new Date().toISOString().split('T')[0],
+      memberSince: getLocalDateString(),
+      lastVisit: getLocalDateString(),
       notes: input.notes,
     };
 

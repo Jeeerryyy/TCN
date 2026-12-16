@@ -4,7 +4,7 @@
  */
 
 import { TableBooking } from '../types/table.types';
-import { formatINR } from './formatters';
+import { formatINR, getLocalDateString } from './formatters';
 
 function escapeCsvField(value: string | number | undefined | null): string {
   if (value === undefined || value === null) return '""';
@@ -127,7 +127,7 @@ export function exportBookingsToCSV(bookings: TableBooking[]): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.setAttribute('href', url);
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalDateString();
   link.setAttribute('download', `TCN_Bookings_Audit_${today}.csv`);
   document.body.appendChild(link);
   link.click();
