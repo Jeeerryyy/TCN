@@ -258,7 +258,7 @@ export const ReceiptSettings: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <label
                   htmlFor="rcpt-toggle-time"
-                  className={`flex items-center gap-3 p-3 min-h-[48px] rounded-[8px] border cursor-pointer transition-colors select-none focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
+                  className={`relative flex items-center gap-3 p-3 min-h-[48px] rounded-[8px] border cursor-pointer transition-colors select-none focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
                     config.showStartEndTime
                       ? 'bg-[#FFF5F0] border-[#FF5900]/40'
                       : 'bg-[#F3F3F7]/70 border-[#B9BBC6] hover:bg-[#F3F3F7]'
@@ -269,7 +269,7 @@ export const ReceiptSettings: React.FC = () => {
                     type="checkbox"
                     checked={config.showStartEndTime}
                     onChange={(e) => handleChange('showStartEndTime', e.target.checked)}
-                    className="sr-only"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0"
                   />
                   <span
                     className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 ${
@@ -289,7 +289,7 @@ export const ReceiptSettings: React.FC = () => {
 
                 <label
                   htmlFor="rcpt-toggle-cashier"
-                  className={`flex items-center gap-3 p-3 min-h-[48px] rounded-[8px] border cursor-pointer transition-colors select-none focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
+                  className={`relative flex items-center gap-3 p-3 min-h-[48px] rounded-[8px] border cursor-pointer transition-colors select-none focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
                     config.showCashier
                       ? 'bg-[#FFF5F0] border-[#FF5900]/40'
                       : 'bg-[#F3F3F7]/70 border-[#B9BBC6] hover:bg-[#F3F3F7]'
@@ -300,7 +300,7 @@ export const ReceiptSettings: React.FC = () => {
                     type="checkbox"
                     checked={config.showCashier}
                     onChange={(e) => handleChange('showCashier', e.target.checked)}
-                    className="sr-only"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0"
                   />
                   <span
                     className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 ${
@@ -320,7 +320,7 @@ export const ReceiptSettings: React.FC = () => {
 
                 <label
                   htmlFor="rcpt-toggle-pay"
-                  className={`flex items-center gap-3 p-3 min-h-[48px] rounded-[8px] border cursor-pointer transition-colors select-none focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
+                  className={`relative flex items-center gap-3 p-3 min-h-[48px] rounded-[8px] border cursor-pointer transition-colors select-none focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
                     config.showPaymentMode
                       ? 'bg-[#FFF5F0] border-[#FF5900]/40'
                       : 'bg-[#F3F3F7]/70 border-[#B9BBC6] hover:bg-[#F3F3F7]'
@@ -331,7 +331,7 @@ export const ReceiptSettings: React.FC = () => {
                     type="checkbox"
                     checked={config.showPaymentMode}
                     onChange={(e) => handleChange('showPaymentMode', e.target.checked)}
-                    className="sr-only"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0"
                   />
                   <span
                     className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 ${
@@ -351,7 +351,7 @@ export const ReceiptSettings: React.FC = () => {
 
                 <label
                   htmlFor="rcpt-toggle-cust"
-                  className={`flex items-center gap-3 p-3 min-h-[48px] rounded-[8px] border cursor-pointer transition-colors select-none focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
+                  className={`relative flex items-center gap-3 p-3 min-h-[48px] rounded-[8px] border cursor-pointer transition-colors select-none focus-within:ring-2 focus-within:ring-[#FF5900]/40 ${
                     config.showCustomerName
                       ? 'bg-[#FFF5F0] border-[#FF5900]/40'
                       : 'bg-[#F3F3F7]/70 border-[#B9BBC6] hover:bg-[#F3F3F7]'
@@ -362,7 +362,7 @@ export const ReceiptSettings: React.FC = () => {
                     type="checkbox"
                     checked={config.showCustomerName}
                     onChange={(e) => handleChange('showCustomerName', e.target.checked)}
-                    className="sr-only"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0"
                   />
                   <span
                     className={`w-5 h-5 rounded-[4px] border flex items-center justify-center shrink-0 ${
@@ -564,7 +564,7 @@ export const ReceiptSettings: React.FC = () => {
             <div className="text-center text-[9.5px] text-[#555555] space-y-0.5 pt-0.5">
               {config.footerMessage1 && <div>{config.footerMessage1}</div>}
               {config.footerMessage2 && (
-                <div className="text-[9px] text-[#777777]">{config.footerMessage2}</div>
+                <div className="text-[10px] text-[#60646C]">{config.footerMessage2}</div>
               )}
             </div>
           </div>

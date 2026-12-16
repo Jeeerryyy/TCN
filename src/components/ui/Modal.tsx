@@ -134,7 +134,10 @@ export const Modal: React.FC<ModalProps> = ({
         </div>
 
         {/* Scrollable Content Body */}
-        <div className={`p-4 sm:p-6 overflow-y-auto overflow-x-clip flex-1 bg-[#FFFFFF] ${footer ? '' : 'pb-[max(env(safe-area-inset-bottom,0px),1.25rem)] sm:pb-6'}`}>
+        <div
+          tabIndex={0}
+          className={`p-4 sm:p-6 overflow-y-auto overflow-x-clip flex-1 bg-[#FFFFFF] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FF5900]/40 ${footer ? '' : 'pb-[max(env(safe-area-inset-bottom,0px),1.25rem)] sm:pb-6'}`}
+        >
           {children}
         </div>
 

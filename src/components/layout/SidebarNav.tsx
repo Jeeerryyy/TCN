@@ -194,7 +194,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     <>
       <nav aria-label="Workspace Sections" className="p-2 sm:p-3 flex-1 min-h-0 space-y-2.5 overflow-y-auto">
         {/* Operations Section */}
-        <div className="space-y-1">
+        <div className="space-y-2">
           <div className={clsx('text-[12px] font-semibold uppercase tracking-[0.04em] text-[#60646C] px-3 mb-1', compactTablet && 'md:sr-only lg:not-sr-only')}>
             Operations
           </div>
@@ -203,7 +203,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
         {/* Management Section (Admin Only) */}
         {isAdmin && (
-          <div className="space-y-1 pt-2.5 border-t border-[#B9BBC6]/50">
+          <div className="space-y-2 pt-2.5 border-t border-[#B9BBC6]/50">
             <div className={clsx('text-[12px] font-semibold uppercase tracking-[0.04em] text-[#60646C] px-3 mb-1', compactTablet && 'md:sr-only lg:not-sr-only')}>
               Management
             </div>
@@ -213,7 +213,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
 
         {/* System Settings Section (Admin Only) */}
         {isAdmin && (
-          <div className="space-y-1 pt-2.5 border-t border-[#B9BBC6]/50">
+          <div className="space-y-2 pt-2.5 border-t border-[#B9BBC6]/50">
             <div className={clsx('text-[12px] font-semibold uppercase tracking-[0.04em] text-[#60646C] px-3 mb-1', compactTablet && 'md:sr-only lg:not-sr-only')}>
               Settings
             </div>

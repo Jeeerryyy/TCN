@@ -615,7 +615,7 @@ export const BookingManager: React.FC = () => {
                     setPageSize(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2 min-h-[44px] text-[12px] text-[#15191E] outline-none"
+                  className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2 min-h-[44px] text-[16px] md:text-[12px] text-[#15191E] outline-none"
                 >
                   <option value={25}>25</option>
                   <option value={50}>50</option>

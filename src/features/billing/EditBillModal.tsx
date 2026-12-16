@@ -960,7 +960,7 @@ export const EditBillModal: React.FC<EditBillModalProps> = ({
                           )
                         )
                       }
-                      className="min-h-[44px] px-2.5 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-[13px] text-[#15191E]"
+                      className="min-h-[44px] px-2.5 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-[16px] md:text-[13px] text-[#15191E]"
                     >
                       <option value="cash">Cash</option>
                       <option value="upi">UPI</option>
@@ -979,7 +979,7 @@ export const EditBillModal: React.FC<EditBillModalProps> = ({
                           prev.map((s, i) => (i === idx ? { ...s, amountStr: e.target.value } : s))
                         )
                       }
-                      className="flex-1 min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-[13px] font-mono tabular-nums text-[#15191E]"
+                      className="flex-1 min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-[16px] md:text-[13px] font-mono tabular-nums text-[#15191E]"
                     />
                     <button
                       type="button"

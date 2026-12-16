@@ -408,15 +408,29 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
 
           <label
             htmlFor="saveCrm"
-            className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-[8px] border border-[#B9BBC6]/70 bg-[#F3F3F7]/60 cursor-pointer"
+            className="relative flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-[8px] border border-[#B9BBC6]/70 bg-[#F3F3F7]/60 cursor-pointer focus-within:ring-2 focus-within:ring-[#FF5900]/40"
           >
             <input
               type="checkbox"
               id="saveCrm"
               checked={saveToCrm}
               onChange={(e) => setSaveToCrm(e.target.checked)}
-              className="w-5 h-5 accent-[#C44200] rounded shrink-0"
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0"
             />
+            <span
+              aria-hidden="true"
+              className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                saveToCrm
+                  ? 'bg-[#C44200] border-[#C44200] text-white'
+                  : 'bg-[#FFFFFF] border-[#60646C]'
+              }`}
+            >
+              {saveToCrm && (
+                <svg viewBox="0 0 12 10" className="w-3 h-3 fill-none stroke-current stroke-[2.2]">
+                  <polyline points="1.5 5.5 4.5 8.5 10.5 1.5" />
+                </svg>
+              )}
+            </span>
             <span className="text-[12px] text-[#15191E] leading-snug">
               Record this visit in CRM profile &amp; increment visit history
             </span>
@@ -501,14 +515,28 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
               <span className="text-[12px] font-semibold text-[#000000] flex items-center gap-1.5">
                 <Grid className="w-4 h-4 text-[#C44200]" aria-hidden="true" /> Table &amp; Play Charges
               </span>
-              <label htmlFor="customRate" className="flex items-center gap-2 min-h-[44px] px-2.5 rounded-[6px] bg-[#F3F3F7] border border-[#B9BBC6] cursor-pointer">
+              <label htmlFor="customRate" className="relative flex items-center gap-2 min-h-[44px] px-2.5 rounded-[6px] bg-[#F3F3F7] border border-[#B9BBC6] cursor-pointer focus-within:ring-2 focus-within:ring-[#FF5900]/40">
                 <input
                   type="checkbox"
                   id="customRate"
                   checked={isCustomRate}
                   onChange={(e) => setIsCustomRate(e.target.checked)}
-                  className="w-4 h-4 accent-[#C44200] rounded"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0"
                 />
+                <span
+                  aria-hidden="true"
+                  className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                    isCustomRate
+                      ? 'bg-[#C44200] border-[#C44200] text-white'
+                      : 'bg-[#FFFFFF] border-[#60646C]'
+                  }`}
+                >
+                  {isCustomRate && (
+                    <svg viewBox="0 0 12 10" className="w-2.5 h-2.5 fill-none stroke-current stroke-[2.2]">
+                      <polyline points="1.5 5.5 4.5 8.5 10.5 1.5" />
+                    </svg>
+                  )}
+                </span>
                 <span className="text-[12px] text-[#15191E] font-medium">Custom / Flat Amount</span>
               </label>
             </div>
@@ -623,10 +651,10 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
             ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div className="sm:col-span-2">
               <label htmlFor="manual-entry-discount-amt" className="block text-[12px] text-[#60646C] mb-1 font-medium">Discount (₹ &amp; Reason)</label>
-              <div className="flex gap-2">
+              <div className="grid grid-cols-[96px_1fr] gap-2">
                 <input
                   id="manual-entry-discount-amt"
                   type="number"
@@ -635,7 +663,7 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
                   placeholder="₹ 0"
                   value={discountAmount}
                   onChange={(e) => setDiscountAmount(e.target.value ? Number(e.target.value) : '')}
-                  className="tcn-input w-20 font-mono tabular-nums px-2.5"
+                  className="tcn-input font-mono tabular-nums px-2.5"
                 />
                 <input
                   id="manual-entry-discount-reason"
@@ -644,7 +672,7 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
                   placeholder="Reason (Optional)"
                   value={discountReason}
                   onChange={(e) => setDiscountReason(e.target.value)}
-                  className="tcn-input flex-1"
+                  className="tcn-input min-w-0"
                 />
               </div>
             </div>

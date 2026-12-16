@@ -245,7 +245,7 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
                     type="button"
                     onClick={() => setCategoryFilter(cat)}
                     aria-pressed={categoryFilter === cat}
-                    className={`min-h-[44px] px-3 text-[12px] rounded-[6px] border font-medium transition-colors whitespace-nowrap ${
+                    className={`min-h-[44px] min-w-[44px] px-3 text-[12px] rounded-[6px] border font-medium transition-colors whitespace-nowrap ${
                       categoryFilter === cat
                         ? 'bg-[#C44200] border-[#C44200] text-white font-semibold'
                         : 'bg-[#FFFFFF] border-[#B9BBC6] text-[#15191E] [@media(hover:hover)]:hover:bg-[#F3F3F7]'

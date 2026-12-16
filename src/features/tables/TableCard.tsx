@@ -111,7 +111,7 @@ export const TableCard: React.FC<TableCardProps> = ({
           : table.status === 'paused'
           ? 'bg-[#FFFFFF] border-[#FFA500] shadow-[0px_2px_10px_rgba(21,25,30,0.08)]'
           : table.status === 'maintenance'
-          ? 'bg-[#F3F3F7] border-[#B9BBC6] opacity-75'
+          ? 'bg-[#F3F3F7] border-[#B9BBC6]'
           : 'bg-[#FFFFFF] border-[#B9BBC6] shadow-[0px_2px_10px_rgba(21,25,30,0.08)] [@media(hover:hover)]:hover:border-[#15191E]'
       }`}
     >
