@@ -122,6 +122,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const { orders, markOrdersBilled } = useCafe();
   const { customers, deductWallet, updateCustomer, addCustomer } = useCustomers();
   const { isAdmin, pins, currentUser } = useAuth();
+  const inFlightSettlementsRef = useRef<Set<string>>(new Set());
   const bookingsRef = useRef(bookings);
   bookingsRef.current = bookings;
   const customersRef = useRef(customers);
@@ -319,6 +320,9 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const table = tables.find((t) => t.id === options.tableId);
     const session = activeSessionsMap[options.tableId];
     if (!table || !session) return null;
+    if (inFlightSettlementsRef.current.has(session.id)) return null;
+    inFlightSettlementsRef.current.add(session.id);
+    try {
 
     const folio = getPendingFolioForTable(options.tableId);
     if (!folio) return null;
@@ -339,6 +343,8 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const subtotal = effectiveTableCharge + effectiveCafeCharge;
     const discount = (options.customDiscountAmount || 0) + folio.tierDiscountAmount;
     const finalTotal = Math.max(0, subtotal - discount);
+    const effectiveFinalTotal =
+      options.finalTotalOverride !== undefined ? options.finalTotalOverride : finalTotal;
 
     const sessionEndTime = session.endTime || session.pausedAt || new Date().toISOString();
     const invoiceNumber = `TCN-${new Date().getFullYear()}-${(bills.length + 1045).toString()}`;
@@ -368,9 +374,9 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       })),
     ];
 
-    // Handle wallet deduction if selected
+    // Handle wallet deduction using effectiveFinalTotal (post-override)
     if (options.paymentMethod === 'wallet' && session.customerId) {
-      const ok = deductWallet(session.customerId, finalTotal, invoiceNumber);
+      const ok = deductWallet(session.customerId, effectiveFinalTotal, invoiceNumber);
       if (!ok) {
         alert('Insufficient wallet credit. Please select alternate payment method or top up.');
         return null;
@@ -385,9 +391,6 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       options.customerPhone !== undefined
         ? options.customerPhone.trim() || undefined
         : session.primaryCustomerPhone;
-
-    const effectiveFinalTotal =
-      options.finalTotalOverride !== undefined ? options.finalTotalOverride : finalTotal;
 
     const settledBill: Bill = {
       id: newBillId,
@@ -417,13 +420,13 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       auditLog: options.editAuditEntry ? [options.editAuditEntry] : undefined,
     };
 
-    // Update customer stats and phone if registered or new
+    // Update customer stats using effectiveFinalTotal
     if (session.customerId) {
-      const cust = customers.find((c) => c.id === session.customerId);
+      const cust = customersRef.current.find((c) => c.id === session.customerId);
       if (cust) {
         updateCustomer(cust.id, {
           totalVisits: cust.totalVisits + 1,
-          totalSpent: cust.totalSpent + finalTotal,
+          totalSpent: cust.totalSpent + effectiveFinalTotal,
           lastVisit: new Date().toISOString().split('T')[0],
           phone: finalCustomerPhone || cust.phone,
         });
@@ -454,6 +457,9 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     dbService.syncBill(settledBill);
 
     return settledBill;
+    } finally {
+      setTimeout(() => inFlightSettlementsRef.current.delete(session.id), 1500);
+    }
   };
 
   const updateBillDetails = async (

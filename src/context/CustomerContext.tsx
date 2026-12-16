@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Customer, WalletTransaction, MembershipTier } from '../types/customer.types';
 import { INITIAL_CUSTOMERS } from '../data/initialCustomers';
 import { loadFromStorage, saveToStorage, clearCustomersStorage } from '../utils/storage';
@@ -39,6 +39,8 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [customers, setCustomers] = useState<Customer[]>(() =>
     loadFromStorage('customers', INITIAL_CUSTOMERS)
   );
+  const customersRef = useRef<Customer[]>(customers);
+  customersRef.current = customers;
 
   const [walletTransactions, setWalletTransactions] = useState<WalletTransaction[]>(() =>
     loadFromStorage('wallet_txns', [])
@@ -157,6 +159,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const updateCustomer = (id: string, updates: Partial<Customer>) => {
+    customersRef.current = customersRef.current.map((c) => (c.id === id ? { ...c, ...updates } : c));
     setCustomers((prev) =>
       prev.map((c) => {
         if (c.id === id) {
@@ -171,11 +174,17 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const topUpWallet = (customerId: string, amount: number, notes?: string) => {
     if (amount <= 0) return;
+    const target = customersRef.current.find((c) => c.id === customerId);
+    if (!target) return;
+    const newBal = target.walletBalance + amount;
+    customersRef.current = customersRef.current.map((c) =>
+      c.id === customerId ? { ...c, walletBalance: newBal } : c
+    );
 
     setCustomers((prev) =>
       prev.map((c) => {
         if (c.id === customerId) {
-          const newBal = c.walletBalance + amount;
+          const nextBal = c.walletBalance + amount;
           const txn: WalletTransaction = {
             id: `wtx_${Date.now()}`,
             customerId,
@@ -183,10 +192,10 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             amount,
             description: notes || 'Prepaid Wallet Recharge',
             timestamp: new Date().toISOString(),
-            balanceAfter: newBal,
+            balanceAfter: nextBal,
           };
           setWalletTransactions((txns) => [txn, ...txns]);
-          const updated = { ...c, walletBalance: newBal };
+          const updated = { ...c, walletBalance: nextBal };
           dbService.syncCustomer(updated);
           return updated;
         }
@@ -196,15 +205,21 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const deductWallet = (customerId: string, amount: number, billId: string): boolean => {
-    const customer = getCustomerById(customerId);
+    if (amount < 0 || !Number.isFinite(amount)) return false;
+    const customer = customersRef.current.find((c) => c.id === customerId);
     if (!customer || customer.walletBalance < amount) {
       return false;
     }
 
+    const updatedBalance = customer.walletBalance - amount;
+    customersRef.current = customersRef.current.map((c) =>
+      c.id === customerId ? { ...c, walletBalance: updatedBalance } : c
+    );
+
     setCustomers((prev) =>
       prev.map((c) => {
         if (c.id === customerId) {
-          const newBal = c.walletBalance - amount;
+          const nextBal = Math.max(0, c.walletBalance - amount);
           const txn: WalletTransaction = {
             id: `wtx_${Date.now()}`,
             customerId,
@@ -212,11 +227,11 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             amount,
             description: `Payment for Bill #${billId}`,
             timestamp: new Date().toISOString(),
-            balanceAfter: newBal,
+            balanceAfter: nextBal,
             referenceBillId: billId,
           };
           setWalletTransactions((txns) => [txn, ...txns]);
-          const updated = { ...c, walletBalance: newBal };
+          const updated = { ...c, walletBalance: nextBal };
           dbService.syncCustomer(updated);
           return updated;
         }

@@ -1,6 +1,6 @@
 /* Brex Design System – Verified: High-contrast Fintech, Inter typography, 0px letter spacing, #FF5900 action orange */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Table } from '../../types/table.types';
 import { PaymentMethod, SplitPaymentShare } from '../../types/billing.types';
 import { Modal } from '../../components/ui/Modal';
@@ -66,6 +66,8 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
   const [customDiscount, setCustomDiscount] = useState<number>(0);
   const [discountReason, setDiscountReason] = useState<string>('');
   const [isDeletingSession, setIsDeletingSession] = useState(false);
+  const [isSettling, setIsSettling] = useState(false);
+  const isSettlingRef = useRef(false);
 
   // Café items sheet state
   const [isCafeSheetOpen, setIsCafeSheetOpen] = useState(false);
@@ -116,6 +118,8 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
       setAmountOverrideReason('');
       setAdminPinInput('');
       setEditPinError(null);
+      setIsSettling(false);
+      isSettlingRef.current = false;
 
       // Populate initial café items from table folio
       const initialItems: EditableBillItem[] = folio.cafeItems.map((item, idx) => ({
@@ -228,6 +232,7 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
   // Final bill settlement submission
   const handleFinalDone = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSettlingRef.current) return;
 
     let splitShares: SplitPaymentShare[] | undefined;
     if (paymentMethod === 'split') {
@@ -244,43 +249,50 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
       ];
     }
 
-    const receiptConfig = getReceiptConfig();
-    const bill = settleTableBill({
-      tableId: table.id,
-      paymentMethod,
-      splitShares,
-      customDiscountAmount: customDiscount || undefined,
-      discountReason: discountReason || undefined,
-      cashierName: receiptConfig.defaultCashierName || 'Duty Cashier',
-      customerName: guestName.trim() || undefined,
-      customerPhone: guestPhone.trim() || undefined,
-      customItems: itemsList.map((item) => ({
-        name: item.name,
-        quantity: item.quantity,
-        price: item.price,
-      })),
-      tableChargeOverride: folio.tableCharge,
-      finalTotalOverride: amountOverride !== null ? amountOverride : undefined,
-      editAuditEntry:
-        amountOverride !== null
-          ? {
-              id: `audit_settle_${Date.now()}`,
-              action: 'edit_amount',
-              originalAmount: standardFinalTotal,
-              newAmount: amountOverride,
-              changedBy: currentUser?.name || 'Administrator',
-              timestamp: new Date().toISOString(),
-              reason: amountOverrideReason || 'Final amount adjusted at settlement',
-            }
-          : undefined,
-    });
+    isSettlingRef.current = true;
+    setIsSettling(true);
+    try {
+      const receiptConfig = getReceiptConfig();
+      const bill = settleTableBill({
+        tableId: table.id,
+        paymentMethod,
+        splitShares,
+        customDiscountAmount: customDiscount || undefined,
+        discountReason: discountReason || undefined,
+        cashierName: receiptConfig.defaultCashierName || 'Duty Cashier',
+        customerName: guestName.trim() || undefined,
+        customerPhone: guestPhone.trim() || undefined,
+        customItems: itemsList.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          price: item.price,
+        })),
+        tableChargeOverride: folio.tableCharge,
+        finalTotalOverride: amountOverride !== null ? amountOverride : undefined,
+        editAuditEntry:
+          amountOverride !== null
+            ? {
+                id: `audit_settle_${Date.now()}`,
+                action: 'edit_amount',
+                originalAmount: standardFinalTotal,
+                newAmount: amountOverride,
+                changedBy: currentUser?.name || 'Administrator',
+                timestamp: new Date().toISOString(),
+                reason: amountOverrideReason || 'Final amount adjusted at settlement',
+              }
+            : undefined,
+      });
 
-    if (bill) {
-      success(
-        `Final bill generated for ${table.name}. Invoice #${bill.invoiceNumber}`,
-        'Bill Finalized'
-      );
-      onClose();
+      if (bill) {
+        success(
+          `Final bill generated for ${table.name}. Invoice #${bill.invoiceNumber}`,
+          'Bill Finalized'
+        );
+        onClose();
+      }
+    } finally {
+      isSettlingRef.current = false;
+      setIsSettling(false);
     }
   };
 
@@ -602,6 +614,8 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
                     setAmountOverrideReason(amountOverrideReason || '');
                     setAdminPinInput('');
                     setEditPinError(null);
+      setIsSettling(false);
+      isSettlingRef.current = false;
                     setIsEditLiveAmountOpen(true);
                   }}
                   className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF5900] bg-[#FFF4ED] hover:bg-[#FFE8D6] px-2 py-0.5 rounded border border-[#FF5900]/30 transition-colors"
@@ -734,10 +748,11 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
               variant="primary"
               size="lg"
               type="submit"
+              disabled={isSettling}
               icon={<Check className="w-5 h-5 text-white" />}
-              className="w-full sm:w-auto h-[44px] sm:h-auto font-bold text-sm bg-[#0D9926] hover:bg-[#0B8220] active:bg-[#096B1A] border-none shadow-md"
+              className="w-full sm:w-auto min-h-[44px] font-bold text-sm bg-[#0D9926] hover:bg-[#0B8220] active:bg-[#096B1A] border-none shadow-md"
             >
-              ✓ Final Done — Generate Bill ({formatINR(finalTotal)})
+              {isSettling ? 'Finalizing...' : `✓ Final Done — Generate Bill (${formatINR(finalTotal)})`}
             </Button>
           </div>
         </div>
@@ -777,6 +792,8 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
           onSubmit={(e) => {
             e.preventDefault();
             setEditPinError(null);
+      setIsSettling(false);
+      isSettlingRef.current = false;
             const amt = Number(editAmountInput);
             if (isNaN(amt) || amt < 0) {
               setEditPinError('Please enter a valid positive amount.');
