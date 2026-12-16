@@ -42,6 +42,34 @@ interface DailyRevenueRecord {
   bills: Bill[];
 }
 
+function accumulatePaymentChannels(billList: Bill[]): {
+  cashTotal: number;
+  upiTotal: number;
+  cardTotal: number;
+  walletTotal: number;
+} {
+  let cashTotal = 0;
+  let upiTotal = 0;
+  let cardTotal = 0;
+  let walletTotal = 0;
+
+  for (const b of billList) {
+    if (b.paymentMethod === 'cash') cashTotal += b.finalTotal;
+    else if (b.paymentMethod === 'upi') upiTotal += b.finalTotal;
+    else if (b.paymentMethod === 'card') cardTotal += b.finalTotal;
+    else if (b.paymentMethod === 'wallet') walletTotal += b.finalTotal;
+    else if (b.paymentMethod === 'split' && b.splitDetails) {
+      for (const s of b.splitDetails) {
+        if (s.method === 'cash') cashTotal += s.amount;
+        else if (s.method === 'upi') upiTotal += s.amount;
+        else if (s.method === 'card') cardTotal += s.amount;
+        else if (s.method === 'wallet') walletTotal += s.amount;
+      }
+    }
+  }
+  return { cashTotal, upiTotal, cardTotal, walletTotal };
+}
+
 export const RevenueReports: React.FC = () => {
   const { bills } = useBilling();
   const { currentUser, isAdmin } = useAuth();
@@ -78,23 +106,13 @@ export const RevenueReports: React.FC = () => {
     [validBills]
   );
 
-  // All-time payment method totals
-  const overallCashTotal = useMemo(
-    () => validBills.filter((b) => b.paymentMethod === 'cash').reduce((sum, b) => sum + b.finalTotal, 0),
-    [validBills]
-  );
-  const overallUpiTotal = useMemo(
-    () => validBills.filter((b) => b.paymentMethod === 'upi').reduce((sum, b) => sum + b.finalTotal, 0),
-    [validBills]
-  );
-  const overallCardTotal = useMemo(
-    () => validBills.filter((b) => b.paymentMethod === 'card').reduce((sum, b) => sum + b.finalTotal, 0),
-    [validBills]
-  );
-  const overallWalletTotal = useMemo(
-    () => validBills.filter((b) => b.paymentMethod === 'wallet').reduce((sum, b) => sum + b.finalTotal, 0),
-    [validBills]
-  );
+  // All-time payment method totals (including split shares)
+  const {
+    cashTotal: overallCashTotal,
+    upiTotal: overallUpiTotal,
+    cardTotal: overallCardTotal,
+    walletTotal: overallWalletTotal,
+  } = useMemo(() => accumulatePaymentChannels(validBills), [validBills]);
 
   // --- Reactive Per-Day Grouping (Live Dynamic Updates) ---
   const dailyRecords: DailyRevenueRecord[] = useMemo(() => {
@@ -146,18 +164,11 @@ export const RevenueReports: React.FC = () => {
       rec.billCount += 1;
       rec.bills.push(b);
 
-      if (b.paymentMethod === 'cash') rec.cashTotal += b.finalTotal;
-      else if (b.paymentMethod === 'upi') rec.upiTotal += b.finalTotal;
-      else if (b.paymentMethod === 'card') rec.cardTotal += b.finalTotal;
-      else if (b.paymentMethod === 'wallet') rec.walletTotal += b.finalTotal;
-      else if (b.paymentMethod === 'split' && b.splitDetails) {
-        b.splitDetails.forEach((s) => {
-          if (s.method === 'cash') rec!.cashTotal += s.amount;
-          else if (s.method === 'upi') rec!.upiTotal += s.amount;
-          else if (s.method === 'card') rec!.cardTotal += s.amount;
-          else if (s.method === 'wallet') rec!.walletTotal += s.amount;
-        });
-      }
+      const ch = accumulatePaymentChannels([b]);
+      rec.cashTotal += ch.cashTotal;
+      rec.upiTotal += ch.upiTotal;
+      rec.cardTotal += ch.cardTotal;
+      rec.walletTotal += ch.walletTotal;
     });
 
     // Sort descending by date
