@@ -507,9 +507,9 @@ export const AdminTableUsageTracker: React.FC = () => {
               key={table.id}
               className={`bg-[#FFFFFF] border rounded-[8px] p-4 sm:p-5 flex flex-col justify-between transition-all shadow-[0px_2px_8px_rgba(0,0,0,0.06)] ${
                 isIroned
-                  ? 'border-[#0D9926]/40 bg-[#F6FCF7]/30'
+                  ? 'border-[#096B1A]/40 bg-[#D1F4D2]/20'
                   : wearLevel === 'heavy'
-                  ? 'border-[#FF3D00]/60 ring-1 ring-[#FF3D00]/20'
+                  ? 'border-[#CF1322]/60 ring-1 ring-[#CF1322]/20'
                   : 'border-[#B9BBC6] hover:border-[#FF5900]'
               }`}
             >

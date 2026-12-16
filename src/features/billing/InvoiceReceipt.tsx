@@ -83,14 +83,14 @@ ${config.footerMessage1}`;
         <div
           className={`rounded-[6px] p-3 flex flex-wrap items-center justify-between gap-2 text-xs print:hidden ${
             currentBill.status === 'voided'
-              ? 'bg-[rgba(255,61,0,0.10)] border border-[#FF3D00]/30 text-[#FF3D00]'
+              ? 'bg-[#FFF1F0] border border-[#CF1322]/30 text-[#CF1322]'
               : currentBill.status === 'pending'
-              ? 'bg-[#FFF4ED] border border-[#FF5900]/30 text-[#FF5900]'
-              : 'bg-[#D1F4D2] border border-[#0D9926]/30 text-[#0D9926]'
+              ? 'bg-[#FFF4ED] border border-[#FF5900]/30 text-[#C44200]'
+              : 'bg-[#D1F4D2] border border-[#096B1A]/30 text-[#096B1A]'
           }`}
         >
           <div className="flex items-center gap-2 font-medium">
-            <CheckCircle className="w-4 h-4 shrink-0" />
+            <CheckCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>
               {currentBill.status === 'voided'
                 ? 'Invoice marked voided'
@@ -100,7 +100,7 @@ ${config.footerMessage1}`;
             </span>
           </div>
           {currentBill.updatedAt && (
-            <span className="text-[11px] font-mono">
+            <span className="text-[12px] font-mono tabular-nums">
               Updated: {formatDateTime(currentBill.updatedAt)}
             </span>
           )}
@@ -220,22 +220,22 @@ ${config.footerMessage1}`;
             </div>
 
             {currentBill.discountAmount > 0 && (
-              <div className="flex justify-between text-[#0D9926] font-medium">
+              <div className="flex justify-between text-[#096B1A] font-medium">
                 <span>Discount ({currentBill.discountReason || 'Promo'}):</span>
-                <span>- ₹ {currentBill.discountAmount}</span>
+                <span className="tabular-nums">- ₹ {currentBill.discountAmount}</span>
               </div>
             )}
 
             {currentBill.taxGstAmount > 0 && (
               <div className="flex justify-between text-[#444444]">
                 <span>Tax / GST:</span>
-                <span className="font-medium">+ ₹ {currentBill.taxGstAmount}</span>
+                <span className="font-medium tabular-nums">+ ₹ {currentBill.taxGstAmount}</span>
               </div>
             )}
 
             <div className="flex justify-between text-sm font-medium text-[#000000] pt-1.5 font-sans items-baseline">
               <span>{currentBill.status === 'pending' ? 'TOTAL DUE:' : currentBill.status === 'voided' ? 'VOIDED:' : 'TOTAL PAID:'}</span>
-              <span className="font-mono font-medium text-[#FF5900] text-base">₹{currentBill.finalTotal}</span>
+              <span className="font-mono tabular-nums font-bold text-[#C44200] text-base">₹{currentBill.finalTotal}</span>
             </div>
 
             {config.showPaymentMode && (
@@ -266,7 +266,7 @@ ${config.footerMessage1}`;
           <div className="text-center text-[10px] text-[#555555] space-y-0.5 pt-0.5">
             {config.footerMessage1 && <div>{config.footerMessage1}</div>}
             {config.footerMessage2 && (
-              <div className="text-[9.5px] text-[#777777]">{config.footerMessage2}</div>
+              <div className="text-[10px] text-[#60646C]">{config.footerMessage2}</div>
             )}
           </div>
         </div>

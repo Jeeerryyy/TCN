@@ -235,9 +235,9 @@ export const AppContent: React.FC = () => {
 
 const AccessDeniedNotice: React.FC<{ onGoBack: () => void }> = ({ onGoBack }) => {
   return (
-    <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-12 text-center max-w-md mx-auto my-12 space-y-4 shadow-[0px_8px_24px_rgba(0,0,0,0.15)]">
-      <div className="w-12 h-12 rounded-[6px] bg-[#FF3D00]/10 text-[#FF3D00] flex items-center justify-center mx-auto border border-[#FF3D00]/20">
-        <ShieldAlert className="w-6 h-6" />
+    <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-8 sm:p-12 text-center max-w-md mx-auto my-12 space-y-4 shadow-[0px_8px_24px_rgba(0,0,0,0.15)]">
+      <div className="w-12 h-12 rounded-[6px] bg-[#FFF1F0] text-[#CF1322] flex items-center justify-center mx-auto border border-[#CF1322]/25">
+        <ShieldAlert className="w-6 h-6" aria-hidden="true" />
       </div>
       <h3 className="text-[16px] font-medium text-[#000000]">
         Executive Clearance Required
@@ -248,7 +248,7 @@ const AccessDeniedNotice: React.FC<{ onGoBack: () => void }> = ({ onGoBack }) =>
       <button
         type="button"
         onClick={onGoBack}
-        className="h-[40px] px-6 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] active:bg-[#CC4400] text-white text-[16px] font-normal transition-colors"
+        className="min-h-[44px] px-6 rounded-[8px] bg-[#C44200] hover:bg-[#B84100] active:bg-[#9E3400] text-white text-[14px] font-medium transition-colors"
       >
         Return to Floor Operations
       </button>

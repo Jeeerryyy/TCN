@@ -7,9 +7,11 @@ import AxeBuilder from '@axe-core/playwright';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
+const IS_AFTER = process.argv.includes('--after');
+const MODE_DIR = IS_AFTER ? 'after' : 'before';
 const DIST_DIR = path.join(ROOT, 'dist');
-const OUT_DIR = path.join(ROOT, 'docs', 'ui-ux', 'screenshots', 'before');
-const METRICS_PATH = path.join(ROOT, 'docs', 'ui-ux', 'baseline-metrics.json');
+const OUT_DIR = path.join(ROOT, 'docs', 'ui-ux', 'screenshots', MODE_DIR);
+const METRICS_PATH = path.join(ROOT, 'docs', 'ui-ux', IS_AFTER ? 'after-metrics.json' : 'baseline-metrics.json');
 
 const VIEWPORTS = [
   { name: '320x568', width: 320, height: 568, isMobile: true },
@@ -843,7 +845,7 @@ async function run() {
     }
     records.push({
       key,
-      screenshot: `docs/ui-ux/screenshots/before/${filename}`,
+      screenshot: `docs/ui-ux/screenshots/${MODE_DIR}/${filename}`,
       dom,
       axeViolations,
       consoleErrorCount: consoleErrors?.length || 0,

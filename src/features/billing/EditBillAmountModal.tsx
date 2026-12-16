@@ -104,28 +104,28 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
             <span>Customer: <strong className="text-[#15191E]">{bill.customerName}</strong></span>
             <span>Date: {formatDateTime(bill.settledAt || bill.createdAt)}</span>
           </div>
-          <div className="text-[11px] text-[#60646C]">
+          <div className="text-[12px] text-[#60646C]">
             Table Time, Café Items, and hourly rates are locked to preserve audit integrity. Only the final settlement figure is editable.
           </div>
         </div>
 
         {/* Amount Adjustment Grid */}
-        <div className="grid grid-cols-2 gap-3 p-3 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px]">
           <div>
-            <label className="block text-[11px] font-semibold text-[#60646C] uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-semibold text-[#60646C] uppercase tracking-wider mb-1">
               Current Final Amount
             </label>
-            <div className="text-lg font-mono font-bold text-[#15191E]">
+            <div className="text-lg font-mono tabular-nums font-bold text-[#15191E]">
               {formatINR(bill.finalTotal)}
             </div>
           </div>
 
           <div>
-            <label htmlFor="edit-bill-amount-new" className="block text-[11px] font-semibold text-[#006EF5] uppercase tracking-wider mb-1">
-              New Final Amount (₹) <span className="text-[#FF5900]">*</span>
+            <label htmlFor="edit-bill-amount-new" className="block text-[12px] font-semibold text-[#0052CC] uppercase tracking-wider mb-1">
+              New Final Amount (₹) <span className="text-[#C44200]">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-3 text-xs font-mono text-[#60646C]" aria-hidden="true">₹</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[#60646C]" aria-hidden="true">₹</span>
               <input
                 id="edit-bill-amount-new"
                 type="number"
@@ -135,7 +135,7 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
                 value={newAmount}
                 onChange={(e) => setNewAmount(e.target.value === '' ? '' : Number(e.target.value))}
                 placeholder="0"
-                className="w-full min-h-[44px] pl-6 pr-3 font-mono tabular-nums font-bold text-sm bg-[#FFFFFF] border border-[#006EF5] rounded-[8px] text-[#15191E] focus:outline-none focus:ring-2 focus:ring-[#006EF5]/20"
+                className="tcn-input pl-7 pr-3 font-mono tabular-nums font-bold border-[#0052CC]"
               />
             </div>
           </div>

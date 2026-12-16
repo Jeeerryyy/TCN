@@ -103,12 +103,12 @@ export class ErrorBoundary extends Component<Props, State> {
                   {this.state.error.name}: {this.state.error.message}
                 </p>
                 {import.meta.env.DEV && this.state.error.stack && (
-                  <pre className="text-[10px] font-mono text-[#60646C] whitespace-pre-wrap max-h-24 overflow-y-auto">
+                  <pre className="text-[12px] font-mono text-[#60646C] whitespace-pre-wrap max-h-24 overflow-y-auto">
                     {this.state.error.stack}
                   </pre>
                 )}
                 {import.meta.env.DEV && this.state.errorInfo?.componentStack && (
-                  <pre className="text-[10px] font-mono text-[#006EF5] whitespace-pre-wrap max-h-24 overflow-y-auto">
+                  <pre className="text-[12px] font-mono text-[#0052CC] whitespace-pre-wrap max-h-24 overflow-y-auto">
                     {this.state.errorInfo.componentStack}
                   </pre>
                 )}
@@ -119,7 +119,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleResetState}
-                className="min-h-[44px] px-4 rounded-[8px] bg-[#FF5900] hover:bg-[#E64E00] text-white text-[14px] font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                className="min-h-[44px] px-4 rounded-[8px] bg-[#C44200] hover:bg-[#B84100] active:bg-[#9E3400] text-white text-[14px] font-medium flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
               >
                 <RefreshCw className="w-4 h-4" />
                 Resume View
