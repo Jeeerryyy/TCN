@@ -9,7 +9,7 @@ import { useAuth } from './AuthContext';
 import { calculateElapsedSeconds, calculateSessionCharge } from '../utils/timer';
 import { formatTimeOnly } from '../utils/formatters';
 import { MEMBERSHIP_BENEFITS } from '../data/initialCustomers';
-import { dbService } from '../services/db';
+import { dbService, mergeRemoteWithPending } from '../services/db';
 
 export interface SettleSessionOptions {
   tableId: string;
@@ -175,18 +175,18 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         .fetchBills()
         .then((remoteBills) => {
           if (remoteBills !== null) {
+            const pending = dbService.getPendingEntityIds('bill');
             setBills((prev) => {
-              const localById = new Map(prev.map((b) => [b.id, b]));
-              const merged = remoteBills.map((rb) => {
-                const local = localById.get(rb.id);
-                if (
-                  local?.updatedAt &&
-                  (!rb.updatedAt || new Date(local.updatedAt).getTime() > new Date(rb.updatedAt).getTime())
-                ) {
-                  return local;
-                }
-                return rb;
-              });
+              const merged = mergeRemoteWithPending(
+                remoteBills,
+                prev,
+                pending,
+                (local, rb) =>
+                  Boolean(
+                    local.updatedAt &&
+                      (!rb.updatedAt || new Date(local.updatedAt).getTime() > new Date(rb.updatedAt).getTime())
+                  )
+              );
               const reconciled = reconcileBillsWithBookings(merged);
               saveToStorage('bills', reconciled);
               return reconciled;

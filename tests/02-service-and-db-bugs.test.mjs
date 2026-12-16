@@ -410,11 +410,7 @@ describe('Phase 3.3: Service & Sync Layer Tests (Loopback Mock PostgREST)', () =
         assert.equal(receivedBills.length, 1, 'Harness pre-check: expected onBillChange to fire once on DELETE frame');
         assert.equal(receivedBills[0].action, 'DELETE');
 
-        assert.equal(
-          receivedBills[0].id,
-          'bill_deleted_42',
-          `Expected deleted bill id 'bill_deleted_42', got '${receivedBills[0].id}'`
-        );
+        assert.equal(receivedBills[0].id, 'bill_deleted_42', `Expected deleted bill id 'bill_deleted_42', got '${receivedBills[0].id}'`);
       } finally {
         unsubBill();
         unsubRt();
@@ -423,5 +419,21 @@ describe('Phase 3.3: Service & Sync Layer Tests (Loopback Mock PostgREST)', () =
     } finally {
       globalThis.WebSocket = origWs;
     }
+  });
+
+  test('FIXED [F-09]: mergeRemoteWithPending preserves unsynced local bills and omits pending deletes', () => {
+    const merged = dbMod.mod.mergeRemoteWithPending(
+      [
+        { id: 'bill_remote', finalTotal: 200 },
+        { id: 'bill_pending_del', finalTotal: 50 },
+      ],
+      [
+        { id: 'bill_offline_local', finalTotal: 350 },
+        { id: 'bill_remote', finalTotal: 200 },
+      ],
+      { upserts: new Set(['bill_offline_local']), deletes: new Set(['bill_pending_del']) }
+    );
+    const ids = merged.map((b) => b.id);
+    assert.deepEqual(ids, ['bill_offline_local', 'bill_remote']);
   });
 });

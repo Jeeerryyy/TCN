@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useMemo } from '
 import { Table, TableSession, TableStatus, TableBooking } from '../types/table.types';
 import { INITIAL_TABLES, INITIAL_SESSIONS, INITIAL_BOOKINGS } from '../data/initialTables';
 import { loadFromStorage, saveToStorage, clearBookingsStorage } from '../utils/storage';
-import { dbService } from '../services/db';
+import { dbService, mergeRemoteWithPending } from '../services/db';
 import { useAuth } from './AuthContext';
 
 interface StartSessionParams {
@@ -117,18 +117,24 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       Promise.all([
         dbService.fetchTables().then((remoteTables) => {
           if (remoteTables && remoteTables.length > 0) {
-            setTables(remoteTables);
+            const pending = dbService.getPendingEntityIds('table');
+            setTables((prev) => mergeRemoteWithPending(remoteTables, prev, pending));
           }
         }),
         dbService.fetchSessions().then((remoteSessions) => {
           if (remoteSessions) {
-            setSessions(remoteSessions);
+            const pending = dbService.getPendingEntityIds('session');
+            setSessions((prev) => mergeRemoteWithPending(remoteSessions, prev, pending));
           }
         }),
         dbService.fetchBookings().then((remoteBookings) => {
           if (remoteBookings !== null) {
-            setBookings(remoteBookings);
-            saveToStorage('bookings', remoteBookings);
+            const pending = dbService.getPendingEntityIds('booking');
+            setBookings((prev) => {
+              const merged = mergeRemoteWithPending(remoteBookings, prev, pending);
+              saveToStorage('bookings', merged);
+              return merged;
+            });
           }
         }),
       ]).finally(() => {

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Customer, WalletTransaction, MembershipTier } from '../types/customer.types';
 import { INITIAL_CUSTOMERS } from '../data/initialCustomers';
 import { loadFromStorage, saveToStorage, clearCustomersStorage } from '../utils/storage';
-import { dbService } from '../services/db';
+import { dbService, mergeRemoteWithPending } from '../services/db';
 import { useAuth } from './AuthContext';
 
 interface AddCustomerInput {
@@ -60,8 +60,12 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .fetchCustomers()
         .then((remoteCustomers) => {
           if (remoteCustomers) {
-            setCustomers(remoteCustomers);
-            saveToStorage('customers', remoteCustomers);
+            const pending = dbService.getPendingEntityIds('customer');
+            setCustomers((prev) => {
+              const merged = mergeRemoteWithPending(remoteCustomers, prev, pending);
+              saveToStorage('customers', merged);
+              return merged;
+            });
           }
         })
         .finally(() => {

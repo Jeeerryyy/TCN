@@ -3,7 +3,7 @@ import { MenuItem, CafeOrder, OrderItem, KitchenStatus } from '../types/cafe.typ
 import { INITIAL_MENU_ITEMS, INITIAL_ORDERS } from '../data/initialMenu';
 import { loadFromStorage, saveToStorage } from '../utils/storage';
 import { useTables } from './TableContext';
-import { dbService } from '../services/db';
+import { dbService, mergeRemoteWithPending } from '../services/db';
 import { useAuth } from './AuthContext';
 
 interface CartItem extends OrderItem {
@@ -103,8 +103,12 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }),
         dbService.fetchOrders().then((remoteOrders) => {
           if (remoteOrders) {
-            setOrders(remoteOrders);
-            saveToStorage('orders', remoteOrders);
+            const pending = dbService.getPendingEntityIds('order');
+            setOrders((prev) => {
+              const merged = mergeRemoteWithPending(remoteOrders, prev, pending);
+              saveToStorage('orders', merged);
+              return merged;
+            });
           }
         }),
       ]).finally(() => {

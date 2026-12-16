@@ -271,6 +271,36 @@ function enqueueOfflineMutation(mutation: Omit<QueuedMutation, 'id' | 'timestamp
   saveOfflineQueue(filtered);
 }
 
+export function mergeRemoteWithPending<T extends { id: string }>(
+  remote: T[],
+  local: T[],
+  pending: { upserts: Set<string>; deletes: Set<string> },
+  preferLocal?: (localItem: T, remoteItem: T) => boolean
+): T[] {
+  const localById = new Map(local.map((item) => [item.id, item]));
+  const result: T[] = [];
+  const seen = new Set<string>();
+
+  for (const r of remote) {
+    if (pending.deletes.has(r.id)) continue;
+    const l = localById.get(r.id);
+    if (l && (pending.upserts.has(r.id) || (preferLocal && preferLocal(l, r)))) {
+      result.push(l);
+    } else {
+      result.push(r);
+    }
+    seen.add(r.id);
+  }
+
+  for (const l of local) {
+    if (!seen.has(l.id) && pending.upserts.has(l.id) && !pending.deletes.has(l.id)) {
+      result.unshift(l);
+    }
+  }
+
+  return result;
+}
+
 // Data Mappers from Supabase snake_case rows to TypeScript models
 function mapRowToTable(row: Record<string, any>): Table {
   return {
