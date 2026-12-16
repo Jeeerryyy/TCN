@@ -6,6 +6,7 @@ import { INITIAL_TABLES, INITIAL_SESSIONS, INITIAL_BOOKINGS } from '../data/init
 import { loadFromStorage, saveToStorage, clearBookingsStorage } from '../utils/storage';
 import { dbService, mergeRemoteWithPending } from '../services/db';
 import { useAuth } from './AuthContext';
+import { generateEntityId } from '../utils/formatters';
 
 interface StartSessionParams {
   tableId: string;
@@ -263,7 +264,7 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const targetTable = tables.find((t) => t.id === params.tableId);
     if (!targetTable) return;
 
-    const newSessionId = `sess_${Date.now()}`;
+    const newSessionId = generateEntityId('sess');
     const newSession: TableSession = {
       id: newSessionId,
       tableId: targetTable.id,
@@ -501,7 +502,7 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // --- ADMIN TABLE STUDIO FUNCTIONS ---
   const addTable = (tableData: Omit<Table, 'id' | 'status'>) => {
-    const newId = `tbl_${Date.now()}`;
+    const newId = generateEntityId('tbl');
     const newTable: Table = {
       ...tableData,
       id: newId,
@@ -544,7 +545,7 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const addBooking = (bookingData: Omit<TableBooking, 'id' | 'status' | 'createdAt'>) => {
     const newBooking: TableBooking = {
       ...bookingData,
-      id: `bkg_${Date.now()}`,
+      id: generateEntityId('bkg'),
       status: 'confirmed',
       createdAt: new Date().toISOString(),
     };

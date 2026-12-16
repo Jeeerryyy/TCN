@@ -7,7 +7,7 @@ import { useCafe } from './CafeContext';
 import { useCustomers } from './CustomerContext';
 import { useAuth } from './AuthContext';
 import { calculateElapsedSeconds, calculateSessionCharge } from '../utils/timer';
-import { formatTimeOnly, getLocalDateString } from '../utils/formatters';
+import { formatTimeOnly, getLocalDateString, generateEntityId, computeNextInvoiceNumber } from '../utils/formatters';
 import { MEMBERSHIP_BENEFITS } from '../data/initialCustomers';
 import { dbService, mergeRemoteWithPending } from '../services/db';
 
@@ -347,8 +347,8 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       options.finalTotalOverride !== undefined ? options.finalTotalOverride : finalTotal;
 
     const sessionEndTime = session.endTime || session.pausedAt || new Date().toISOString();
-    const invoiceNumber = `TCN-${new Date().getFullYear()}-${(bills.length + 1045).toString()}`;
-    const newBillId = `bill_${Date.now()}`;
+    const invoiceNumber = computeNextInvoiceNumber(bills, new Date().getFullYear());
+    const newBillId = generateEntityId('bill');
 
     const effectiveRatePerMinute =
       session.ratePerMinute ?? folio.ratePerMinute ?? Number((session.ratePerHour / 60).toFixed(2));
@@ -356,7 +356,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     // Line items
     const lineItems: BillLineItem[] = [
       {
-        id: `li_${Date.now()}_table`,
+        id: generateEntityId('li_tbl'),
         type: 'table_time',
         title: `${table.name} (${folio.billedMinutes} mins)`,
         subtitle: `Time: ${formatTimeOnly(session.startTime)} – ${formatTimeOnly(sessionEndTime)} (${folio.billedMinutes}m @ ₹${effectiveRatePerMinute.toFixed(2)}/min · ₹${session.ratePerHour}/hr)`,
@@ -364,8 +364,8 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         unitPrice: effectiveTableCharge,
         totalPrice: effectiveTableCharge,
       },
-      ...cafeItemsToBill.map((item, idx) => ({
-        id: `li_${Date.now()}_cafe_${idx}`,
+      ...cafeItemsToBill.map((item) => ({
+        id: generateEntityId('li_cafe'),
         type: 'cafe_item' as const,
         title: item.name,
         quantity: item.quantity,
@@ -552,11 +552,11 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     }
 
-    const normalizedItems: BillLineItem[] = updates.items.map((item, idx) => {
+    const normalizedItems: BillLineItem[] = updates.items.map((item) => {
       const qty = Math.round(item.quantity * 100) / 100;
       const price = Math.round(item.unitPrice * 100) / 100;
       return {
-        id: item.id || `li_edit_${Date.now()}_${idx}`,
+        id: item.id || generateEntityId('li_edit'),
         type: item.type,
         title: item.title.trim(),
         subtitle: item.subtitle?.trim() || undefined,
@@ -568,7 +568,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     const nowIso = new Date().toISOString();
     const auditEntry: BillAuditEntry = {
-      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: generateEntityId('audit'),
       action: 'full_edit',
       originalAmount: targetBill.finalTotal,
       newAmount: Math.round(updates.finalTotal * 100) / 100,
@@ -623,8 +623,8 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const settleStandaloneCafeBill = (options: SettleCafeBillOptions): Bill | null => {
     if (!options.items || options.items.length === 0) return null;
 
-    const invoiceNumber = `TCN-${new Date().getFullYear()}-${(bills.length + 1045).toString()}`;
-    const newBillId = `bill_cafe_${Date.now()}`;
+    const invoiceNumber = computeNextInvoiceNumber(bills, new Date().getFullYear());
+    const newBillId = generateEntityId('bill_cafe');
     const subtotal =
       options.subtotal !== undefined
         ? options.subtotal
@@ -632,8 +632,8 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const discount = options.discountAmount || 0;
     const finalTotal = Math.max(0, subtotal - discount);
 
-    const lineItems: BillLineItem[] = options.items.map((item, idx) => ({
-      id: `li_${Date.now()}_cafe_${idx}`,
+    const lineItems: BillLineItem[] = options.items.map((item) => ({
+      id: generateEntityId('li_cafe'),
       type: 'cafe_item' as const,
       title: item.name,
       subtitle: item.notes ? `Note: ${item.notes}` : undefined,
@@ -767,8 +767,8 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
 
     const year = new Date(rawDate).getFullYear() || new Date().getFullYear();
-    const invoiceNumber = `TCN-${year}-MAN-${(bills.length + 1045).toString()}`;
-    const newBillId = `bill_man_${Date.now()}`;
+    const invoiceNumber = computeNextInvoiceNumber(bills, year, 'MAN');
+    const newBillId = generateEntityId('bill_man');
 
     // Line items
     const lineItems: BillLineItem[] = [];
@@ -777,7 +777,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const durationMins = input.durationMinutes || 60;
       const hrs = Number((durationMins / 60).toFixed(1));
       lineItems.push({
-        id: `li_${Date.now()}_table`,
+        id: generateEntityId('li_tbl'),
         type: 'table_time',
         title: `${input.tableName || 'Game Table'} (${hrs} hr${hrs > 1 ? 's' : ''})`,
         subtitle: `Notebook Record: ${startTimeStr} – ${endTimeStr} (${durationMins}m @ ₹${input.ratePerHour || 0}/hr)`,
@@ -789,7 +789,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     if (input.cafeCharge > 0 || input.entryType === 'cafe' || input.entryType === 'both') {
       lineItems.push({
-        id: `li_${Date.now()}_cafe`,
+        id: generateEntityId('li_cafe'),
         type: 'cafe_item',
         title: 'Café & Snack Tab',
         subtitle: input.notes ? `Notebook Record: ${input.notes}` : 'Logged from paper notebook register',
@@ -801,7 +801,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     if (lineItems.length === 0) {
       lineItems.push({
-        id: `li_${Date.now()}_gen`,
+        id: generateEntityId('li_gen'),
         type: 'surcharge',
         title: 'Notebook Settlement Charge',
         subtitle: input.notes || 'Manual register backdated entry',
@@ -922,7 +922,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     const nowIso = new Date().toISOString();
     const auditEntry: BillAuditEntry = {
-      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: generateEntityId('audit'),
       action: 'edit_amount',
       originalAmount: targetBill.finalTotal,
       newAmount,
@@ -964,7 +964,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
 
     const auditEntry: BillAuditEntry = {
-      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: generateEntityId('audit'),
       action: 'soft_delete',
       originalAmount: targetBill.finalTotal,
       newAmount: 0,

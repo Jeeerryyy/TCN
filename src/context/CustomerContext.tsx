@@ -4,7 +4,7 @@ import { INITIAL_CUSTOMERS } from '../data/initialCustomers';
 import { loadFromStorage, saveToStorage, clearCustomersStorage } from '../utils/storage';
 import { dbService, mergeRemoteWithPending } from '../services/db';
 import { useAuth } from './AuthContext';
-import { getLocalDateString } from '../utils/formatters';
+import { getLocalDateString, generateEntityId } from '../utils/formatters';
 
 interface AddCustomerInput {
   name: string;
@@ -140,7 +140,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const addCustomer = (input: AddCustomerInput): Customer => {
     const newCustomer: Customer = {
-      id: `cust_${Date.now()}`,
+      id: generateEntityId('cust'),
       name: input.name,
       phone: input.phone,
       email: input.email,
@@ -187,7 +187,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (c.id === customerId) {
           const nextBal = c.walletBalance + amount;
           const txn: WalletTransaction = {
-            id: `wtx_${Date.now()}`,
+            id: generateEntityId('wtx'),
             customerId,
             type: 'credit',
             amount,
@@ -222,7 +222,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (c.id === customerId) {
           const nextBal = Math.max(0, c.walletBalance - amount);
           const txn: WalletTransaction = {
-            id: `wtx_${Date.now()}`,
+            id: generateEntityId('wtx'),
             customerId,
             type: 'debit',
             amount,

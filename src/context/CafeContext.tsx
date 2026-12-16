@@ -5,6 +5,7 @@ import { loadFromStorage, saveToStorage } from '../utils/storage';
 import { useTables } from './TableContext';
 import { dbService, mergeRemoteWithPending } from '../services/db';
 import { useAuth } from './AuthContext';
+import { generateEntityId } from '../utils/formatters';
 
 interface CartItem extends OrderItem {
   id: string; // generated client cart entry key
@@ -185,7 +186,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return [
         ...prev,
         {
-          id: `ci_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          id: generateEntityId('ci'),
           menuItemId: item.id,
           name: item.name,
           price: item.price,
@@ -220,7 +221,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (cart.length === 0) return null;
 
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const orderNumber = `ORD-${Date.now().toString().slice(-4)}`;
+    const orderNumber = `ORD-${generateEntityId('').slice(0, 6).toUpperCase()}`;
 
     let tableName: string | undefined;
     if (cartDestination === 'table' && selectedTableId) {
@@ -228,7 +229,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const newOrder: CafeOrder = {
-      id: `ord_${Date.now()}`,
+      id: generateEntityId('ord'),
       orderNumber,
       destination: cartDestination,
       tableId: cartDestination === 'table' ? selectedTableId : undefined,
@@ -274,7 +275,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addMenuItem = (itemData: Omit<MenuItem, 'id'>) => {
     const newItem: MenuItem = {
       ...itemData,
-      id: `m_${Date.now()}`,
+      id: generateEntityId('m'),
     };
     setMenu((prev) => {
       const next = [newItem, ...prev];
@@ -411,7 +412,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
       } else {
         nextItems.push({
-          menuItemId: item.menuItemId || `custom_${Date.now()}`,
+          menuItemId: item.menuItemId || generateEntityId('custom'),
           name: item.name,
           price: item.price,
           quantity: item.quantity,
@@ -433,9 +434,9 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return next;
       });
     } else {
-      const orderNumber = `ORD-${Date.now().toString().slice(-4)}`;
+      const orderNumber = `ORD-${generateEntityId('').slice(0, 6).toUpperCase()}`;
       updatedOrder = {
-        id: `ord_${Date.now()}`,
+        id: generateEntityId('ord'),
         orderNumber,
         destination: 'table',
         tableId,
@@ -443,7 +444,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
         customerName: `Guest @ ${tableName}`,
         items: [
           {
-            menuItemId: item.menuItemId || `custom_${Date.now()}`,
+            menuItemId: item.menuItemId || generateEntityId('custom'),
             name: item.name,
             price: item.price,
             quantity: item.quantity,

@@ -225,4 +225,19 @@ describe('Phase 3.2: Known Bug Reproductions (Expected-Fail Static/Client Suite)
       logMod.cleanup();
     }
   });
+
+  test('SAFE-02 [F-15]: generateEntityId is unique sub-ms and computeNextInvoiceNumber does not reuse deleted suffixes', async () => {
+    const f = await loadTsModule('src/utils/formatters.ts');
+    try {
+      const ids = new Set(Array.from({ length: 50 }, () => f.mod.generateEntityId('bill')));
+      assert.equal(ids.size, 50, 'Expected 50 unique sub-ms IDs');
+      const next = f.mod.computeNextInvoiceNumber(
+        [{ invoiceNumber: 'TCN-2026-1046' }, { invoiceNumber: 'TCN-2026-1048' }],
+        2026
+      );
+      assert.equal(next, 'TCN-2026-1049');
+    } finally {
+      f.cleanup();
+    }
+  });
 });

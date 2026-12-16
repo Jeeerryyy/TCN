@@ -119,3 +119,40 @@ export function formatFriendlyDate(dateStr: string): string {
     return dateStr;
   }
 }
+
+let fallbackCounter = 0;
+
+/**
+ * Generates collision-resistant entity IDs using Web Crypto UUID when available.
+ */
+export function generateEntityId(prefix: string): string {
+  const uuid =
+    typeof globalThis !== 'undefined' && typeof globalThis.crypto?.randomUUID === 'function'
+      ? globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+      : `${Date.now().toString(36)}${(fallbackCounter = (fallbackCounter + 1) % 1679616).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  return prefix ? `${prefix}_${uuid}` : uuid;
+}
+
+/**
+ * Computes the next sequential invoice number from existing max numeric suffix (resilient to deletions).
+ */
+export function computeNextInvoiceNumber(
+  existingBills: { invoiceNumber?: string }[],
+  year = new Date().getFullYear(),
+  middleTag?: string
+): string {
+  let maxSeq = 1044;
+  for (const b of existingBills) {
+    const inv = b?.invoiceNumber;
+    if (!inv) continue;
+    const match = inv.match(/(\d+)$/);
+    if (match) {
+      const n = parseInt(match[1], 10);
+      if (Number.isFinite(n) && n > maxSeq && n < 10_000_000) {
+        maxSeq = n;
+      }
+    }
+  }
+  const next = maxSeq + 1;
+  return middleTag ? `TCN-${year}-${middleTag}-${next}` : `TCN-${year}-${next}`;
+}
