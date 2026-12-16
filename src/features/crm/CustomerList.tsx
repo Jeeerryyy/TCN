@@ -255,52 +255,56 @@ export const CustomerList: React.FC = () => {
         <form onSubmit={handleCreateCustomer} className="space-y-4">
           <div className="space-y-3">
             <div>
-              <label className="block text-[12px] font-medium text-[#15191E] mb-1">Full Name *</label>
+              <label htmlFor="cust-add-name" className="block text-[12px] font-medium text-[#15191E] mb-1">Full Name *</label>
               <input
+                id="cust-add-name"
                 type="text"
                 required
                 autoComplete="name"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Enter your full name"
-                className="w-full h-[44px] sm:h-[40px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-[14px] text-[#15191E] placeholder:text-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 text-[14px] text-[#15191E] placeholder:text-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[12px] font-medium text-[#15191E] mb-1">Phone Number *</label>
+                <label htmlFor="cust-add-phone" className="block text-[12px] font-medium text-[#15191E] mb-1">Phone Number *</label>
                 <input
+                  id="cust-add-phone"
                   type="tel"
                   required
                   autoComplete="tel"
                   value={newPhone}
                   onChange={(e) => setNewPhone(e.target.value)}
                   placeholder="Enter your phone number"
-                  className="w-full h-[44px] sm:h-[40px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-[14px] text-[#15191E] placeholder:text-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)]"
+                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 text-[14px] text-[#15191E] font-mono tabular-nums placeholder:text-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)]"
                 />
               </div>
 
               <div>
-                <label className="block text-[12px] font-medium text-[#15191E] mb-1">Email (Optional)</label>
+                <label htmlFor="cust-add-email" className="block text-[12px] font-medium text-[#15191E] mb-1">Email (Optional)</label>
                 <input
+                  id="cust-add-email"
                   type="email"
                   autoComplete="email"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
                   placeholder="Enter your email address"
-                  className="w-full h-[44px] sm:h-[40px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-[14px] text-[#15191E] placeholder:text-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)]"
+                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 text-[14px] text-[#15191E] placeholder:text-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[12px] font-medium text-[#15191E] mb-1">Membership Tier</label>
+                <label htmlFor="cust-add-tier" className="block text-[12px] font-medium text-[#15191E] mb-1">Membership Tier</label>
                 <select
+                  id="cust-add-tier"
                   value={newTier}
                   onChange={(e) => setNewTier(e.target.value as MembershipTier)}
-                  className="w-full h-[44px] sm:h-[40px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-[14px] text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)]"
+                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 text-[14px] text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)]"
                 >
                   <option value="" disabled>Select an option</option>
                   <option value="standard">Standard (0% discount)</option>
@@ -311,14 +315,15 @@ export const CustomerList: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[12px] font-medium text-[#15191E] mb-1">Primary Game</label>
+                <label htmlFor="cust-add-game" className="block text-[12px] font-medium text-[#15191E] mb-1">Primary Game</label>
                 <select
+                  id="cust-add-game"
                   value={newPrefGame}
                   onChange={(e) => setNewPrefGame(e.target.value as 'pool' | 'snooker' | 'both')}
-                  className="w-full h-[44px] sm:h-[40px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-[14px] text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)]"
+                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 text-[14px] text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)]"
                 >
                   <option value="" disabled>Select an option</option>
-                  <option value="both">Both Pool & Snooker</option>
+                  <option value="both">Both Pool &amp; Snooker</option>
                   <option value="pool">Pool Specialist</option>
                   <option value="snooker">Snooker Enthusiast</option>
                 </select>
@@ -326,13 +331,14 @@ export const CustomerList: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-[12px] font-medium text-[#15191E] mb-1">Notes / Preferences</label>
+              <label htmlFor="cust-add-notes" className="block text-[12px] font-medium text-[#15191E] mb-1">Notes / Preferences</label>
               <input
+                id="cust-add-notes"
                 type="text"
                 value={newNotes}
                 onChange={(e) => setNewNotes(e.target.value)}
                 placeholder="Enter your notes"
-                className="w-full h-[44px] sm:h-[40px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-[14px] text-[#15191E] placeholder:text-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 text-[14px] text-[#15191E] placeholder:text-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)]"
               />
             </div>
           </div>
@@ -358,7 +364,7 @@ export const CustomerList: React.FC = () => {
       >
         <form onSubmit={handleWalletSubmit} className="space-y-4">
           <div>
-            <label className="block text-[12px] font-medium text-[#15191E] mb-2">
+            <label htmlFor="cust-wallet-recharge" className="block text-[12px] font-medium text-[#15191E] mb-2">
               Select or Enter Top-Up Amount (₹)
             </label>
             <div className="grid grid-cols-3 gap-2 mb-2">
@@ -367,7 +373,7 @@ export const CustomerList: React.FC = () => {
                   key={amt}
                   type="button"
                   onClick={() => setRechargeAmount(amt)}
-                  className={`min-h-[44px] rounded-[6px] text-[12px] font-mono font-medium transition-colors active:scale-[0.98] ${
+                  className={`min-h-[44px] rounded-[6px] text-[12px] font-mono tabular-nums font-medium transition-colors active:scale-[0.98] ${
                     rechargeAmount === amt
                       ? 'bg-[#FF5900] text-white'
                       : 'bg-[#F3F3F7] text-[#15191E] border border-[#B9BBC6] hover:bg-[#15191E]/[0.05]'
@@ -378,6 +384,7 @@ export const CustomerList: React.FC = () => {
               ))}
             </div>
             <input
+              id="cust-wallet-recharge"
               type="number"
               min="1"
               step="any"
@@ -385,7 +392,7 @@ export const CustomerList: React.FC = () => {
               value={rechargeAmount}
               onChange={(e) => setRechargeAmount(e.target.value ? Number(e.target.value) : '')}
               placeholder="Enter the amount"
-              className="w-full h-[44px] sm:h-[40px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-[14px] font-mono text-[#15191E] placeholder:text-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)]"
+              className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 text-[14px] font-mono tabular-nums text-[#15191E] placeholder:text-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)]"
             />
           </div>
 

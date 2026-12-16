@@ -231,26 +231,30 @@ export const OrderCart: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="relative">
                   <input
+                    id="cart-customer-name"
                     type="text"
                     autoComplete="name"
                     value={cartCustomerName}
                     onChange={(e) => setCartCustomerName(e.target.value)}
                     placeholder="Customer Name (Optional)"
-                    className="w-full h-[34px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] pl-7 pr-2.5 text-xs text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5]"
+                    aria-label="Customer Name (Optional)"
+                    className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] pl-8 pr-2.5 text-xs text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#006EF5]"
                   />
-                  <User className="w-3 h-3 text-[#8B8D98] absolute left-2.5 top-2.5" />
+                  <User className="w-3.5 h-3.5 text-[#60646C] absolute left-2.5 top-3.5" aria-hidden="true" />
                 </div>
 
                 <div className="relative">
                   <input
+                    id="cart-customer-phone"
                     type="tel"
                     autoComplete="tel"
                     value={cartCustomerPhone}
                     onChange={(e) => setCartCustomerPhone(e.target.value)}
                     placeholder="Phone Number (for SMS & Invoice)"
-                    className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] pl-8 pr-2.5 text-xs text-[#15191E] font-mono placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5]"
+                    aria-label="Customer Phone Number"
+                    className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] pl-8 pr-2.5 text-xs text-[#15191E] font-mono tabular-nums placeholder-[#60646C] focus:outline-none focus:border-[#006EF5]"
                   />
-                  <Phone className="w-3.5 h-3.5 text-[#8B8D98] absolute left-2.5 top-3.5" />
+                  <Phone className="w-3.5 h-3.5 text-[#60646C] absolute left-2.5 top-3.5" aria-hidden="true" />
                 </div>
               </div>
             </div>
@@ -259,7 +263,7 @@ export const OrderCart: React.FC = () => {
           {/* Table Selector (if destination is Table) */}
           {cartDestination === 'table' && (
             <div>
-              <label className="block text-xs font-medium text-[#15191E] mb-1">
+              <label htmlFor="cart-active-table-select" className="block text-xs font-medium text-[#15191E] mb-1">
                 Select Active Game Table
               </label>
               {occupiedTables.length === 0 ? (
@@ -278,10 +282,11 @@ export const OrderCart: React.FC = () => {
                 </div>
               ) : (
                 <select
+                  id="cart-active-table-select"
                   value={selectedTableId}
                   onChange={(e) => setSelectedTableId(e.target.value)}
                   required
-                  className="w-full h-[38px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-xs text-[#15191E] focus:outline-none focus:border-[#006EF5]"
+                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-xs text-[#15191E] focus:outline-none focus:border-[#006EF5]"
                 >
                   <option value="" disabled>Select a table</option>
                   {occupiedTables.map((t) => {

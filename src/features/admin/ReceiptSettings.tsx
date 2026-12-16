@@ -135,72 +135,77 @@ export const ReceiptSettings: React.FC = () => {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-[#15191E] mb-1">
+                <label htmlFor="rcpt-venue-name" className="block text-xs font-medium text-[#15191E] mb-1">
                   Venue / Business Name
                 </label>
                 <input
+                  id="rcpt-venue-name"
                   type="text"
                   value={config.venueName}
                   onChange={(e) => handleChange('venueName', e.target.value)}
                   placeholder="THE CUE NATION"
                   required
-                  className="w-full h-[38px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs font-semibold uppercase text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs font-semibold uppercase text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#15191E] mb-1">
+                  <label htmlFor="rcpt-tagline" className="block text-xs font-medium text-[#15191E] mb-1">
                     Tagline / Sub-header
                   </label>
                   <input
+                    id="rcpt-tagline"
                     type="text"
                     value={config.tagline}
                     onChange={(e) => handleChange('tagline', e.target.value)}
                     placeholder="Billiards · Snooker · Artisanal Café"
-                    className="w-full h-[38px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#15191E] mb-1">
+                  <label htmlFor="rcpt-contact-phone" className="block text-xs font-medium text-[#15191E] mb-1">
                     Contact Phone / Hotline
                   </label>
                   <input
+                    id="rcpt-contact-phone"
                     type="text"
                     value={config.contactPhone}
                     onChange={(e) => handleChange('contactPhone', e.target.value)}
                     placeholder="+91 98220 14820"
-                    className="w-full h-[38px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#15191E] mb-1 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#60646C]" />
-                  <span>Address & Branch Location</span>
+                <label htmlFor="rcpt-address" className="block text-xs font-medium text-[#15191E] mb-1 flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#60646C]" aria-hidden="true" />
+                  <span>Address &amp; Branch Location</span>
                 </label>
                 <input
+                  id="rcpt-address"
                   type="text"
                   value={config.addressLine}
                   onChange={(e) => handleChange('addressLine', e.target.value)}
                   placeholder="FC Road / Senapati Bapat Marg, Pune, MH"
-                  className="w-full h-[38px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#15191E] mb-1 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-[#60646C]" />
+                <label htmlFor="rcpt-default-cashier" className="block text-xs font-medium text-[#15191E] mb-1 flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-[#60646C]" aria-hidden="true" />
                   <span>Default Cashier / Staff Label</span>
                 </label>
                 <input
+                  id="rcpt-default-cashier"
                   type="text"
                   value={config.defaultCashierName}
                   onChange={(e) => handleChange('defaultCashierName', e.target.value)}
                   placeholder="Duty Cashier"
-                  className="w-full h-[38px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
             </div>
@@ -246,21 +251,23 @@ export const ReceiptSettings: React.FC = () => {
 
               {/* Toggles */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <label className="flex items-center gap-2.5 p-2.5 rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
+                <label htmlFor="rcpt-toggle-time" className="flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
                   <input
+                    id="rcpt-toggle-time"
                     type="checkbox"
                     checked={config.showStartEndTime}
                     onChange={(e) => handleChange('showStartEndTime', e.target.checked)}
                     className="w-4 h-4 text-[#FF5900] rounded focus:ring-0"
                   />
                   <div>
-                    <div className="text-xs font-semibold text-[#15191E]">Start & End Timings</div>
-                    <div className="text-[10px] text-[#60646C]">Print table duration proof times</div>
+                    <div className="text-xs font-semibold text-[#15191E]">Start &amp; End Timings</div>
+                    <div className="text-[11px] text-[#60646C]">Print table duration proof times</div>
                   </div>
                 </label>
 
-                <label className="flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
+                <label htmlFor="rcpt-toggle-cashier" className="flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
                   <input
+                    id="rcpt-toggle-cashier"
                     type="checkbox"
                     checked={config.showCashier}
                     onChange={(e) => handleChange('showCashier', e.target.checked)}
@@ -272,8 +279,9 @@ export const ReceiptSettings: React.FC = () => {
                   </div>
                 </label>
 
-                <label className="flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
+                <label htmlFor="rcpt-toggle-pay" className="flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
                   <input
+                    id="rcpt-toggle-pay"
                     type="checkbox"
                     checked={config.showPaymentMode}
                     onChange={(e) => handleChange('showPaymentMode', e.target.checked)}
@@ -285,8 +293,9 @@ export const ReceiptSettings: React.FC = () => {
                   </div>
                 </label>
 
-                <label className="flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
+                <label htmlFor="rcpt-toggle-cust" className="flex items-center gap-2.5 p-3 min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7]/50 cursor-pointer hover:bg-[#F3F3F7]">
                   <input
+                    id="rcpt-toggle-cust"
                     type="checkbox"
                     checked={config.showCustomerName}
                     onChange={(e) => handleChange('showCustomerName', e.target.checked)}
@@ -310,28 +319,30 @@ export const ReceiptSettings: React.FC = () => {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-medium text-[#15191E] mb-1">
+                <label htmlFor="rcpt-footer-1" className="block text-xs font-medium text-[#15191E] mb-1">
                   Primary Footer Greeting
                 </label>
                 <input
+                  id="rcpt-footer-1"
                   type="text"
                   value={config.footerMessage1}
                   onChange={(e) => handleChange('footerMessage1', e.target.value)}
                   placeholder="Visit Again! Keep cueing at TCN"
-                  className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#15191E] mb-1">
+                <label htmlFor="rcpt-footer-2" className="block text-xs font-medium text-[#15191E] mb-1">
                   Secondary Notice / Tournament Hotline
                 </label>
                 <input
+                  id="rcpt-footer-2"
                   type="text"
                   value={config.footerMessage2}
                   onChange={(e) => handleChange('footerMessage2', e.target.value)}
                   placeholder="For feedback or tournament entries: +91 98220 14820"
-                  className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] bg-[#FFFFFF] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
             </div>

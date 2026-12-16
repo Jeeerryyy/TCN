@@ -9,6 +9,7 @@ import {
   getLocalDateString,
   formatFriendlyDate,
 } from '../../utils/formatters';
+import { CountUpNumber } from '../../components/ui/CountUpNumber';
 import {
   CreditCard,
   Banknote,
@@ -293,75 +294,75 @@ export const RevenueReports: React.FC = () => {
           </div>
 
           {/* 4 Primary Daily KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 tcn-stagger">
             {/* Daily Card 1: Gross Revenue */}
-            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-5 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
+            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-5 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.07)]">
               <div className="flex items-center justify-between text-[#60646C]">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#15191E]">
                   {activeInspectRecord.isToday ? "Today's Live Revenue" : "Day's Net Revenue"}
                 </span>
-                <div className="w-8 h-8 rounded-[6px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
-                  <Banknote className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-[8px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
+                  <Banknote className="w-4 h-4" aria-hidden="true" />
                 </div>
               </div>
-              <div className="text-2xl sm:text-3xl font-mono font-bold text-[#FF5900]">
-                {formatINR(activeInspectRecord.totalGross)}
+              <div className="text-2xl sm:text-3xl font-mono tabular-nums slashed-zero font-bold text-[#C44200]">
+                <CountUpNumber value={activeInspectRecord.totalGross} formatter={formatINR} />
               </div>
-              <div className="text-[11px] text-[#0D9926] font-semibold flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Across {activeInspectRecord.billCount} settled tickets
+              <div className="text-[11px] text-[#0D9926] font-semibold flex items-center gap-1 tabular-nums">
+                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Across {activeInspectRecord.billCount} settled tickets
               </div>
             </div>
 
             {/* Daily Card 2: Billiards & Snooker Play */}
-            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-5 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
+            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-5 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.07)]">
               <div className="flex items-center justify-between text-[#60646C]">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#15191E]">
                   Table Game Play
                 </span>
-                <div className="w-8 h-8 rounded-[6px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
-                  <Clock className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-[8px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
+                  <Clock className="w-4 h-4" aria-hidden="true" />
                 </div>
               </div>
-              <div className="text-2xl sm:text-3xl font-mono font-bold text-[#0D9926]">
-                {formatINR(activeInspectRecord.tableRevenue)}
+              <div className="text-2xl sm:text-3xl font-mono tabular-nums slashed-zero font-bold text-[#0D9926]">
+                <CountUpNumber value={activeInspectRecord.tableRevenue} formatter={formatINR} />
               </div>
-              <div className="text-[11px] text-[#60646C]">
+              <div className="text-[11px] text-[#60646C] tabular-nums">
                 {Math.round((activeInspectRecord.tableRevenue / (activeInspectRecord.totalGross || 1)) * 100)}% of day's intake
               </div>
             </div>
 
             {/* Daily Card 3: Snacks & Drinks */}
-            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-5 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
+            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-5 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.07)]">
               <div className="flex items-center justify-between text-[#60646C]">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#15191E]">
-                  Café & Drinks Sales
+                  Café &amp; Drinks Sales
                 </span>
-                <div className="w-8 h-8 rounded-[6px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center border border-[#006EF5]/20">
-                  <Coffee className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-[8px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center border border-[#006EF5]/20">
+                  <Coffee className="w-4 h-4" aria-hidden="true" />
                 </div>
               </div>
-              <div className="text-2xl sm:text-3xl font-mono font-bold text-[#006EF5]">
-                {formatINR(activeInspectRecord.cafeRevenue)}
+              <div className="text-2xl sm:text-3xl font-mono tabular-nums slashed-zero font-bold text-[#006EF5]">
+                <CountUpNumber value={activeInspectRecord.cafeRevenue} formatter={formatINR} />
               </div>
-              <div className="text-[11px] text-[#60646C]">
+              <div className="text-[11px] text-[#60646C] tabular-nums">
                 {Math.round((activeInspectRecord.cafeRevenue / (activeInspectRecord.totalGross || 1)) * 100)}% of day's intake
               </div>
             </div>
 
             {/* Daily Card 4: Discounts & Taxes */}
-            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-5 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
+            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-5 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.07)]">
               <div className="flex items-center justify-between text-[#60646C]">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[#15191E]">
-                  Discounts & GST
+                  Discounts &amp; GST
                 </span>
-                <div className="w-8 h-8 rounded-[6px] bg-[#FFF3E0] text-[#FF5900] flex items-center justify-center border border-[#FF5900]/20">
-                  <CreditCard className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-[8px] bg-[#FFF3E0] text-[#C44200] flex items-center justify-center border border-[#FF5900]/20">
+                  <CreditCard className="w-4 h-4" aria-hidden="true" />
                 </div>
               </div>
-              <div className="text-2xl sm:text-3xl font-mono font-bold text-[#15191E]">
-                {formatINR(activeInspectRecord.gst)}
+              <div className="text-2xl sm:text-3xl font-mono tabular-nums slashed-zero font-bold text-[#15191E]">
+                <CountUpNumber value={activeInspectRecord.gst} formatter={formatINR} />
               </div>
-              <div className="text-[11px] text-[#60646C]">
+              <div className="text-[11px] text-[#60646C] tabular-nums">
                 Discounts given: {formatINR(activeInspectRecord.discounts)}
               </div>
             </div>
@@ -455,13 +456,15 @@ export const RevenueReports: React.FC = () => {
 
               <div className="w-full sm:w-64">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-[#60646C] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-[#60646C] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
-                    type="text"
+                    id="ledger-date-search"
+                    type="search"
                     value={ledgerSearch}
                     onChange={(e) => setLedgerSearch(e.target.value)}
                     placeholder="Search date (YYYY-MM-DD)..."
-                    className="w-full min-h-[44px] pl-9 pr-3 text-xs bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] focus:outline-none focus:border-[#FF5900] text-[#15191E]"
+                    aria-label="Search historical revenue ledger by date"
+                    className="w-full min-h-[44px] pl-9 pr-3 text-xs bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] focus:outline-none focus:border-[#FF5900] text-[#15191E]"
                   />
                 </div>
               </div>
@@ -594,39 +597,39 @@ export const RevenueReports: React.FC = () => {
       {reportView === 'overall' && (
         <div className="space-y-6">
           {/* Top 3 Department Breakdown Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-6 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 tcn-stagger">
+            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-4 sm:p-6 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.07)]">
               <div className="text-[12px] font-semibold text-[#60646C] uppercase">
                 Overall Revenue Collected
               </div>
-              <div className="text-[24px] sm:text-[28px] font-mono font-bold text-[#FF5900]">
-                {formatINR(totalGrossRevenue)}
+              <div className="text-[24px] sm:text-[28px] font-mono tabular-nums slashed-zero font-bold text-[#C44200]">
+                <CountUpNumber value={totalGrossRevenue} formatter={formatINR} />
               </div>
-              <div className="text-[12px] text-[#8B8D98]">
+              <div className="text-[12px] text-[#60646C] tabular-nums">
                 Across all {validBills.length} settled invoices
               </div>
             </div>
 
-            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-6 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
+            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-4 sm:p-6 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.07)]">
               <div className="text-[12px] font-semibold text-[#60646C] uppercase">
-                All-Time Billiards & Snooker Play
+                All-Time Billiards &amp; Snooker Play
               </div>
-              <div className="text-[24px] sm:text-[28px] font-mono font-bold text-[#0D9926]">
-                {formatINR(totalTableRevenue)}
+              <div className="text-[24px] sm:text-[28px] font-mono tabular-nums slashed-zero font-bold text-[#0D9926]">
+                <CountUpNumber value={totalTableRevenue} formatter={formatINR} />
               </div>
-              <div className="text-[12px] text-[#8B8D98]">
+              <div className="text-[12px] text-[#60646C] tabular-nums">
                 {Math.round((totalTableRevenue / (totalGrossRevenue || 1)) * 100)}% of total business
               </div>
             </div>
 
-            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 sm:p-6 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.08)]">
+            <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-4 sm:p-6 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.07)]">
               <div className="text-[12px] font-semibold text-[#60646C] uppercase">
-                All-Time Café & Beverage Sales
+                All-Time Café &amp; Beverage Sales
               </div>
-              <div className="text-[24px] sm:text-[28px] font-mono font-bold text-[#006EF5]">
-                {formatINR(totalCafeRevenue)}
+              <div className="text-[24px] sm:text-[28px] font-mono tabular-nums slashed-zero font-bold text-[#006EF5]">
+                <CountUpNumber value={totalCafeRevenue} formatter={formatINR} />
               </div>
-              <div className="text-[12px] text-[#8B8D98]">
+              <div className="text-[12px] text-[#60646C] tabular-nums">
                 {Math.round((totalCafeRevenue / (totalGrossRevenue || 1)) * 100)}% of total business
               </div>
             </div>

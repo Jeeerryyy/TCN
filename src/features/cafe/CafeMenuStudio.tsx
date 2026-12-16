@@ -264,30 +264,36 @@ export const CafeMenuStudio: React.FC = () => {
         </div>
 
         <input
+          id="cms-quick-name"
           type="text"
           value={quickName}
           onChange={(e) => setQuickName(e.target.value)}
           placeholder="Item Name (e.g. Sprite, Thums Up, Lays)..."
-          className="flex-1 min-w-[160px] min-h-[44px] px-3.5 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[6px] text-xs text-[#15191E] placeholder-[#8B8D98] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors"
+          aria-label="Quick add item name"
+          className="flex-1 min-w-[160px] min-h-[44px] px-3.5 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[8px] text-xs text-[#15191E] placeholder-[#60646C] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors"
         />
 
         <div className="relative w-full sm:w-28 shrink-0">
-          <span className="absolute left-3 top-3 text-xs font-mono text-[#8B8D98]">₹</span>
+          <span className="absolute left-3 top-3.5 text-xs font-mono text-[#60646C]" aria-hidden="true">₹</span>
           <input
+            id="cms-quick-price"
             type="number"
             min="0"
             step="1"
             value={quickPrice}
             onChange={(e) => setQuickPrice(e.target.value)}
             placeholder="Price"
-            className="w-full min-h-[44px] pl-7 pr-3 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[6px] text-xs font-mono text-[#15191E] placeholder-[#8B8D98] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors"
+            aria-label="Quick add item price"
+            className="w-full min-h-[44px] pl-7 pr-3 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[8px] text-xs font-mono tabular-nums text-[#15191E] placeholder-[#60646C] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors"
           />
         </div>
 
         <select
+          id="cms-quick-category"
           value={quickCategory}
           onChange={(e) => setQuickCategory(e.target.value as CafeCategory)}
-          className="min-h-[44px] px-3 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[6px] text-xs text-[#15191E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors shrink-0"
+          aria-label="Quick add item category"
+          className="min-h-[44px] px-3 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[8px] text-xs text-[#15191E] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#FF5900] transition-colors shrink-0"
         >
           <option value="beverages">Beverages (Cold Drinks)</option>
           <option value="snacks">Snacks & Munchies</option>
@@ -519,28 +525,30 @@ export const CafeMenuStudio: React.FC = () => {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#15191E] mb-1">
+                <label htmlFor="cms-modal-name" className="block text-xs font-semibold text-[#15191E] mb-1">
                   Item Name *
                 </label>
                 <input
+                  id="cms-modal-name"
                   type="text"
                   value={itemName}
                   onChange={(e) => setItemName(e.target.value)}
                   placeholder="e.g. Fanta, Redbull, Cola..."
-                  className="w-full h-10 px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900] focus:ring-1 focus:ring-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900] focus:ring-1 focus:ring-[#FF5900]"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#15191E] mb-1">
+                  <label htmlFor="cms-modal-category" className="block text-xs font-medium text-[#15191E] mb-1">
                     Category *
                   </label>
                   <select
+                    id="cms-modal-category"
                     value={itemCategory}
                     onChange={(e) => setItemCategory(e.target.value as CafeCategory)}
-                    className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                   >
                     {CATEGORY_OPTIONS.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -551,48 +559,52 @@ export const CafeMenuStudio: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#15191E] mb-1">
+                  <label htmlFor="cms-modal-price" className="block text-xs font-medium text-[#15191E] mb-1">
                     Price (₹) *
                   </label>
                   <input
+                    id="cms-modal-price"
                     type="number"
                     min="0"
                     step="1"
                     value={itemPrice}
                     onChange={(e) => setItemPrice(e.target.value)}
                     placeholder="e.g. 40"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] font-mono focus:outline-none focus:border-[#FF5900]"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] font-mono tabular-nums focus:outline-none focus:border-[#FF5900]"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#15191E] mb-1">
+                <label htmlFor="cms-modal-desc" className="block text-xs font-medium text-[#15191E] mb-1">
                   Description (Optional)
                 </label>
                 <input
+                  id="cms-modal-desc"
                   type="text"
                   value={itemDesc}
                   onChange={(e) => setItemDesc(e.target.value)}
                   placeholder="e.g. Chilled sparkling orange soda (250ml)"
-                  className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
+                <label htmlFor="cms-modal-available" className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
                   <input
+                    id="cms-modal-available"
                     type="checkbox"
                     checked={isAvailable}
                     onChange={(e) => setIsAvailable(e.target.checked)}
                     className="w-4 h-4 text-[#FF5900] rounded focus:ring-0"
                   />
-                  <span>In Stock & Available</span>
+                  <span>In Stock &amp; Available</span>
                 </label>
 
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
+                <label htmlFor="cms-modal-veg" className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
                   <input
+                    id="cms-modal-veg"
                     type="checkbox"
                     checked={isVegetarian}
                     onChange={(e) => setIsVegetarian(e.target.checked)}

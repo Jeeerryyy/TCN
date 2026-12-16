@@ -12,6 +12,7 @@ import { TransferTableModal } from '../tables/TransferTableModal';
 import { SettleBillModal } from '../billing/SettleBillModal';
 import { InvoiceReceipt } from '../billing/InvoiceReceipt';
 import { formatINR, getBillDateString, getLocalDateString } from '../../utils/formatters';
+import { CountUpNumber } from '../../components/ui/CountUpNumber';
 import { Table } from '../../types/table.types';
 import {
   Banknote,
@@ -131,40 +132,40 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
       </div>
 
       {/* Live Running Tables Status Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 tcn-stagger">
         {/* Pool Running */}
-        <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] shadow-[0px_2px_10px_rgba(21,25,30,0.06)]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-[8px] bg-[#FFF4ED] text-[#FF5900] flex items-center justify-center font-medium text-sm border border-[#FF5900]/30 shrink-0">
+            <div className="w-9 h-9 rounded-[8px] bg-[#FFF4ED] text-[#C44200] flex items-center justify-center font-medium text-sm border border-[#FF5900]/30 shrink-0">
               P
             </div>
             <div>
               <h3 className="text-[14px] font-medium text-[#15191E]">Pool Tables</h3>
-              <div className="text-[12px] text-[#60646C]">
+              <div className="text-[12px] text-[#60646C] tabular-nums">
                 {totalPoolCount - runningPoolCount} of {totalPoolCount} tables vacant
               </div>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-mono font-medium bg-[#FFF4ED] text-[#FF5900] border border-[#FF5900]/30">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-mono tabular-nums font-medium bg-[#FFF4ED] text-[#C44200] border border-[#FF5900]/30 whitespace-nowrap">
             <span className={`w-2 h-2 rounded-full ${runningPoolCount > 0 ? 'bg-[#FF5900]' : 'bg-[#B9BBC6]'}`} />
             {runningPoolCount} / {totalPoolCount} active
           </span>
         </div>
 
         {/* Snooker Running */}
-        <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] shadow-[0px_2px_10px_rgba(21,25,30,0.06)]">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-[8px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center font-medium text-sm border border-[#006EF5]/30 shrink-0">
               S
             </div>
             <div>
               <h3 className="text-[14px] font-medium text-[#15191E]">Snooker Tables</h3>
-              <div className="text-[12px] text-[#60646C]">
+              <div className="text-[12px] text-[#60646C] tabular-nums">
                 {totalSnookerCount - runningSnookerCount} of {totalSnookerCount} tables vacant
               </div>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-mono font-medium bg-[#D5E8FB] text-[#006EF5] border border-[#006EF5]/30">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-mono tabular-nums font-medium bg-[#D5E8FB] text-[#006EF5] border border-[#006EF5]/30 whitespace-nowrap">
             <span className={`w-2 h-2 rounded-full ${runningSnookerCount > 0 ? 'bg-[#006EF5]' : 'bg-[#B9BBC6]'}`} />
             {runningSnookerCount} / {totalSnookerCount} active
           </span>
@@ -172,28 +173,28 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
       </div>
 
       {/* 4 Primary Operational Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 tcn-stagger">
         {/* KPI 1 */}
         {isAdmin ? (
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] flex flex-col justify-between text-[13px]">
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-4 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.06)] flex flex-col justify-between text-[13px]">
             <div>
               <div className="flex items-center justify-between text-[#60646C]">
                 <span className="text-[12px] font-medium text-[#60646C]">
                   {adminRevenueMode === 'per_day' ? "Today's Revenue" : 'Overall Revenue'}
                 </span>
                 <div className="w-7 h-7 rounded-[6px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
-                  <Banknote className="w-3.5 h-3.5" />
+                  <Banknote className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
               </div>
 
               {/* Segmented Mode Switcher */}
-              <div className="mt-2 inline-flex p-0.5 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] text-[11px]">
+              <div className="mt-2 inline-flex p-0.5 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] text-[11px]">
                 <button
                   type="button"
                   onClick={() => setAdminRevenueMode('per_day')}
-                  className={`min-h-[44px] px-3 py-1.5 rounded-[4px] transition-colors ${
+                  className={`min-h-[44px] px-3 py-1.5 rounded-[6px] whitespace-nowrap transition-colors ${
                     adminRevenueMode === 'per_day'
-                      ? 'bg-[#FFFFFF] text-[#FF5900] font-medium'
+                      ? 'bg-[#FFFFFF] text-[#C44200] font-medium'
                       : 'text-[#60646C] hover:text-[#000000]'
                   }`}
                 >
@@ -202,9 +203,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
                 <button
                   type="button"
                   onClick={() => setAdminRevenueMode('overall')}
-                  className={`min-h-[44px] px-3 py-1.5 rounded-[4px] transition-colors ${
+                  className={`min-h-[44px] px-3 py-1.5 rounded-[6px] whitespace-nowrap transition-colors ${
                     adminRevenueMode === 'overall'
-                      ? 'bg-[#FFFFFF] text-[#FF5900] font-medium'
+                      ? 'bg-[#FFFFFF] text-[#C44200] font-medium'
                       : 'text-[#60646C] hover:text-[#000000]'
                   }`}
                 >
@@ -212,14 +213,17 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
                 </button>
               </div>
 
-              <div className="text-2xl font-mono font-medium text-[#000000] mt-2 tracking-[-0.02em]">
-                {formatINR(adminRevenueMode === 'per_day' ? todayRevenue : overallRevenue)}
+              <div className="text-2xl font-mono tabular-nums slashed-zero font-medium text-[#000000] mt-2 tracking-[-0.02em]">
+                <CountUpNumber
+                  value={adminRevenueMode === 'per_day' ? todayRevenue : overallRevenue}
+                  formatter={formatINR}
+                />
               </div>
             </div>
 
             <div className="pt-2 border-t border-[#F3F3F7] flex items-center justify-between text-[12px]">
-              <div className="text-[#0D9926] flex items-center gap-1">
-                <TrendingUp className="w-3 h-3" />
+              <div className="text-[#0D9926] flex items-center gap-1 tabular-nums">
+                <TrendingUp className="w-3 h-3" aria-hidden="true" />
                 {adminRevenueMode === 'per_day'
                   ? `${todayBills.length} bills today`
                   : `${overallBills.length} total bills`}
@@ -227,22 +231,22 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               <button
                 type="button"
                 onClick={() => onNavigate('reports')}
-                className="min-h-[44px] px-2 text-[12px] font-medium text-[#006EF5] hover:underline flex items-center"
+                className="min-h-[44px] px-2 text-[12px] font-medium text-[#006EF5] hover:underline whitespace-nowrap flex items-center"
               >
                 Reports →
               </button>
             </div>
           </div>
         ) : (
-          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] text-[13px]">
+          <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-4 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.06)] text-[13px]">
             <div className="flex items-center justify-between text-[#60646C]">
               <span className="text-[12px] font-medium">Vacant Tables</span>
-              <div className="w-8 h-8 rounded-[6px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
-                <CheckCircle2 className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-[8px] bg-[#D1F4D2] text-[#0D9926] flex items-center justify-center border border-[#0D9926]/20">
+                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               </div>
             </div>
-            <div className="text-2xl font-mono font-medium text-[#000000] tracking-[-0.02em]">
-              {availableTables.length} / {tables.length}
+            <div className="text-2xl font-mono tabular-nums slashed-zero font-medium text-[#000000] tracking-[-0.02em]">
+              <CountUpNumber value={availableTables.length} /> / {tables.length}
             </div>
             <div className="text-[12px] text-[#0D9926]">
               Ready for immediate game
@@ -251,31 +255,31 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
         )}
 
         {/* KPI 2 */}
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] text-[13px]">
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-4 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.06)] text-[13px]">
           <div className="flex items-center justify-between text-[#60646C]">
             <span className="text-[12px] font-medium">Occupied Tables</span>
-            <div className="w-8 h-8 rounded-[6px] bg-[#FFA500]/15 text-[#FFA500] flex items-center justify-center border border-[#FFA500]/30">
-              <Clock className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-[8px] bg-[#FFA500]/15 text-[#C44200] flex items-center justify-center border border-[#FFA500]/30">
+              <Clock className="w-4 h-4" aria-hidden="true" />
             </div>
           </div>
-          <div className="text-2xl font-mono font-medium text-[#FF5900] tracking-[-0.02em]">
-            {occupiedTables.length} / {tables.length}
+          <div className="text-2xl font-mono tabular-nums slashed-zero font-medium text-[#C44200] tracking-[-0.02em]">
+            <CountUpNumber value={occupiedTables.length} /> / {tables.length}
           </div>
-          <div className="text-[12px] text-[#60646C]">
+          <div className="text-[12px] text-[#60646C] tabular-nums">
             {availableTables.length} tables vacant
           </div>
         </div>
 
         {/* KPI 3 */}
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] text-[13px]">
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-4 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.06)] text-[13px]">
           <div className="flex items-center justify-between text-[#60646C]">
             <span className="text-[12px] font-medium">Pending KOTs</span>
-            <div className="w-8 h-8 rounded-[6px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center border border-[#006EF5]/20">
-              <Coffee className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-[8px] bg-[#D5E8FB] text-[#006EF5] flex items-center justify-center border border-[#006EF5]/20">
+              <Coffee className="w-4 h-4" aria-hidden="true" />
             </div>
           </div>
-          <div className="text-2xl font-mono font-medium text-[#000000] tracking-[-0.02em]">
-            {activeKitchenOrders.length}
+          <div className="text-2xl font-mono tabular-nums slashed-zero font-medium text-[#000000] tracking-[-0.02em]">
+            <CountUpNumber value={activeKitchenOrders.length} />
           </div>
           <div className="text-[12px] text-[#006EF5] flex items-center justify-between">
             <span>In preparation</span>
@@ -283,26 +287,26 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
               <button
                 type="button"
                 onClick={() => onNavigate('kitchen')}
-                className="hover:underline flex items-center text-[12px] font-medium text-[#006EF5]"
+                className="min-h-[44px] px-2 hover:underline flex items-center text-[12px] font-medium text-[#006EF5] whitespace-nowrap"
               >
-                View KOT <ChevronRight className="w-3 h-3" />
+                View KOT <ChevronRight className="w-3 h-3" aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
 
         {/* KPI 4 */}
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-4 space-y-2 shadow-[0px_2px_8px_rgba(0,0,0,0.06)] text-[13px]">
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[12px] p-4 space-y-2 shadow-[0px_2px_10px_rgba(21,25,30,0.06)] text-[13px]">
           <div className="flex items-center justify-between text-[#60646C]">
             <span className="text-[12px] font-medium">Club Members</span>
-            <div className="w-8 h-8 rounded-[6px] bg-[#E6E2FF] text-[#3C16D5] flex items-center justify-center border border-[#3C16D5]/20">
-              <Users className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-[8px] bg-[#E6E2FF] text-[#3C16D5] flex items-center justify-center border border-[#3C16D5]/20">
+              <Users className="w-4 h-4" aria-hidden="true" />
             </div>
           </div>
-          <div className="text-2xl font-mono font-medium text-[#000000] tracking-[-0.02em]">
-            {customers.length}
+          <div className="text-2xl font-mono tabular-nums slashed-zero font-medium text-[#000000] tracking-[-0.02em]">
+            <CountUpNumber value={customers.length} />
           </div>
-          <div className="text-[12px] text-[#60646C]">
+          <div className="text-[12px] text-[#60646C] tabular-nums">
             {customers.filter((c) => c.tier !== 'standard').length} VIP members
           </div>
         </div>
@@ -310,38 +314,38 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
 
       {/* View Mode Switcher (Responsive wrapping on mobile) */}
       {isAdmin && (
-        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] p-2 sm:p-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 shadow-[0px_2px_8px_rgba(0,0,0,0.04)]">
+        <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-2 sm:p-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 shadow-[0px_2px_8px_rgba(21,25,30,0.05)]">
           <div className="flex flex-wrap items-center gap-1.5 w-full lg:w-auto">
             <button
               type="button"
               onClick={() => setViewMode('floor')}
-              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-[12px] transition-colors flex items-center gap-1.5 ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-[8px] text-[12px] whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 viewMode === 'floor'
-                  ? 'bg-[#FF5900] text-white font-medium'
+                  ? 'bg-[#FF5900] text-white font-medium shadow-[0px_2px_8px_rgba(255,89,0,0.20)]'
                   : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'
               }`}
             >
-              <Play className="w-3.5 h-3.5" />
-              <span>Floor & Live Boards</span>
+              <Play className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Floor &amp; Live Boards</span>
             </button>
 
             <button
               type="button"
               onClick={() => setViewMode('cloth_care')}
-              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-[12px] transition-colors flex items-center gap-1.5 ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-[8px] text-[12px] whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 viewMode === 'cloth_care'
-                  ? 'bg-[#FF5900] text-white font-medium'
+                  ? 'bg-[#FF5900] text-white font-medium shadow-[0px_2px_8px_rgba(255,89,0,0.20)]'
                   : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'
               }`}
             >
-              <Flame className="w-3.5 h-3.5" />
-              <span>Table Hours & Ironing</span>
+              <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Table Hours &amp; Ironing</span>
             </button>
 
             <button
               type="button"
               onClick={() => setViewMode('analytics')}
-              className={`min-h-[44px] px-3 py-1.5 rounded-[6px] text-[12px] transition-colors flex items-center gap-1.5 ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-[8px] text-[12px] whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 viewMode === 'analytics'
                   ? 'bg-[#006EF5] text-white font-medium'
                   : 'bg-[#F3F3F7] text-[#60646C] hover:text-[#000000]'

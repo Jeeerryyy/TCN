@@ -185,16 +185,17 @@ export const DatabaseSettings: React.FC = () => {
         {/* Credentials Form */}
         <form onSubmit={handleSaveCredentials} className="space-y-4 pt-2 text-xs">
           <div>
-            <label className="block font-medium text-xs text-[#15191E] mb-1">
+            <label htmlFor="db-supabase-url" className="block font-medium text-xs text-[#15191E] mb-1">
               Supabase Project URL
             </label>
             <input
+              id="db-supabase-url"
               type="url"
               required
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="Enter your website URL"
-              className="w-full h-[44px] sm:h-[40px] px-3.5 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+              className="w-full min-h-[44px] px-3.5 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
             />
             <p className="text-[11px] text-[#60646C] mt-1">
               Find this in your Supabase Dashboard under Project Settings &gt; API.
@@ -202,16 +203,17 @@ export const DatabaseSettings: React.FC = () => {
           </div>
 
           <div>
-            <label className="block font-medium text-xs text-[#15191E] mb-1">
+            <label htmlFor="db-supabase-key" className="block font-medium text-xs text-[#15191E] mb-1">
               Supabase Anon Public API Key
             </label>
             <input
+              id="db-supabase-key"
               type="password"
               required
               value={key}
               onChange={(e) => setKey(e.target.value)}
               placeholder="Enter your API key"
-              className="w-full h-[44px] sm:h-[40px] px-3.5 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+              className="w-full min-h-[44px] px-3.5 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
             />
             <p className="text-[11px] text-[#60646C] mt-1">
               Safe public anonymous key used for client authentication and row-level security.

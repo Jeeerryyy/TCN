@@ -350,19 +350,22 @@ export const BookingManager: React.FC = () => {
         <div className="px-4 sm:px-6 py-3 bg-[#F8F9FA] border-b border-[#B9BBC6] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 text-[#8B8D98] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#60646C] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
-              type="text"
+              id="booking-search-input"
+              type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search customer, phone, table..."
-              className="w-full min-h-[44px] pl-9 pr-9 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[13px] text-[#15191E] outline-none focus:border-[#006EF5] placeholder:text-[#8B8D98]"
+              aria-label="Search reservations by customer, phone, or table"
+              className="w-full min-h-[44px] pl-9 pr-11 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[13px] text-[#15191E] outline-none focus:border-[#006EF5] placeholder:text-[#60646C]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-xs text-[#8B8D98] hover:text-[#15191E]"
+                aria-label="Clear booking search"
+                className="absolute right-0 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-xs text-[#60646C] hover:text-[#15191E]"
               >
                 ✕
               </button>
@@ -594,14 +597,15 @@ export const BookingManager: React.FC = () => {
 
             <div className="flex flex-wrap items-center justify-center gap-2">
               <div className="flex items-center gap-1.5">
-                <span className="text-[#60646C]">Rows:</span>
+                <label htmlFor="booking-rows-per-page" className="text-[#60646C]">Rows:</label>
                 <select
+                  id="booking-rows-per-page"
                   value={pageSize}
                   onChange={(e) => {
                     setPageSize(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] px-2 min-h-[44px] text-[12px] text-[#15191E] outline-none"
+                  className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2 min-h-[44px] text-[12px] text-[#15191E] outline-none"
                 >
                   <option value={25}>25</option>
                   <option value={50}>50</option>
@@ -677,13 +681,14 @@ export const BookingManager: React.FC = () => {
               />
 
               <div>
-                <label className="block font-medium text-xs text-[#15191E] mb-1">
+                <label htmlFor="booking-target-table" className="block font-medium text-xs text-[#15191E] mb-1">
                   Target Table
                 </label>
                 <select
+                  id="booking-target-table"
                   value={tableId}
                   onChange={(e) => setTableId(e.target.value)}
-                  className="w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                 >
                   <option value="" disabled>Select a table</option>
                   {tables.map((t) => (
@@ -696,40 +701,43 @@ export const BookingManager: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="booking-date" className="block font-medium text-xs text-[#15191E] mb-1">
                     Booking Date
                   </label>
                   <input
+                    id="booking-date"
                     type="date"
                     required
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="booking-start-time" className="block font-medium text-xs text-[#15191E] mb-1">
                     Start Time
                   </label>
                   <input
+                    id="booking-start-time"
                     type="time"
                     required
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono tabular-nums focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="booking-duration" className="block font-medium text-xs text-[#15191E] mb-1">
                     Duration (Minutes)
                   </label>
                   <select
+                    id="booking-duration"
                     value={durationMinutes}
                     onChange={(e) => setDurationMinutes(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   >
                     <option value="" disabled>Select duration</option>
                     <option value="30">30 Minutes</option>
@@ -740,31 +748,33 @@ export const BookingManager: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="booking-advance-deposit" className="block font-medium text-xs text-[#15191E] mb-1">
                     Advance Deposit (₹)
                   </label>
                   <input
+                    id="booking-advance-deposit"
                     type="number"
                     min={0}
                     step="any"
                     value={advanceDeposit}
                     onChange={(e) => setAdvanceDeposit(e.target.value)}
                     placeholder="Enter the amount"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono font-medium placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono tabular-nums font-medium placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-medium text-xs text-[#15191E] mb-1">
+                <label htmlFor="booking-notes" className="block font-medium text-xs text-[#15191E] mb-1">
                   Special Notes / Cues Request
                 </label>
                 <input
+                  id="booking-notes"
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Enter your message"
-                  className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                 />
               </div>
 

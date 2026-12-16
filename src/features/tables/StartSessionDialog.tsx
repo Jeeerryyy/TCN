@@ -148,15 +148,16 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
 
         {/* Notes / Special Instructions */}
         <div>
-          <label className="block text-xs font-medium text-[#15191E] mb-1">
+          <label htmlFor="start-session-notes" className="block text-xs font-medium text-[#15191E] mb-1">
             Session Notes / Cues Issued
           </label>
           <input
+            id="start-session-notes"
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Enter your message"
-            className="w-full h-[44px] sm:h-[40px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+            className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
           />
         </div>
 

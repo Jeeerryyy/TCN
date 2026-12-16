@@ -342,10 +342,12 @@ export const AdminTableUsageTracker: React.FC = () => {
 
           {/* Native Date Picker */}
           <div className="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] px-3 min-h-[44px] text-[12px]">
-            <Calendar className="w-3.5 h-3.5 text-[#006EF5]" />
+            <Calendar className="w-3.5 h-3.5 text-[#006EF5]" aria-hidden="true" />
             <input
+              id="usage-tracker-date"
               type="date"
               value={selectedDate}
+              aria-label="Select usage tracking date"
               onChange={(e) => {
                 if (e.target.value) setSelectedDate(e.target.value);
               }}

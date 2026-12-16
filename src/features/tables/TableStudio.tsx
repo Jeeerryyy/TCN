@@ -464,43 +464,46 @@ export const TableStudio: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="ts-table-name" className="block font-medium text-xs text-[#15191E] mb-1">
                     Table Name
                   </label>
                   <input
+                    id="ts-table-name"
                     type="text"
                     required
                     value={tableName}
                     onChange={(e) => setTableName(e.target.value)}
                     placeholder="Enter table name"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="ts-short-code" className="block font-medium text-xs text-[#15191E] mb-1">
                     Short Code (2-3 chars)
                   </label>
                   <input
+                    id="ts-short-code"
                     type="text"
                     required
                     maxLength={4}
                     value={shortCode}
                     onChange={(e) => setShortCode(e.target.value)}
                     placeholder="Enter short code"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono font-medium uppercase placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono tabular-nums font-medium uppercase placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="ts-game-type" className="block font-medium text-xs text-[#15191E] mb-1">
                     Game Type
                   </label>
                   <select
+                    id="ts-game-type"
                     value={tableType}
                     onChange={(e) => setTableType(e.target.value as TableType)}
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   >
                     <option value="" disabled>Select game type</option>
                     <option value="pool">Pool Table</option>
@@ -508,25 +511,27 @@ export const TableStudio: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="ts-table-size" className="block font-medium text-xs text-[#15191E] mb-1">
                     Table Size
                   </label>
                   <input
+                    id="ts-table-size"
                     type="text"
                     value={tableSize}
                     onChange={(e) => setTableSize(e.target.value)}
                     placeholder="Enter table size"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="ts-rate-hour" className="block font-medium text-xs text-[#15191E] mb-1">
                     Hourly Rate (₹)
                   </label>
                   <input
+                    id="ts-rate-hour"
                     type="number"
                     required
                     min={0}
@@ -540,14 +545,15 @@ export const TableStudio: React.FC = () => {
                       }
                     }}
                     placeholder="e.g. 150"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono font-medium placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] font-mono tabular-nums font-medium placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="ts-rate-min" className="block font-medium text-xs text-[#15191E] mb-1">
                     Rate / Minute (₹)
                   </label>
                   <input
+                    id="ts-rate-min"
                     type="number"
                     step="any"
                     min="0"
@@ -560,48 +566,51 @@ export const TableStudio: React.FC = () => {
                       }
                     }}
                     placeholder="e.g. 2.50"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#FF5900] font-mono font-medium placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#FF5900] font-mono tabular-nums font-medium placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="ts-min-duration" className="block font-medium text-xs text-[#15191E] mb-1">
                     Min Duration (mins)
                   </label>
                   <input
+                    id="ts-min-duration"
                     type="number"
                     min={0}
                     step="any"
                     value={minMinutes}
                     onChange={(e) => setMinMinutes(e.target.value)}
                     placeholder="0 = Exact Time"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] tabular-nums placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="ts-cloth-color" className="block font-medium text-xs text-[#15191E] mb-1">
                     Cloth / Felt Color
                   </label>
                   <input
+                    id="ts-cloth-color"
                     type="text"
                     value={clothColor}
                     onChange={(e) => setClothColor(e.target.value)}
                     placeholder="Enter cloth color"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
                 <div>
-                  <label className="block font-medium text-xs text-[#15191E] mb-1">
+                  <label htmlFor="ts-location-zone" className="block font-medium text-xs text-[#15191E] mb-1">
                     Arena Location Zone
                   </label>
                   <input
+                    id="ts-location-zone"
                     type="text"
                     value={locationZone}
                     onChange={(e) => setLocationZone(e.target.value)}
                     placeholder="Enter location zone"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border border-[#B9BBC6] text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#006EF5] focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all"
                   />
                 </div>
               </div>

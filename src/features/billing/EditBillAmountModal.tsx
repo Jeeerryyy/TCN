@@ -121,12 +121,13 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#006EF5] uppercase tracking-wider mb-1">
+            <label htmlFor="edit-bill-amount-new" className="block text-[11px] font-semibold text-[#006EF5] uppercase tracking-wider mb-1">
               New Final Amount (₹) <span className="text-[#FF5900]">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-2 text-xs font-mono text-[#8B8D98]">₹</span>
+              <span className="absolute left-3 top-3 text-xs font-mono text-[#60646C]" aria-hidden="true">₹</span>
               <input
+                id="edit-bill-amount-new"
                 type="number"
                 min="0"
                 step="1"
@@ -134,7 +135,7 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
                 value={newAmount}
                 onChange={(e) => setNewAmount(e.target.value === '' ? '' : Number(e.target.value))}
                 placeholder="0"
-                className="w-full h-[36px] pl-6 pr-3 font-mono font-bold text-sm bg-[#FFFFFF] border border-[#006EF5] rounded-[6px] text-[#15191E] focus:outline-none focus:ring-2 focus:ring-[#006EF5]/20"
+                className="w-full min-h-[44px] pl-6 pr-3 font-mono tabular-nums font-bold text-sm bg-[#FFFFFF] border border-[#006EF5] rounded-[8px] text-[#15191E] focus:outline-none focus:ring-2 focus:ring-[#006EF5]/20"
               />
             </div>
           </div>
@@ -158,35 +159,37 @@ export const EditBillAmountModal: React.FC<EditBillAmountModalProps> = ({
 
         {/* Reason for Edit */}
         <div>
-          <label className="block text-xs font-semibold text-[#15191E] mb-1">
+          <label htmlFor="edit-bill-amount-reason" className="block text-xs font-semibold text-[#15191E] mb-1">
             Reason for Adjustment <span className="text-[#FF5900]">*</span>
           </label>
           <input
+            id="edit-bill-amount-reason"
             type="text"
             required
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="e.g. VIP discount approved by management, waived round-off"
-            className="w-full h-[38px] px-3 text-xs bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+            className="w-full min-h-[44px] px-3 text-xs bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[#15191E] focus:outline-none focus:border-[#FF5900]"
           />
         </div>
 
         {/* Admin PIN */}
         <div>
-          <label className="block text-xs font-semibold text-[#15191E] mb-1 flex items-center justify-between">
+          <label htmlFor="edit-bill-amount-pin" className="block text-xs font-semibold text-[#15191E] mb-1 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5 text-[#FF5900]" /> Admin Authorization PIN <span className="text-[#FF5900]">*</span>
+              <KeyRound className="w-3.5 h-3.5 text-[#FF5900]" aria-hidden="true" /> Admin Authorization PIN <span className="text-[#FF5900]">*</span>
             </span>
             <span className="text-[11px] text-[#60646C] font-medium">Admin Required</span>
           </label>
           <input
+            id="edit-bill-amount-pin"
             type="password"
             maxLength={4}
             required
             value={adminPin}
             onChange={(e) => setAdminPin(e.target.value.replace(/\D/g, ''))}
             placeholder="Enter 4-digit Admin PIN"
-            className="w-full h-[38px] px-3 text-center tracking-[0.5em] font-mono font-bold text-sm bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+            className="w-full min-h-[44px] px-3 text-center tracking-[0.5em] font-mono tabular-nums font-bold text-sm bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[#15191E] focus:outline-none focus:border-[#FF5900]"
           />
         </div>
 

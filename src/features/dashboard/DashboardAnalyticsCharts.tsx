@@ -304,21 +304,23 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
       {timeFilter === 'custom' && (
         <div className="flex flex-wrap items-center gap-3 p-3 bg-[#F8F9FA] border border-[#B9BBC6] rounded-[8px] text-xs">
           <div className="flex items-center gap-2">
-            <span className="text-[#60646C] font-semibold">From:</span>
+            <label htmlFor="analytics-custom-start" className="text-[#60646C] font-semibold">From:</label>
             <input
+              id="analytics-custom-start"
               type="date"
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="px-2.5 py-1 bg-white border border-[#B9BBC6] rounded-[4px] font-mono text-xs text-[#15191E]"
+              className="min-h-[44px] px-2.5 py-1 bg-white border border-[#B9BBC6] rounded-[6px] font-mono tabular-nums text-xs text-[#15191E]"
             />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[#60646C] font-semibold">To:</span>
+            <label htmlFor="analytics-custom-end" className="text-[#60646C] font-semibold">To:</label>
             <input
+              id="analytics-custom-end"
               type="date"
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="px-2.5 py-1 bg-white border border-[#B9BBC6] rounded-[4px] font-mono text-xs text-[#15191E]"
+              className="min-h-[44px] px-2.5 py-1 bg-white border border-[#B9BBC6] rounded-[6px] font-mono tabular-nums text-xs text-[#15191E]"
             />
           </div>
           <div className="text-[11px] text-[#006EF5] font-semibold font-mono ml-auto">

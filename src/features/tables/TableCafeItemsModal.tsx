@@ -309,13 +309,15 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
                 </div>
 
                 <div className="relative">
-                  <Search className="absolute left-2.5 top-2 w-3.5 h-3.5 text-[#8B8D98]" />
+                  <Search className="absolute left-2.5 top-3.5 w-4 h-4 text-[#60646C]" aria-hidden="true" />
                   <input
-                    type="text"
+                    id="table-cafe-menu-search"
+                    type="search"
                     value={menuSearch}
                     onChange={(e) => setMenuSearch(e.target.value)}
                     placeholder="Search menu..."
-                    className="w-32 sm:w-36 h-[28px] pl-7 pr-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[11px] text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                    aria-label="Search café menu items"
+                    className="w-36 sm:w-44 min-h-[44px] pl-8 pr-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                   />
                 </div>
               </div>
@@ -385,21 +387,25 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
               </div>
               <form onSubmit={handleAddCustom} className="flex items-center gap-2">
                 <input
+                  id="table-cafe-custom-name"
                   type="text"
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
                   placeholder="Item Name"
-                  className="flex-1 h-[34px] px-3 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-xs text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#FF5900]"
+                  aria-label="Off-menu custom item name"
+                  className="flex-1 min-h-[44px] px-3 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-xs text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#FF5900]"
                 />
                 <div className="relative w-24 shrink-0">
-                  <span className="absolute left-2.5 top-2 text-xs text-[#8B8D98] font-mono">₹</span>
+                  <span className="absolute left-2.5 top-3.5 text-xs text-[#60646C] font-mono" aria-hidden="true">₹</span>
                   <input
+                    id="table-cafe-custom-price"
                     type="number"
                     min="0"
                     value={customPrice}
                     onChange={(e) => setCustomPrice(e.target.value === '' ? '' : Number(e.target.value))}
                     placeholder="Price"
-                    className="w-full h-[34px] pl-6 pr-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-xs font-mono font-bold text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:border-[#FF5900]"
+                    aria-label="Off-menu custom item price"
+                    className="w-full min-h-[44px] pl-6 pr-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-xs font-mono tabular-nums font-bold text-[#15191E] placeholder-[#60646C] focus:outline-none focus:border-[#FF5900]"
                   />
                 </div>
                 <button

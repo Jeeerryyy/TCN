@@ -292,14 +292,15 @@ export const SecuritySettings: React.FC = () => {
 
         {/* Current Admin Verification */}
         <div className="bg-[#F8F9FA] border border-[#B9BBC6] rounded-[8px] p-4">
-          <label className="block text-[12px] font-medium text-[#000000] mb-1 flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5 text-[#FF5900]" />
+          <label htmlFor="sec-current-admin-pin" className="block text-[12px] font-medium text-[#000000] mb-1 flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 text-[#FF5900]" aria-hidden="true" />
             Current Admin PIN (Required) <span className="text-[#FF3D00]">*</span>
           </label>
           <p className="text-[12px] text-[#60646C] mb-2">
             Enter your existing Administrator passcode to authorize updates.
           </p>
           <input
+            id="sec-current-admin-pin"
             type="password"
             maxLength={4}
             inputMode="numeric"
@@ -307,7 +308,7 @@ export const SecuritySettings: React.FC = () => {
             onChange={(e) => setCurrentAdminPin(e.target.value.replace(/\D/g, ''))}
             placeholder="••••"
             required
-            className="w-full sm:w-64 min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[16px] font-mono font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900]"
+            className="w-full sm:w-64 min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[16px] font-mono tabular-nums font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900]"
           />
         </div>
 
@@ -324,18 +325,19 @@ export const SecuritySettings: React.FC = () => {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-[12px] font-medium text-[#303030] mb-1">
+                <label htmlFor="sec-new-admin-pin" className="block text-[12px] font-medium text-[#303030] mb-1">
                   New 4-Digit Passcode
                 </label>
                 <div className="relative">
                   <input
+                    id="sec-new-admin-pin"
                     type={showNewAdminPin ? 'text' : 'password'}
                     maxLength={4}
                     inputMode="numeric"
                     value={newAdminPin}
                     onChange={(e) => setNewAdminPin(e.target.value.replace(/\D/g, ''))}
                     placeholder="Enter 4 digits"
-                    className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] pr-12"
+                    className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[15px] font-mono tabular-nums font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] pr-12"
                   />
                   <button
                     type="button"
@@ -349,10 +351,11 @@ export const SecuritySettings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[12px] font-medium text-[#303030] mb-1">
+                <label htmlFor="sec-confirm-admin-pin" className="block text-[12px] font-medium text-[#303030] mb-1">
                   Confirm Administrator PIN
                 </label>
                 <input
+                  id="sec-confirm-admin-pin"
                   type="password"
                   maxLength={4}
                   inputMode="numeric"
@@ -360,7 +363,7 @@ export const SecuritySettings: React.FC = () => {
                   onChange={(e) => setConfirmAdminPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="Re-enter 4 digits"
                   disabled={newAdminPin.length === 0}
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] disabled:bg-[#F3F3F5] disabled:cursor-not-allowed"
+                  className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[15px] font-mono tabular-nums font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] disabled:bg-[#F3F3F5] disabled:cursor-not-allowed"
                 />
               </div>
             </div>
@@ -378,18 +381,19 @@ export const SecuritySettings: React.FC = () => {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-[12px] font-medium text-[#303030] mb-1">
+                <label htmlFor="sec-new-staff-pin" className="block text-[12px] font-medium text-[#303030] mb-1">
                   New 4-Digit Passcode
                 </label>
                 <div className="relative">
                   <input
+                    id="sec-new-staff-pin"
                     type={showNewStaffPin ? 'text' : 'password'}
                     maxLength={4}
                     inputMode="numeric"
                     value={newStaffPin}
                     onChange={(e) => setNewStaffPin(e.target.value.replace(/\D/g, ''))}
                     placeholder="Enter 4 digits"
-                    className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] pr-12"
+                    className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[15px] font-mono tabular-nums font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] pr-12"
                   />
                   <button
                     type="button"
@@ -403,10 +407,11 @@ export const SecuritySettings: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[12px] font-medium text-[#303030] mb-1">
+                <label htmlFor="sec-confirm-staff-pin" className="block text-[12px] font-medium text-[#303030] mb-1">
                   Confirm Floor Staff PIN
                 </label>
                 <input
+                  id="sec-confirm-staff-pin"
                   type="password"
                   maxLength={4}
                   inputMode="numeric"
@@ -414,7 +419,7 @@ export const SecuritySettings: React.FC = () => {
                   onChange={(e) => setConfirmStaffPin(e.target.value.replace(/\D/g, ''))}
                   placeholder="Re-enter 4 digits"
                   disabled={newStaffPin.length === 0}
-                  className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[15px] font-mono font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] disabled:bg-[#F3F3F5] disabled:cursor-not-allowed"
+                  className="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[15px] font-mono tabular-nums font-medium tracking-widest text-[#000000] focus:outline-none focus:border-[#FF5900] disabled:bg-[#F3F3F5] disabled:cursor-not-allowed"
                 />
               </div>
             </div>

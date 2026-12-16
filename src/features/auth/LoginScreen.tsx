@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { ShieldAlert, Delete, Lock } from 'lucide-react';
+import { getReceiptConfig } from '../../utils/receiptStorage';
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 30000; // 30 seconds lockout after 5 failed attempts
@@ -105,28 +106,34 @@ export const LoginScreen: React.FC = () => {
   };
 
   const attemptsLeft = Math.max(0, MAX_ATTEMPTS - failedAttempts);
+  const venueConfig = getReceiptConfig();
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#F3F3F7] flex flex-col items-center justify-center p-3 sm:p-6 select-none font-sans relative overflow-y-auto">
-      {/* Main Elevated Terminal Card */}
-      <div className="relative z-10 w-full max-w-sm bg-[#FFFFFF] border border-[#B9BBC6] rounded-[10px] p-5 sm:p-7 shadow-[0px_8px_24px_rgba(0,0,0,0.12)] flex flex-col items-center space-y-5 my-auto">
+    <div className="min-h-screen min-h-[100svh] tcn-canvas-gradient flex flex-col items-center justify-center p-3 sm:p-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] select-none font-sans relative overflow-y-auto overflow-x-clip">
+      {/* Main Elevated Terminal Card (14px outer -> 8px concentric buttons) */}
+      <div className="relative z-10 w-full max-w-sm bg-[#FFFFFF] border border-[#B9BBC6] rounded-[14px] p-5 sm:p-7 shadow-[0px_12px_32px_rgba(21,25,30,0.12)] flex flex-col items-center space-y-5 my-auto tcn-reveal">
         {/* Arena Logo & Header */}
-        <div className="flex flex-col items-center space-y-1.5 text-center">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[8px] bg-[#FF5900] text-white font-medium text-lg sm:text-xl flex items-center justify-center shrink-0 shadow-[0px_2px_8px_rgba(255,89,0,0.3)]">
+        <div className="flex flex-col items-center space-y-2 text-center">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[10px] tcn-accent-gradient text-white font-semibold text-lg sm:text-xl flex items-center justify-center shrink-0 shadow-[0px_4px_14px_rgba(255,89,0,0.28)]">
             TCN
           </div>
           <div>
             <h1 className="text-lg font-medium text-[#000000]">
               TCN Operations Suite
             </h1>
-            <p className="text-xs text-[#60646C] mt-0.5">
+            <p className="text-xs text-[#60646C] mt-0.5 prose-measure">
               Enter your 4-digit terminal PIN to continue
             </p>
           </div>
         </div>
 
         {/* PIN Indicator Dots */}
-        <div className="flex items-center justify-center gap-3.5 py-1">
+        <div
+          className="flex items-center justify-center gap-3.5 py-1"
+          role="status"
+          aria-live="polite"
+          aria-label={`PIN digits entered: ${pin.length} of 4`}
+        >
           {[0, 1, 2, 3].map((index) => {
             const isFilled = index < pin.length;
             return (
@@ -134,7 +141,7 @@ export const LoginScreen: React.FC = () => {
                 key={index}
                 className={`w-3.5 h-3.5 rounded-full transition-all duration-150 ${
                   isFilled
-                    ? 'bg-[#FF5900] shadow-[0_0_8px_rgba(255,89,0,0.5)] scale-110'
+                    ? 'bg-[#FF5900] shadow-[0_0_8px_rgba(255,89,0,0.45)] scale-110'
                     : 'bg-[#F3F3F7] border border-[#B9BBC6]'
                 }`}
               />
@@ -146,22 +153,22 @@ export const LoginScreen: React.FC = () => {
         {isLocked ? (
           <div className="w-full bg-[#FF3D00]/[0.12] border border-[#FF3D00]/30 rounded-[8px] p-3 text-center space-y-1">
             <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#FF3D00]">
-              <Lock className="w-4 h-4 shrink-0" />
+              <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Terminal Locked (5 Failed Attempts)</span>
             </div>
             <p className="text-[11px] text-[#FF3D00]/90">
-              Please wait <span className="font-mono font-bold text-sm">{secondsRemaining}s</span> before retrying.
+              Please wait <span className="font-mono tabular-nums slashed-zero font-bold text-sm">{secondsRemaining}s</span> before retrying.
             </p>
           </div>
         ) : (
           /* Error & Attempts Warning Alert */
           authError && (
-            <div className="w-full bg-[#FF3D00]/[0.10] border border-[#FF3D00]/25 rounded-[6px] p-2.5 text-center space-y-0.5">
+            <div className="w-full bg-[#FF3D00]/[0.10] border border-[#FF3D00]/25 rounded-[8px] p-2.5 text-center space-y-0.5" role="alert">
               <div className="text-xs font-medium text-[#FF3D00]">
                 {authError}
               </div>
               {failedAttempts > 0 && failedAttempts < MAX_ATTEMPTS && (
-                <div className="text-[11px] font-semibold text-[#FF3D00]/80">
+                <div className="text-[11px] font-semibold text-[#FF3D00]/80 tabular-nums">
                   {attemptsLeft} attempt{attemptsLeft === 1 ? '' : 's'} remaining before security lockout
                 </div>
               )}
@@ -177,7 +184,7 @@ export const LoginScreen: React.FC = () => {
               type="button"
               disabled={isLocked || isSubmitting}
               onClick={() => handleDigit(digit)}
-              className="h-[48px] rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] active:bg-[#15191E]/[0.08] disabled:opacity-40 disabled:hover:bg-[#FFFFFF] text-[#15191E] text-lg font-medium transition-colors border border-[#B9BBC6] flex items-center justify-center select-none"
+              className="min-h-[48px] rounded-[8px] bg-[#FFFFFF] [@media(hover:hover)]:hover:bg-[#F3F3F7] active:bg-[#15191E]/[0.08] active:scale-[0.97] disabled:opacity-40 text-[#15191E] text-lg font-medium tabular-nums slashed-zero transition-all border border-[#B9BBC6] flex items-center justify-center select-none"
             >
               {digit}
             </button>
@@ -186,7 +193,7 @@ export const LoginScreen: React.FC = () => {
             type="button"
             disabled={isLocked || isSubmitting || pin.length === 0}
             onClick={handleClear}
-            className="h-[48px] rounded-[6px] bg-[#F3F3F7] hover:bg-[#FFFFFF] disabled:opacity-40 text-xs font-medium text-[#60646C] transition-colors border border-[#B9BBC6] flex items-center justify-center select-none"
+            className="min-h-[48px] rounded-[8px] bg-[#F3F3F7] [@media(hover:hover)]:hover:bg-[#FFFFFF] active:scale-[0.97] disabled:opacity-40 text-xs font-medium text-[#60646C] transition-all border border-[#B9BBC6] flex items-center justify-center select-none whitespace-nowrap"
           >
             Clear
           </button>
@@ -194,7 +201,7 @@ export const LoginScreen: React.FC = () => {
             type="button"
             disabled={isLocked || isSubmitting}
             onClick={() => handleDigit('0')}
-            className="h-[48px] rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] active:bg-[#15191E]/[0.08] disabled:opacity-40 disabled:hover:bg-[#FFFFFF] text-[#15191E] text-lg font-medium transition-colors border border-[#B9BBC6] flex items-center justify-center select-none"
+            className="min-h-[48px] rounded-[8px] bg-[#FFFFFF] [@media(hover:hover)]:hover:bg-[#F3F3F7] active:bg-[#15191E]/[0.08] active:scale-[0.97] disabled:opacity-40 text-[#15191E] text-lg font-medium tabular-nums slashed-zero transition-all border border-[#B9BBC6] flex items-center justify-center select-none"
           >
             0
           </button>
@@ -202,17 +209,21 @@ export const LoginScreen: React.FC = () => {
             type="button"
             disabled={isLocked || isSubmitting || pin.length === 0}
             onClick={handleDelete}
-            className="h-[48px] rounded-[6px] bg-[#F3F3F7] hover:bg-[#FFFFFF] disabled:opacity-40 text-[#60646C] transition-colors border border-[#B9BBC6] flex items-center justify-center select-none"
+            aria-label="Backspace digit"
+            className="min-h-[48px] rounded-[8px] bg-[#F3F3F7] [@media(hover:hover)]:hover:bg-[#FFFFFF] active:scale-[0.97] disabled:opacity-40 text-[#60646C] transition-all border border-[#B9BBC6] flex items-center justify-center select-none"
           >
-            <Delete className="w-5 h-5" />
+            <Delete className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Clean Security Footer */}
-        <div className="w-full pt-3 border-t border-[#B9BBC6]/60 text-center">
-          <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#8B8D98] font-medium">
-            <ShieldAlert className="w-3.5 h-3.5 text-[#FF5900]" />
-            <span>Authorized staff & management terminal only</span>
+        {/* Clean Security & Venue Footer */}
+        <div className="w-full pt-3 border-t border-[#B9BBC6]/60 text-center space-y-1">
+          <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#60646C] font-medium">
+            <ShieldAlert className="w-3.5 h-3.5 text-[#FF5900] shrink-0" aria-hidden="true" />
+            <span>Authorized staff &amp; management terminal only</span>
+          </div>
+          <div className="text-[11px] text-[#60646C]">
+            {venueConfig.venueName} &middot; {venueConfig.addressLine}
           </div>
         </div>
       </div>

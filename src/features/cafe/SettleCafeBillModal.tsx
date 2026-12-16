@@ -234,36 +234,38 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
         {/* Customer Details & Service Mode */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-medium text-[#15191E] mb-1">
+            <label htmlFor="cafe-settle-name" className="block text-xs font-medium text-[#15191E] mb-1">
               Customer Name
             </label>
             <div className="relative">
               <input
+                id="cafe-settle-name"
                 type="text"
                 autoComplete="name"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Walk-in Guest"
-                className="w-full h-[38px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] pl-8 pr-3 text-xs text-[#15191E] focus:outline-none focus:border-[#006EF5]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] pl-8 pr-3 text-xs text-[#15191E] focus:outline-none focus:border-[#006EF5]"
               />
-              <User className="w-3.5 h-3.5 text-[#8B8D98] absolute left-2.5 top-3" />
+              <User className="w-3.5 h-3.5 text-[#60646C] absolute left-2.5 top-3.5" aria-hidden="true" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#15191E] mb-1">
+            <label htmlFor="cafe-settle-phone" className="block text-xs font-medium text-[#15191E] mb-1">
               Mobile Phone (Receipt / CRM)
             </label>
             <div className="relative">
               <input
+                id="cafe-settle-phone"
                 type="tel"
                 autoComplete="tel"
                 value={customerPhone}
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 placeholder="10-digit number"
-                className="w-full h-[38px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] pl-8 pr-3 text-xs text-[#15191E] font-mono focus:outline-none focus:border-[#006EF5]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] pl-8 pr-3 text-xs text-[#15191E] font-mono tabular-nums focus:outline-none focus:border-[#006EF5]"
               />
-              <Phone className="w-3.5 h-3.5 text-[#8B8D98] absolute left-2.5 top-3" />
+              <Phone className="w-3.5 h-3.5 text-[#60646C] absolute left-2.5 top-3.5" aria-hidden="true" />
             </div>
           </div>
 
@@ -402,23 +404,24 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
         {paymentMethod === 'cash' && (
           <div className="p-3 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="flex-1">
-              <label className="block text-[11px] font-semibold text-[#60646C] uppercase mb-1">
+              <label htmlFor="cafe-settle-cash-received" className="block text-[11px] font-semibold text-[#60646C] uppercase mb-1">
                 Cash Tendered / Received
               </label>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-sm font-bold text-[#15191E]">₹</span>
+                <span className="font-mono text-sm font-bold text-[#15191E]" aria-hidden="true">₹</span>
                 <input
+                  id="cafe-settle-cash-received"
                   type="number"
                   min={finalTotal}
                   value={cashReceived}
                   onChange={(e) => setCashReceived(e.target.value === '' ? '' : Number(e.target.value))}
                   placeholder={`Exact (${finalTotal})`}
-                  className="w-32 h-[34px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] px-2.5 text-sm font-mono font-bold text-[#15191E] focus:outline-none focus:border-[#006EF5]"
+                  className="w-32 min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2.5 text-sm font-mono tabular-nums font-bold text-[#15191E] focus:outline-none focus:border-[#006EF5]"
                 />
                 <button
                   type="button"
                   onClick={() => setCashReceived(finalTotal)}
-                  className="px-2 py-1 bg-[#FFFFFF] border border-[#B9BBC6] rounded text-[11px] font-medium hover:bg-[#15191E]/[0.05]"
+                  className="min-h-[44px] px-3 py-1 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-xs font-medium hover:bg-[#15191E]/[0.05] whitespace-nowrap"
                 >
                   Exact
                 </button>
@@ -442,8 +445,9 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
             <div className="text-xs font-semibold text-[#15191E] uppercase">Split Shares Breakdown</div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] text-[#60646C] mb-1">Cash Share (₹)</label>
+                <label htmlFor="cafe-settle-cash-share" className="block text-[11px] text-[#60646C] mb-1">Cash Share (₹)</label>
                 <input
+                  id="cafe-settle-cash-share"
                   type="number"
                   value={cashShare}
                   onChange={(e) => {
@@ -451,12 +455,13 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
                     setCashShare(c);
                     setUpiShare(Math.max(0, finalTotal - c));
                   }}
-                  className="w-full h-[34px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] px-2.5 font-mono text-xs font-semibold"
+                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2.5 font-mono tabular-nums text-xs font-semibold"
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-[#60646C] mb-1">UPI Share (₹)</label>
+                <label htmlFor="cafe-settle-upi-share" className="block text-[11px] text-[#60646C] mb-1">UPI Share (₹)</label>
                 <input
+                  id="cafe-settle-upi-share"
                   type="number"
                   value={upiShare}
                   onChange={(e) => {
@@ -464,7 +469,7 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
                     setUpiShare(u);
                     setCashShare(Math.max(0, finalTotal - u));
                   }}
-                  className="w-full h-[34px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[4px] px-2.5 font-mono text-xs font-semibold"
+                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2.5 font-mono tabular-nums text-xs font-semibold"
                 />
               </div>
             </div>
@@ -474,28 +479,30 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
         {/* Optional Discount */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div>
-            <label className="block text-xs font-medium text-[#15191E] mb-1 flex items-center gap-1">
-              <Tag className="w-3.5 h-3.5 text-[#8B8D98]" /> Discount Amount (Optional)
+            <label htmlFor="cafe-settle-discount-amt" className="block text-xs font-medium text-[#15191E] mb-1 flex items-center gap-1">
+              <Tag className="w-3.5 h-3.5 text-[#60646C]" aria-hidden="true" /> Discount Amount (Optional)
             </label>
             <div className="flex items-center gap-1">
-              <span className="font-mono text-xs text-[#60646C]">₹</span>
+              <span className="font-mono text-xs text-[#60646C]" aria-hidden="true">₹</span>
               <input
+                id="cafe-settle-discount-amt"
                 type="number"
                 min={0}
                 max={subtotal}
                 value={discountAmount || ''}
                 onChange={(e) => setDiscountAmount(Math.min(subtotal, Math.max(0, Number(e.target.value) || 0)))}
                 placeholder="0"
-                className="w-full h-[34px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2.5 text-xs font-mono font-semibold text-[#15191E] focus:outline-none focus:border-[#006EF5]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2.5 text-xs font-mono tabular-nums font-semibold text-[#15191E] focus:outline-none focus:border-[#006EF5]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#15191E] mb-1">
+            <label htmlFor="cafe-settle-discount-reason" className="block text-xs font-medium text-[#15191E] mb-1">
               Discount Reason
             </label>
             <input
+              id="cafe-settle-discount-reason"
               type="text"
               value={discountReason}
               onChange={(e) => setDiscountReason(e.target.value)}

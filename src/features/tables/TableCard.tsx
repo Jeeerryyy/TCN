@@ -105,14 +105,14 @@ export const TableCard: React.FC<TableCardProps> = ({
 
   return (
     <div
-      className={`relative flex flex-col rounded-[8px] border transition-colors duration-150 overflow-hidden ${
+      className={`relative flex flex-col rounded-[12px] border transition-colors duration-150 overflow-hidden ${
         table.status === 'occupied'
-          ? 'bg-[#FFFFFF] border-[#FF3D00] shadow-[0px_4px_16px_rgba(255,61,0,0.12)]'
+          ? 'bg-[#FFFFFF] border-[#FF3D00] shadow-[0px_4px_16px_rgba(255,61,0,0.14)]'
           : table.status === 'paused'
-          ? 'bg-[#FFFFFF] border-[#FFA500] shadow-[0px_2px_8px_rgba(0,0,0,0.08)]'
+          ? 'bg-[#FFFFFF] border-[#FFA500] shadow-[0px_2px_10px_rgba(21,25,30,0.08)]'
           : table.status === 'maintenance'
-          ? 'bg-[#F3F3F7] border-[#B9BBC6] opacity-70'
-          : 'bg-[#FFFFFF] border-[#B9BBC6] shadow-[0px_2px_8px_rgba(0,0,0,0.08)] hover:border-[#15191E]'
+          ? 'bg-[#F3F3F7] border-[#B9BBC6] opacity-75'
+          : 'bg-[#FFFFFF] border-[#B9BBC6] shadow-[0px_2px_10px_rgba(21,25,30,0.08)] [@media(hover:hover)]:hover:border-[#15191E]'
       }`}
     >
       {/* Table Header Bar (Brex padding: px-4 py-3 = 16px/12px) */}
@@ -155,10 +155,11 @@ export const TableCard: React.FC<TableCardProps> = ({
             <button
               type="button"
               onClick={() => setIsDeletingSession(true)}
-              className="min-w-[44px] min-h-[44px] -mr-2 rounded hover:bg-[#FFF1F0] text-[#8B8D98] hover:text-[#CF1322] flex items-center justify-center transition-colors"
+              className="min-w-[44px] min-h-[44px] -mr-2 rounded-[8px] [@media(hover:hover)]:hover:bg-[#FFF1F0] text-[#60646C] hover:text-[#CF1322] flex items-center justify-center transition-colors"
               title="Delete / Void this session (Admin PIN required)"
+              aria-label={`Void active session on ${table.name}`}
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -167,8 +168,8 @@ export const TableCard: React.FC<TableCardProps> = ({
       {/* Main Card Body */}
       <div className="p-4 flex-1 flex flex-col justify-between space-y-4 text-[13px]">
         <div className="space-y-4">
-          {/* High-Resolution Real Table Photo (Rule 13) */}
-          <div className="relative w-full h-36 rounded-[6px] overflow-hidden bg-[#15191E] border border-[#B9BBC6]">
+          {/* Fixed Aspect Ratio Image Frame with Lazy Load & Async Decoding */}
+          <div className="relative w-full aspect-[16/9] rounded-[8px] overflow-hidden bg-[#15191E] border border-[#B9BBC6]">
             <img
               src={
                 isSnooker
@@ -176,37 +177,45 @@ export const TableCard: React.FC<TableCardProps> = ({
                   : '/images/Cinematic%20Overhead%20Pool%20Table%20Scene.png'
               }
               alt={`${table.name} ${table.type} table`}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover select-none"
             />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-3 py-2 flex items-center justify-between text-[11px] text-white">
+            <div
+              className="absolute inset-x-0 bottom-0 px-3 py-2 flex items-center justify-between text-[11px] text-white"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(21,25,30,0) 0%, rgba(21,25,30,0.36) 45%, rgba(21,25,30,0.82) 100%)',
+              }}
+            >
               <span className="font-mono">{table.clothColor} Felt</span>
-              <span className="font-mono">₹{ratePerMinute.toFixed(2)}/min</span>
+              <span className="font-mono tabular-nums slashed-zero">₹{ratePerMinute.toFixed(2)}/min</span>
             </div>
           </div>
 
           {session ? (
-            /* Live Session Info Box (Brex Container Light: 6px radius, border #B9BBC6) */
+            /* Live Session Info Box (Brex Container Light: 8px inner radius, border #B9BBC6) */
             <div className="space-y-3">
-              <div className="bg-[#F3F3F7] rounded-[6px] p-3 border border-[#B9BBC6] space-y-2.5">
+              <div className="bg-[#F3F3F7] rounded-[8px] p-3 border border-[#B9BBC6] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-[10px] uppercase font-semibold text-[#60646C] tracking-wider">
+                    <div className="text-[11px] uppercase font-semibold text-[#60646C] tracking-wider tabular-nums">
                       Duration ({billedMinutes}m @ ₹{ratePerMinute.toFixed(2)}/min)
                     </div>
-                    <div className="text-xl font-mono font-medium text-[#000000] mt-0.5">
+                    <div className="text-xl font-mono tabular-nums slashed-zero font-medium text-[#000000] mt-0.5">
                       {formatDurationHMS(elapsedSeconds)}
                     </div>
                   </div>
 
                   <div className="text-right">
-                    <div className="text-[10px] uppercase font-semibold text-[#60646C] tracking-wider">
+                    <div className="text-[11px] uppercase font-semibold text-[#60646C] tracking-wider">
                       Running Tab
                     </div>
-                    <div className="text-xl font-mono font-medium text-[#FF5900] mt-0.5">
+                    <div className="text-xl font-mono tabular-nums slashed-zero font-medium text-[#C44200] mt-0.5">
                       {formatINR(liveCharge + cafeTotal)}
                     </div>
                     {cafeTotal > 0 && (
-                      <div className="text-[10px] text-[#60646C] font-medium">
+                      <div className="text-[11px] text-[#60646C] font-medium tabular-nums">
                         Incl. {formatINR(cafeTotal)} café
                       </div>
                     )}

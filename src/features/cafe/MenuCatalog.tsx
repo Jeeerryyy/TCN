@@ -283,28 +283,30 @@ export const MenuCatalog: React.FC = () => {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#15191E] mb-1">
+                <label htmlFor="menu-catalog-name" className="block text-xs font-semibold text-[#15191E] mb-1">
                   Item Name *
                 </label>
                 <input
+                  id="menu-catalog-name"
                   type="text"
                   value={itemName}
                   onChange={(e) => setItemName(e.target.value)}
                   placeholder="e.g. Fanta, Redbull, Cola..."
-                  className="w-full h-10 px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#15191E] mb-1">
+                  <label htmlFor="menu-catalog-category" className="block text-xs font-medium text-[#15191E] mb-1">
                     Category *
                   </label>
                   <select
+                    id="menu-catalog-category"
                     value={itemCategory}
                     onChange={(e) => setItemCategory(e.target.value as CafeCategory)}
-                    className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                   >
                     <option value="beverages">Beverages</option>
                     <option value="coffee">Coffee</option>
@@ -317,38 +319,41 @@ export const MenuCatalog: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#15191E] mb-1">
+                  <label htmlFor="menu-catalog-price" className="block text-xs font-medium text-[#15191E] mb-1">
                     Price (₹) *
                   </label>
                   <input
+                    id="menu-catalog-price"
                     type="number"
                     min="0"
                     step="1"
                     value={itemPrice}
                     onChange={(e) => setItemPrice(e.target.value)}
                     placeholder="e.g. 40"
-                    className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] font-mono focus:outline-none focus:border-[#FF5900]"
+                    className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] font-mono tabular-nums focus:outline-none focus:border-[#FF5900]"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#15191E] mb-1">
+                <label htmlFor="menu-catalog-desc" className="block text-xs font-medium text-[#15191E] mb-1">
                   Description (Optional)
                 </label>
                 <input
+                  id="menu-catalog-desc"
                   type="text"
                   value={itemDesc}
                   onChange={(e) => setItemDesc(e.target.value)}
                   placeholder="e.g. Chilled sparkling orange soda"
-                  className="w-full min-h-[44px] px-3 rounded-[6px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] px-3 rounded-[8px] border border-[#B9BBC6] text-xs text-[#15191E] focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
 
               <div className="flex items-center justify-between pt-2">
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
+                <label htmlFor="menu-catalog-available" className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
                   <input
+                    id="menu-catalog-available"
                     type="checkbox"
                     checked={isAvailable}
                     onChange={(e) => setIsAvailable(e.target.checked)}
@@ -357,8 +362,9 @@ export const MenuCatalog: React.FC = () => {
                   <span>In Stock</span>
                 </label>
 
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
+                <label htmlFor="menu-catalog-veg" className="flex items-center gap-2 cursor-pointer text-xs text-[#15191E] font-medium min-h-[44px]">
                   <input
+                    id="menu-catalog-veg"
                     type="checkbox"
                     checked={isVegetarian}
                     onChange={(e) => setIsVegetarian(e.target.checked)}

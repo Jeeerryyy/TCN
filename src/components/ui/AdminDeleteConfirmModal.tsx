@@ -118,35 +118,37 @@ export const AdminDeleteConfirmModal: React.FC<AdminDeleteConfirmModalProps> = (
 
         {/* Deletion Reason Field */}
         <div>
-          <label className="block text-xs font-semibold text-[#15191E] mb-1">
+          <label htmlFor="admin-delete-reason" className="block text-xs font-semibold text-[#15191E] mb-1">
             Reason for Deletion <span className="text-[#CF1322]">*</span>
           </label>
           <textarea
+            id="admin-delete-reason"
             required
             rows={2}
             value={deleteReason}
             onChange={(e) => setDeleteReason(e.target.value)}
             placeholder="e.g. Customer cancelled order / Test transaction / Billing dispute"
-            className="w-full px-3 py-2 text-xs bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[#15191E] focus:outline-none focus:border-[#CF1322]"
+            className="w-full px-3 py-2 text-xs bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[#15191E] focus:outline-none focus:border-[#CF1322]"
           />
         </div>
 
         {/* Admin PIN Authentication */}
         <div>
-          <label className="block text-xs font-semibold text-[#15191E] mb-1 flex items-center justify-between">
+          <label htmlFor="admin-delete-pin" className="block text-xs font-semibold text-[#15191E] mb-1 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5 text-[#CF1322]" /> Admin Authorization PIN <span className="text-[#CF1322]">*</span>
+              <KeyRound className="w-3.5 h-3.5 text-[#CF1322]" aria-hidden="true" /> Admin Authorization PIN <span className="text-[#CF1322]">*</span>
             </span>
             <span className="text-[11px] text-[#60646C] font-medium">Admin Required</span>
           </label>
           <input
+            id="admin-delete-pin"
             type="password"
             maxLength={4}
             required
             value={adminPin}
             onChange={(e) => setAdminPin(e.target.value.replace(/\D/g, ''))}
             placeholder="Enter 4-digit Admin PIN"
-            className="w-full h-[40px] px-3 text-center tracking-[0.5em] font-mono font-bold text-base bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] text-[#15191E] focus:outline-none focus:border-[#CF1322]"
+            className="w-full min-h-[44px] px-3 text-center tracking-[0.5em] font-mono tabular-nums font-bold text-base bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] text-[#15191E] focus:outline-none focus:border-[#CF1322]"
           />
         </div>
 

@@ -153,15 +153,15 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Customer Name Input with Live Auto-Suggest */}
         <div className="relative">
-          <label className="block font-medium text-xs text-[#15191E] mb-1 flex items-center justify-between">
+          <label htmlFor="suggest-customer-name" className="block font-medium text-xs text-[#15191E] mb-1 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-[#FF5900]" /> {nameLabel} {required && '*'}
+              <User className="w-3.5 h-3.5 text-[#FF5900]" aria-hidden="true" /> {nameLabel} {required && '*'}
             </span>
             {selectedCustomer && (
               <button
                 type="button"
                 onClick={handleClear}
-                className="text-[10px] text-[#006EF5] hover:underline flex items-center gap-0.5"
+                className="min-h-[36px] px-1.5 text-[11px] text-[#006EF5] hover:underline flex items-center gap-0.5"
               >
                 Clear / Change
               </button>
@@ -170,6 +170,7 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
 
           <div className="relative">
             <input
+              id="suggest-customer-name"
               ref={nameInputRef}
               type="text"
               required={required}
@@ -189,7 +190,7 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
               onBlur={handleNameBlur}
               onKeyDown={handleKeyDown}
               placeholder="Start typing name (e.g. Kushal, Rohit)..."
-              className={`w-full h-[40px] px-3 rounded-[6px] bg-[#FFFFFF] border text-sm text-[#15191E] placeholder-[#8B8D98] focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all ${
+              className={`w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border text-sm text-[#15191E] placeholder-[#60646C] focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all ${
                 selectedCustomer
                   ? 'border-[#0D9926] bg-[#F2FAF3]'
                   : 'border-[#B9BBC6] focus:border-[#006EF5]'
@@ -270,10 +271,11 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
 
         {/* Customer Phone Input */}
         <div>
-          <label className="block font-medium text-xs text-[#15191E] mb-1 flex items-center gap-1.5">
-            <Phone className="w-3.5 h-3.5 text-[#FF5900]" /> {phoneLabel} {required && '*'}
+          <label htmlFor="suggest-customer-phone" className="block font-medium text-xs text-[#15191E] mb-1 flex items-center gap-1.5">
+            <Phone className="w-3.5 h-3.5 text-[#FF5900]" aria-hidden="true" /> {phoneLabel} {required && '*'}
           </label>
           <input
+            id="suggest-customer-phone"
             type="tel"
             required={required}
             autoComplete="off"
@@ -282,7 +284,7 @@ export const CustomerAutoSuggestInput: React.FC<CustomerAutoSuggestInputProps> =
               setCustomerPhone(e.target.value);
             }}
             placeholder="Auto-filled from customer name..."
-            className={`w-full min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border text-sm text-[#15191E] font-mono placeholder-[#8B8D98] focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(0,110,245,0.12)] transition-all ${
+            className={`w-full min-h-[44px] px-3 rounded-[8px] bg-[#FFFFFF] border text-sm text-[#15191E] font-mono tabular-nums placeholder-[#60646C] focus:outline-none focus:shadow-[0px_0px_0px_3px_rgba(255,89,0,0.18)] transition-all ${
               selectedCustomer
                 ? 'border-[#0D9926] bg-[#F2FAF3]'
                 : 'border-[#B9BBC6] focus:border-[#006EF5]'

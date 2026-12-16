@@ -311,15 +311,17 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
 
           <div className="relative">
             <input
+              id="manual-entry-cust-search"
               type="text"
               placeholder="Search existing member by phone or name..."
+              aria-label="Search existing member by phone or name"
               value={customerSearch}
               onChange={(e) => {
                 setCustomerSearch(e.target.value);
                 setShowCustomerDropdown(true);
               }}
               onFocus={() => setShowCustomerDropdown(true)}
-              className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs focus:outline-none focus:border-[#FF5900]"
+              className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs focus:outline-none focus:border-[#FF5900]"
             />
 
             {showCustomerDropdown && matchingCustomers.length > 0 && (
@@ -346,24 +348,26 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[10px] text-[#60646C] mb-1 font-medium">Customer Full Name *</label>
+              <label htmlFor="manual-entry-cust-name" className="block text-[11px] text-[#60646C] mb-1 font-medium">Customer Full Name *</label>
               <input
+                id="manual-entry-cust-name"
                 type="text"
                 required
                 placeholder="e.g. Rahul Sharma or Guest 3"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs focus:outline-none focus:border-[#FF5900]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs focus:outline-none focus:border-[#FF5900]"
               />
             </div>
             <div>
-              <label className="block text-[10px] text-[#60646C] mb-1 font-medium">Phone Number (Optional)</label>
+              <label htmlFor="manual-entry-cust-phone" className="block text-[11px] text-[#60646C] mb-1 font-medium">Phone Number (Optional)</label>
               <input
+                id="manual-entry-cust-phone"
                 type="tel"
                 placeholder="e.g. 9876543210"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs focus:outline-none focus:border-[#FF5900]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs font-mono tabular-nums focus:outline-none focus:border-[#FF5900]"
               />
             </div>
           </div>
@@ -390,34 +394,37 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[10px] text-[#60646C] mb-1 font-medium">Date Played / Visited</label>
+              <label htmlFor="manual-entry-date" className="block text-[11px] text-[#60646C] mb-1 font-medium">Date Played / Visited</label>
               <input
+                id="manual-entry-date"
                 type="date"
                 required
                 max={todayStr}
                 value={entryDate}
                 onChange={(e) => setEntryDate(e.target.value)}
-                className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] text-[#60646C] mb-1 font-medium">Start Time</label>
+              <label htmlFor="manual-entry-start" className="block text-[11px] text-[#60646C] mb-1 font-medium">Start Time</label>
               <input
+                id="manual-entry-start"
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] text-[#60646C] mb-1 font-medium">End Time</label>
+              <label htmlFor="manual-entry-end" className="block text-[11px] text-[#60646C] mb-1 font-medium">End Time</label>
               <input
+                id="manual-entry-end"
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
               />
             </div>
           </div>
@@ -468,11 +475,12 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] text-[#60646C] mb-1 font-medium">Select Arena Table</label>
+                <label htmlFor="manual-entry-table-select" className="block text-[11px] text-[#60646C] mb-1 font-medium">Select Arena Table</label>
                 <select
+                  id="manual-entry-table-select"
                   value={selectedTableId}
                   onChange={(e) => setSelectedTableId(e.target.value)}
-                  className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs focus:outline-none focus:border-[#FF5900]"
                 >
                   {tables.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -483,17 +491,18 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
               </div>
 
               <div>
-                <label className="block text-[10px] text-[#60646C] mb-1 font-medium">
+                <label htmlFor="manual-entry-custom-table-fee" className="block text-[11px] text-[#60646C] mb-1 font-medium">
                   {isCustomRate ? 'Custom Table Charge (₹) *' : 'Computed Table Charge (₹)'}
                 </label>
                 {isCustomRate ? (
                   <input
+                    id="manual-entry-custom-table-fee"
                     type="number"
                     min="0"
                     placeholder="Enter agreed flat table fee"
                     value={customTableCharge}
                     onChange={(e) => setCustomTableCharge(e.target.value ? Number(e.target.value) : '')}
-                    className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs font-mono font-bold focus:outline-none focus:border-[#FF5900]"
+                    className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs font-mono tabular-nums font-bold focus:outline-none focus:border-[#FF5900]"
                   />
                 ) : (
                   <div className="w-full bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs font-mono font-bold text-[#15191E] flex items-center justify-between">
@@ -517,25 +526,27 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] text-[#60646C] mb-1 font-medium">Café Amount (₹) *</label>
+                <label htmlFor="manual-entry-cafe-amount" className="block text-[11px] text-[#60646C] mb-1 font-medium">Café Amount (₹) *</label>
                 <input
+                  id="manual-entry-cafe-amount"
                   type="number"
                   min="0"
                   placeholder="Total food/drinks charge from notebook"
                   value={cafeCharge}
                   onChange={(e) => setCafeCharge(e.target.value ? Number(e.target.value) : '')}
-                  className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs font-mono font-bold focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs font-mono tabular-nums font-bold focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] text-[#60646C] mb-1 font-medium">Items / Note (Optional)</label>
+                <label htmlFor="manual-entry-cafe-notes" className="block text-[11px] text-[#60646C] mb-1 font-medium">Items / Note (Optional)</label>
                 <input
+                  id="manual-entry-cafe-notes"
                   type="text"
                   placeholder="e.g. 2x Cold Coffee, 1x Sandwich"
                   value={cafeNotes}
                   onChange={(e) => setCafeNotes(e.target.value)}
-                  className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs focus:outline-none focus:border-[#FF5900]"
+                  className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-2 text-xs focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
             </div>
@@ -571,45 +582,50 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
             <div>
-              <label className="block text-[10px] text-[#60646C] mb-1 font-medium">Discount (₹ & Reason)</label>
+              <label htmlFor="manual-entry-discount-amt" className="block text-[11px] text-[#60646C] mb-1 font-medium">Discount (₹ &amp; Reason)</label>
               <div className="flex gap-1.5">
                 <input
+                  id="manual-entry-discount-amt"
                   type="number"
                   min="0"
                   placeholder="₹ 0"
                   value={discountAmount}
                   onChange={(e) => setDiscountAmount(e.target.value ? Number(e.target.value) : '')}
-                  className="w-20 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-[#FF5900]"
+                  className="w-20 min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2.5 py-1.5 text-xs font-mono tabular-nums focus:outline-none focus:border-[#FF5900]"
                 />
                 <input
+                  id="manual-entry-discount-reason"
                   type="text"
+                  aria-label="Discount Reason"
                   placeholder="Reason (Optional)"
                   value={discountReason}
                   onChange={(e) => setDiscountReason(e.target.value)}
-                  className="flex-1 bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
+                  className="flex-1 min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[10px] text-[#60646C] mb-1 font-medium">Notebook Reference / Ref #</label>
+              <label htmlFor="manual-entry-ref" className="block text-[11px] text-[#60646C] mb-1 font-medium">Notebook Reference / Ref #</label>
               <input
+                id="manual-entry-ref"
                 type="text"
                 placeholder="e.g. Notebook Pg #14, Shift 2"
                 value={notebookRef}
                 onChange={(e) => setNotebookRef(e.target.value)}
-                className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] text-[#60646C] mb-1 font-medium">Cashier / Staff Name</label>
+              <label htmlFor="manual-entry-cashier" className="block text-[11px] text-[#60646C] mb-1 font-medium">Cashier / Staff Name</label>
               <input
+                id="manual-entry-cashier"
                 type="text"
                 placeholder="Operator name"
                 value={cashierName}
                 onChange={(e) => setCashierName(e.target.value)}
-                className="w-full bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
+                className="w-full min-h-[44px] bg-[#FFFFFF] border border-[#B9BBC6] rounded-[6px] px-3 py-1.5 text-xs focus:outline-none focus:border-[#FF5900]"
               />
             </div>
           </div>
