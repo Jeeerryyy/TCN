@@ -4,6 +4,7 @@ import { INITIAL_MENU_ITEMS, INITIAL_ORDERS } from '../data/initialMenu';
 import { loadFromStorage, saveToStorage } from '../utils/storage';
 import { useTables } from './TableContext';
 import { dbService } from '../services/db';
+import { useAuth } from './AuthContext';
 
 interface CartItem extends OrderItem {
   id: string; // generated client cart entry key
@@ -56,6 +57,7 @@ const CafeContext = createContext<CafeContextType | undefined>(undefined);
 
 export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { tables, linkCafeOrderToTable } = useTables();
+  const { currentUser } = useAuth();
 
   const [menu, setMenu] = useState<MenuItem[]>(() => {
     const loaded = loadFromStorage('menu', INITIAL_MENU_ITEMS);
@@ -84,6 +86,11 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [cartCustomerPhone, setCartCustomerPhone] = useState<string>('');
 
   useEffect(() => {
+    if (!currentUser) {
+      setIsLoading(false);
+      setIsSyncing(false);
+      return;
+    }
     // 1. Fetch live menu and orders from cloud
     const syncFromCloud = () => {
       setIsSyncing(true);
@@ -149,7 +156,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       unsubOrder();
       unsubMenu();
     };
-  }, []);
+  }, [currentUser?.id]);
 
   useEffect(() => {
     saveToStorage('menu', menu);

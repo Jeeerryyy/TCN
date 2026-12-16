@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Bill, BillLineItem, BillAuditEntry, PaymentMethod, SplitPaymentShare, UpdateBillInput } from '../types/billing.types';
 import { INITIAL_BILLS } from '../data/mockBills';
 import { loadFromStorage, saveToStorage, clearBillsStorage } from '../utils/storage';
@@ -121,22 +121,28 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const { tables, activeSessionsMap, endSession, bookings } = useTables();
   const { orders, markOrdersBilled } = useCafe();
   const { customers, deductWallet, updateCustomer, addCustomer } = useCustomers();
-  const { isAdmin, pins } = useAuth();
+  const { isAdmin, pins, currentUser } = useAuth();
+  const bookingsRef = useRef(bookings);
+  bookingsRef.current = bookings;
+  const customersRef = useRef(customers);
+  customersRef.current = customers;
 
   // Helper to ensure customer phone numbers from bookings & CRM are synced to bills
   const reconcileBillsWithBookings = (rawBills: Bill[]): Bill[] => {
+    const currentBookings = bookingsRef.current;
+    const currentCustomers = customersRef.current;
     return rawBills.map((b) => {
       if (!b.customerPhone || b.customerPhone.trim() === '') {
         const trimmedName = b.customerName.toLowerCase().trim();
         // Check matching booking
-        const matchedBkg = bookings.find(
+        const matchedBkg = currentBookings.find(
           (bk) => bk.customerPhone && bk.customerName.toLowerCase().trim() === trimmedName
         );
         if (matchedBkg && matchedBkg.customerPhone) {
           return { ...b, customerPhone: matchedBkg.customerPhone };
         }
         // Check CRM customer
-        const matchedCust = customers.find(
+        const matchedCust = currentCustomers.find(
           (c) =>
             (b.customerId && c.id === b.customerId && c.phone) ||
             (c.phone && c.name.toLowerCase().trim() === trimmedName)
@@ -158,6 +164,11 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
 
   useEffect(() => {
+    if (!currentUser) {
+      setIsLoading(false);
+      setIsSyncing(false);
+      return;
+    }
     const syncBillsFromCloud = () => {
       setIsSyncing(true);
       dbService
@@ -229,7 +240,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       clearInterval(pollTimer);
       unsubBill();
     };
-  }, [bookings]);
+  }, [currentUser?.id]);
 
   useEffect(() => {
     saveToStorage('bills', bills);

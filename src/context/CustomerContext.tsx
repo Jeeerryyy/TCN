@@ -3,6 +3,7 @@ import { Customer, WalletTransaction, MembershipTier } from '../types/customer.t
 import { INITIAL_CUSTOMERS } from '../data/initialCustomers';
 import { loadFromStorage, saveToStorage, clearCustomersStorage } from '../utils/storage';
 import { dbService } from '../services/db';
+import { useAuth } from './AuthContext';
 
 interface AddCustomerInput {
   name: string;
@@ -34,6 +35,7 @@ interface CustomerContextType {
 const CustomerContext = createContext<CustomerContextType | undefined>(undefined);
 
 export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { currentUser } = useAuth();
   const [customers, setCustomers] = useState<Customer[]>(() =>
     loadFromStorage('customers', INITIAL_CUSTOMERS)
   );
@@ -47,6 +49,11 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
+    if (!currentUser) {
+      setIsLoading(false);
+      setIsSyncing(false);
+      return;
+    }
     const syncCustomersFromCloud = () => {
       setIsSyncing(true);
       dbService
@@ -97,7 +104,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       clearInterval(pollTimer);
       unsubCustomer();
     };
-  }, []);
+  }, [currentUser?.id]);
 
   useEffect(() => {
     saveToStorage('customers', customers);

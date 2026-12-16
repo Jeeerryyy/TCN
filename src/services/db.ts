@@ -571,26 +571,6 @@ export const dbService = {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
-      // 1. Try public.menu_items if it exists
-      const { data, error } = await supabase
-        .from('menu_items')
-        .select('*')
-        .order('name', { ascending: true });
-
-      if (!error && data && data.length > 0) {
-        return data.map((r: any) => ({
-          id: String(r.id),
-          name: String(r.name),
-          category: r.category || 'beverages',
-          price: Number(r.price) || 0,
-          description: r.description || undefined,
-          isVegetarian: r.is_vegetarian !== false,
-          isAvailable: r.is_available !== false,
-          prepTimeMinutes: Number(r.prep_time_minutes) || 1,
-        }));
-      }
-
-      // 2. Seamless live fallback to synchronized __TCN_MENU_CONFIG__ record
       const { data: cfgData, error: cfgError } = await supabase
         .from('orders')
         .select('*')
@@ -612,10 +592,12 @@ export const dbService = {
   async syncMenu(items: MenuItem[]): Promise<void> {
     broadcastLocally('menu', items, 'UPDATE');
     const supabase = getSupabaseClient();
-    if (!supabase) return;
+    if (!supabase) {
+      enqueueOfflineMutation({ type: 'menu', action: 'UPSERT', payload: { id: '__TCN_MENU_CONFIG__', items } });
+      return;
+    }
     try {
-      // 1. Save to __TCN_MENU_CONFIG__ row in orders (100% live on all devices right now)
-      await supabase.from('orders').upsert({
+      const { error } = await supabase.from('orders').upsert({
         id: '__TCN_MENU_CONFIG__',
         order_number: 'CONFIG-MENU',
         destination: 'system_config',
@@ -626,25 +608,13 @@ export const dbService = {
         is_billed: true,
       });
 
-      // 2. Also try menu_items table if it has been created
-      try {
-        for (const item of items) {
-          await supabase.from('menu_items').upsert({
-            id: item.id,
-            name: item.name,
-            category: item.category,
-            price: item.price,
-            description: item.description || null,
-            is_vegetarian: item.isVegetarian,
-            is_available: item.isAvailable,
-            prep_time_minutes: item.prepTimeMinutes || 1,
-          });
-        }
-      } catch {
-        // Ignored if table not created yet
+      if (error) {
+        console.warn('[DB Sync] Menu sync error, queued offline:', error.message);
+        enqueueOfflineMutation({ type: 'menu', action: 'UPSERT', payload: { id: '__TCN_MENU_CONFIG__', items } });
       }
     } catch (e) {
-      console.warn('[DB Sync] Menu sync deferred:', e);
+      console.warn('[DB Sync] Menu sync deferred, queued offline:', e);
+      enqueueOfflineMutation({ type: 'menu', action: 'UPSERT', payload: { id: '__TCN_MENU_CONFIG__', items } });
     }
   },
 
