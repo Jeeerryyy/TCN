@@ -160,34 +160,36 @@ describe('Phase 3.2: Known Bug Reproductions (Expected-Fail Static/Client Suite)
   const supaMod = await loadTsModule('src/services/supabaseClient.ts');
   cleanups.push(supaMod.cleanup);
 
-  test('EXPECTED-FAIL [F-07]: exportBookingsToCSV neutralizes spreadsheet formula injection', async (t) => {
-    await expectBugFailure(t, 'F-07', 'CSV formula injection unescaped', async () => {
-      const stubs = installBrowserStubs();
-      try {
-        exportMod.mod.exportBookingsToCSV([
-          {
-            id: 'bkg_evil',
-            tableId: 'tbl_p1',
-            tableName: 'Pool Table 1',
-            customerName: '=CMD|"/C calc"!A0',
-            customerPhone: '+919999999999',
-            bookingDate: '2026-11-24',
-            startTime: '19:00',
-            durationMinutes: 60,
-            advanceDeposit: 100,
-            playersCount: 2,
-            status: 'confirmed',
-            notes: '@SUM(1+1)',
-            createdAt: '2026-11-24T10:00:00.000Z',
-          },
-        ]);
-        await new Promise((r) => setTimeout(r, 20));
-        const csv = stubs.downloads[0].content;
-        assert.equal(csv.includes('"=CMD|'), false, 'Formula payload starting with = must be prefixed');
-      } finally {
-        stubs.restore();
-      }
-    });
+  test('FIXED [F-07]: exportBookingsToCSV neutralizes spreadsheet formula injection', async () => {
+    const stubs = installBrowserStubs();
+    try {
+      exportMod.mod.exportBookingsToCSV([
+        {
+          id: 'bkg_evil',
+          tableId: 'tbl_p1',
+          tableName: 'Pool Table 1',
+          customerName: '=CMD|"/C calc"!A0',
+          customerPhone: '+919999999999',
+          bookingDate: '2026-11-24',
+          startTime: '19:00',
+          durationMinutes: 60,
+          advanceDeposit: 100,
+          playersCount: 2,
+          status: 'confirmed',
+          notes: '@SUM(1+1)',
+          createdAt: '2026-11-24T10:00:00.000Z',
+        },
+      ]);
+      await new Promise((r) => setTimeout(r, 20));
+      const csv = stubs.downloads[0].content;
+      assert.equal(csv.includes('"=CMD|'), false, 'Formula payload starting with = must be prefixed');
+      assert.equal(csv.includes('"@SUM('), false, 'Formula payload starting with @ must be prefixed');
+      assert.equal(csv.includes('"+91'), false, 'Formula payload starting with + must be prefixed');
+      assert.ok(csv.includes('"\'=CMD|'));
+      assert.ok(csv.includes('"\'@SUM('));
+    } finally {
+      stubs.restore();
+    }
   });
 
   test('EXPECTED-FAIL [F-03]: initialBookings bundle does not embed real 10-digit customer phone PII', async (t) => {

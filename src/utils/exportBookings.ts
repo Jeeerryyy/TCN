@@ -8,7 +8,12 @@ import { formatINR } from './formatters';
 
 function escapeCsvField(value: string | number | undefined | null): string {
   if (value === undefined || value === null) return '""';
-  const str = String(value).replace(/"/g, '""');
+  let raw = String(value);
+  // Neutralize Excel/Sheets CSV formula injection (OWASP: =, +, -, @, \t, \r)
+  if (typeof value !== 'number' && /^[=+\-@\t\r]/.test(raw)) {
+    raw = `'${raw}`;
+  }
+  const str = raw.replace(/"/g, '""');
   return `"${str}"`;
 }
 
@@ -474,6 +479,11 @@ export function exportBookingsToPDF(bookings: TableBooking[]): void {
   // 2. Fallback to window.open if iframe fails
   const printWindow = window.open('', '_blank');
   if (printWindow) {
+    try {
+      printWindow.opener = null;
+    } catch {
+      // Ignore read-only opener environments
+    }
     printWindow.document.open();
     printWindow.document.write(html);
     printWindow.document.close();
