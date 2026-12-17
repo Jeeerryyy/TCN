@@ -6,10 +6,30 @@
 const STORAGE_VERSION_KEY = 'tcn_schema_version';
 const CURRENT_STORAGE_VERSION = 'v4.1.0-clean-cafe-orders';
 
-// Legacy temporary cache keys to purge (never purge operational business data)
+// Legacy temporary cache keys to purge automatically on schema version bump
 const KEYS_TO_PURGE = [
   'tcn_tcn_bookings',
   'tcn_current_user',
+];
+
+// Cached operational storage keys cleared during explicit cache sanitization
+// (Preserves DB connection keys and terminal PIN configuration across cache resets)
+const OPERATIONAL_STORAGE_KEYS = [
+  'tcn_tables',
+  'tcn_sessions',
+  'tcn_bookings',
+  'tcn_tcn_bookings',
+  'tcn_bookings_backup',
+  'tcn_bookings_archive',
+  'tcn_bills',
+  'tcn_orders',
+  'tcn_menu',
+  'tcn_customers',
+  'tcn_wallet_txns',
+  'tcn_table_ironing_logs',
+  'tcn_offline_mutations_queue',
+  'tcn_current_user',
+  'tcn_pwa_dismissed',
 ];
 
 // Automatically purge legacy temporary cache keys on version upgrade
@@ -88,10 +108,12 @@ export function clearAllCustomersAndBookings(): void {
 
 export function clearAllStorageData(): void {
   try {
-    KEYS_TO_PURGE.forEach((key) => {
+    OPERATIONAL_STORAGE_KEYS.forEach((key) => {
       localStorage.removeItem(key);
-      localStorage.removeItem(`tcn_${key}`);
     });
+    clearBookingsStorage();
+    clearBillsStorage();
+    clearCustomersStorage();
     localStorage.setItem(STORAGE_VERSION_KEY, CURRENT_STORAGE_VERSION);
   } catch (e) {
     console.error('[TCN Storage] Error clearing storage data:', e);
