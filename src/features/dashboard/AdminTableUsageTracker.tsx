@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Table, TableClothWearLevel } from '../../types/table.types';
 import { calculateElapsedSeconds } from '../../utils/timer';
 import { getLocalDateString, formatTimeOnly } from '../../utils/formatters';
+import { getReceiptConfig } from '../../utils/receiptStorage';
 import { useLiveTick } from '../../hooks/useLiveTick';
 import {
   loadIroningLogs,
@@ -776,7 +777,7 @@ export const AdminTableUsageTracker: React.FC = () => {
       {/* Hidden Printable Section for Maintenance Staff */}
       <div className="hidden print:block text-black p-4 space-y-4">
         <div className="text-center pb-2 border-b">
-          <h2 className="text-xl font-bold">The Q Nation – Daily Table Ironing & Maintenance Sheet</h2>
+          <h2 className="text-xl font-bold">{getReceiptConfig().venueName || 'The Cue Nation'} – Daily Table Ironing & Maintenance Sheet</h2>
           <p className="text-xs">Date: {selectedDate} · Generated for Floor Staff & Table Stewards</p>
         </div>
         <table className="w-full text-left text-xs border border-collapse">

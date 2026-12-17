@@ -46,7 +46,7 @@ export const InvoiceReceipt: React.FC<InvoiceReceiptProps> = ({
     printThermalReceipt(currentBill, config);
   };
 
-  const copyReceiptSummary = () => {
+  const copyReceiptSummary = async () => {
     const text = `${config.venueName}
 Invoice: ${currentBill.invoiceNumber}
 Date: ${formatDateTime(currentBill.settledAt || currentBill.createdAt)}
@@ -59,8 +59,19 @@ Table: ${currentBill.tableName || 'N/A'}${
 Total Paid: ${formatINR(currentBill.finalTotal)} via ${currentBill.paymentMethod.toUpperCase()}
 ${config.footerMessage1}`;
 
-    navigator.clipboard.writeText(text);
-    addToast({ type: 'success', title: 'Copied', message: 'Invoice details copied to clipboard' });
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard API unavailable');
+      }
+      await navigator.clipboard.writeText(text);
+      addToast({ type: 'success', title: 'Copied', message: 'Invoice details copied to clipboard' });
+    } catch {
+      addToast({
+        type: 'warning',
+        title: 'Clipboard Unavailable',
+        message: 'Could not copy automatically. Please copy the receipt text manually.',
+      });
+    }
   };
 
   const startTimeStr = currentBill.sessionStartTime ? formatTimeOnly(currentBill.sessionStartTime) : null;

@@ -193,6 +193,7 @@ export function printThermalReceipt(bill: Bill, customConfig?: Partial<ReceiptCo
 
   const doc = iframe.contentWindow?.document;
   if (!doc) {
+    iframe.remove();
     window.print();
     return;
   }

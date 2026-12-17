@@ -1,6 +1,6 @@
 /* Brex Design System – Fintech Modern, High-Contrast, Inter Typography */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { ShieldAlert, Delete, Lock } from 'lucide-react';
 import { getReceiptConfig } from '../../utils/receiptStorage';
@@ -107,9 +107,31 @@ export const LoginScreen: React.FC = () => {
 
   const attemptsLeft = Math.max(0, MAX_ATTEMPTS - failedAttempts);
   const venueConfig = getReceiptConfig();
+  const keypadHandlersRef = useRef({ handleDigit, handleDelete, handleClear });
+  keypadHandlersRef.current = { handleDigit, handleDelete, handleClear };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        keypadHandlersRef.current.handleDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        keypadHandlersRef.current.handleDelete();
+      } else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        keypadHandlersRef.current.handleClear();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
-    <div className="min-h-screen min-h-[100svh] tcn-canvas-gradient flex flex-col items-center justify-center p-3 sm:p-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] select-none font-sans relative overflow-y-auto overflow-x-clip">
+    <main className="min-h-screen min-h-[100svh] tcn-canvas-gradient flex flex-col items-center justify-center p-3 sm:p-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] select-none font-sans relative overflow-y-auto overflow-x-clip">
       {/* Main Elevated Terminal Card (14px outer -> 8px concentric buttons) */}
       <div className="relative z-10 w-full max-w-sm bg-[#FFFFFF] border border-[#B9BBC6] rounded-[14px] p-5 sm:p-7 shadow-[0px_12px_32px_rgba(21,25,30,0.12)] flex flex-col items-center space-y-5 my-auto tcn-reveal">
         {/* Arena Logo & Header */}
@@ -227,6 +249,6 @@ export const LoginScreen: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Bill } from '../../types/billing.types';
 import { TableSession } from '../../types/table.types';
 import { CafeOrder } from '../../types/cafe.types';
+import { useTables } from '../../context/TableContext';
 import { formatINR, getLocalDateString } from '../../utils/formatters';
 import {
   AreaChart,
@@ -38,6 +39,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
   sessions,
   orders: _orders,
 }) => {
+  const { tables } = useTables();
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
     setIsMounted(true);
@@ -155,14 +157,22 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
 
   // 2b. Individual 6 Tables Usage Breakdown
   const sixTablesUsageData = useMemo(() => {
-    const tableConfigs = [
-      { id: 'tbl_p1', shortCode: 'P1', name: 'Pool 1', fill: '#FF5900' },
-      { id: 'tbl_p2', shortCode: 'P2', name: 'Pool 2', fill: '#FF5900' },
-      { id: 'tbl_p3', shortCode: 'P3', name: 'Pool 3', fill: '#FF7A29' },
-      { id: 'tbl_s1', shortCode: 'S1', name: 'Snooker 1', fill: '#006EF5' },
-      { id: 'tbl_s2', shortCode: 'S2', name: 'Snooker 2', fill: '#006EF5' },
-      { id: 'tbl_s3', shortCode: 'S3', name: 'Snooker 3', fill: '#2A85FF' },
-    ];
+    const poolShades = ['#FF5900', '#E04E00', '#FF7A29', '#FF8F4D'];
+    const snookerShades = ['#006EF5', '#0052CC', '#2A85FF', '#3B95FF'];
+    let poolIdx = 0;
+    let snookerIdx = 0;
+    const tableConfigs = tables.map((t) => {
+      const fill =
+        t.type === 'snooker'
+          ? snookerShades[snookerIdx++ % snookerShades.length]
+          : poolShades[poolIdx++ % poolShades.length];
+      return {
+        id: t.id,
+        shortCode: t.shortCode || t.name,
+        name: t.name,
+        fill,
+      };
+    });
 
     const map = new Map(
       tableConfigs.map((t) => [
@@ -196,7 +206,7 @@ export const DashboardAnalyticsCharts: React.FC<DashboardAnalyticsChartsProps> =
       ...e,
       hours: Number(e.hours.toFixed(1)),
     }));
-  }, [filteredSessions]);
+  }, [filteredSessions, tables]);
 
   // 3. Cafe Sales vs Table Sales Data
   const salesSplitData = useMemo(() => {

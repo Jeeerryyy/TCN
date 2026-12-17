@@ -13,6 +13,7 @@ interface State {
   hasError: boolean;
   error: Error | null;
   errorInfo: ErrorInfo | null;
+  backupFeedback?: { type: 'success' | 'error'; message: string } | null;
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -20,6 +21,7 @@ export class ErrorBoundary extends Component<Props, State> {
     hasError: false,
     error: null,
     errorInfo: null,
+    backupFeedback: null,
   };
 
   public static getDerivedStateFromError(error: Error): State {
@@ -74,8 +76,9 @@ export class ErrorBoundary extends Component<Props, State> {
       a.download = `tcn_crash_recovery_backup_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
       a.click();
       URL.revokeObjectURL(url);
-    } catch (e) {
-      alert('Unable to export local storage backup.');
+      this.setState({ backupFeedback: { type: 'success', message: 'Local recovery backup downloaded.' } });
+    } catch {
+      this.setState({ backupFeedback: { type: 'error', message: 'Unable to export local storage backup.' } });
     }
   };
 
@@ -112,6 +115,19 @@ export class ErrorBoundary extends Component<Props, State> {
                     {this.state.errorInfo.componentStack}
                   </pre>
                 )}
+              </div>
+            )}
+
+            {this.state.backupFeedback && (
+              <div
+                role={this.state.backupFeedback.type === 'error' ? 'alert' : 'status'}
+                className={`p-3 rounded-[6px] text-xs font-medium border ${
+                  this.state.backupFeedback.type === 'error'
+                    ? 'bg-[#FFF1F0] border-[#CF1322]/30 text-[#CF1322]'
+                    : 'bg-[#D1F4D2] border-[#096B1A]/30 text-[#096B1A]'
+                }`}
+              >
+                {this.state.backupFeedback.message}
               </div>
             )}
 

@@ -138,10 +138,9 @@ export function exportBookingsToCSV(bookings: TableBooking[]): void {
 /**
  * Generates and triggers print/save as PDF for complete bookings audit ledger.
  */
-export function exportBookingsToPDF(bookings: TableBooking[]): void {
+export function exportBookingsToPDF(bookings: TableBooking[]): { ok: boolean; error?: string } {
   if (!bookings || bookings.length === 0) {
-    alert('No booking records available to export.');
-    return;
+    return { ok: false, error: 'No booking records available to export.' };
   }
 
   const sorted = [...bookings].sort((a, b) => {
@@ -375,7 +374,7 @@ export function exportBookingsToPDF(bookings: TableBooking[]): void {
     <div>
       <strong>Print / Save as PDF:</strong> Use your browser print dialog (Ctrl+P or Cmd+P) and choose "Save as PDF" with Landscape orientation.
     </div>
-    <button onclick="window.print()" style="background: #FF5900; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: 600; cursor: pointer;">Print Now</button>
+    <button id="tcn-print-bookings-btn" type="button" style="background: #FF5900; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; font-weight: 600; cursor: pointer;">Print Now</button>
   </div>
 
   <div class="header">
@@ -462,6 +461,10 @@ export function exportBookingsToPDF(bookings: TableBooking[]): void {
       doc.open();
       doc.write(html);
       doc.close();
+      doc.getElementById('tcn-print-bookings-btn')?.addEventListener('click', () => {
+        iframe?.contentWindow?.focus();
+        iframe?.contentWindow?.print();
+      });
       setTimeout(() => {
         try {
           iframe?.contentWindow?.focus();
@@ -470,7 +473,7 @@ export function exportBookingsToPDF(bookings: TableBooking[]): void {
           console.warn('[PDF Export] iframe focus failed:', e);
         }
       }, 300);
-      return;
+      return { ok: true };
     }
   } catch (err) {
     console.warn('[PDF Export] Iframe print fallback:', err);
@@ -487,11 +490,15 @@ export function exportBookingsToPDF(bookings: TableBooking[]): void {
     printWindow.document.open();
     printWindow.document.write(html);
     printWindow.document.close();
+    printWindow.document.getElementById('tcn-print-bookings-btn')?.addEventListener('click', () => {
+      printWindow.focus();
+      printWindow.print();
+    });
     setTimeout(() => {
       printWindow.focus();
       printWindow.print();
     }, 300);
-  } else {
-    alert('Please allow popups to open the PDF report, or use browser print (Ctrl+P).');
+    return { ok: true };
   }
+  return { ok: false, error: 'Please allow popups to open the PDF report, or use browser print (Ctrl+P).' };
 }

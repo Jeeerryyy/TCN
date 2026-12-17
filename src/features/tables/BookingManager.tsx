@@ -347,7 +347,14 @@ export const BookingManager: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => exportBookingsToPDF(filteredBookings.length > 0 ? filteredBookings : bookings)}
+              onClick={() => {
+                const res = exportBookingsToPDF(
+                  filteredBookings.length > 0 ? filteredBookings : bookings
+                );
+                if (!res.ok && res.error) {
+                  setErrorMessage(res.error);
+                }
+              }}
               title="Print or save PDF report of bookings"
               className="min-h-[44px] px-3.5 rounded-[6px] bg-[#FFFFFF] hover:bg-[#F3F3F7] text-[#15191E] border border-[#FF5900]/40 hover:border-[#FF5900] text-[12px] font-normal transition-colors flex items-center gap-1.5"
             >

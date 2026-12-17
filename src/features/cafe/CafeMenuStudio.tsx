@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useCafe } from '../../context/CafeContext';
+import { INITIAL_MENU_ITEMS } from '../../data/initialMenu';
 import { MenuItem, CafeCategory } from '../../types/cafe.types';
 import { formatINR } from '../../utils/formatters';
 import { SearchInput } from '../../components/ui/SearchInput';
@@ -182,7 +183,7 @@ export const CafeMenuStudio: React.FC = () => {
 
   const confirmResetDefaults = () => {
     resetMenuToDefault();
-    showNotification('Menu reset to 6 standard beverages.');
+    showNotification(`Menu reset to ${INITIAL_MENU_ITEMS.length} default catalog items.`);
   };
 
   return (
@@ -211,7 +212,7 @@ export const CafeMenuStudio: React.FC = () => {
             type="button"
             onClick={handleResetDefaults}
             className="min-h-[44px] px-3.5 bg-[#FFFFFF] border border-[#B9BBC6] hover:bg-[#F3F3F7] rounded-[8px] text-[12px] font-medium text-[#15191E] flex items-center gap-1.5 transition-colors"
-            title="Reset to the 6 default beverages"
+            title={`Reset to the ${INITIAL_MENU_ITEMS.length} default menu items`}
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#60646C]" aria-hidden="true" />
             <span>Reset Defaults</span>
@@ -301,10 +302,11 @@ export const CafeMenuStudio: React.FC = () => {
           aria-label="Quick add item category"
           className="tcn-input lg:w-48 shrink-0"
         >
-          <option value="beverages">Beverages (Cold Drinks)</option>
-          <option value="snacks">Snacks &amp; Munchies</option>
-          <option value="quick_bites">Quick Bites</option>
-          <option value="coffee">Tea &amp; Coffee</option>
+          {CATEGORY_OPTIONS.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.label}
+            </option>
+          ))}
         </select>
 
         <button
@@ -329,17 +331,25 @@ export const CafeMenuStudio: React.FC = () => {
           >
             All Items ({menu.length})
           </button>
-          <button
-            type="button"
-            onClick={() => setSelectedCat('beverages')}
-            className={`min-h-[44px] px-3.5 py-1.5 rounded-[6px] text-xs whitespace-nowrap transition-colors ${
-              selectedCat === 'beverages'
-                ? 'bg-[#C44200] text-white font-medium'
-                : 'bg-[#FFFFFF] hover:bg-[#15191E]/[0.04] text-[#15191E] font-normal border border-[#B9BBC6]'
-            }`}
-          >
-            Beverages ({beveragesCount})
-          </button>
+          {CATEGORY_OPTIONS.filter((cat) =>
+            menu.some((item) => item.category === cat.id)
+          ).map((cat) => {
+            const count = menu.filter((item) => item.category === cat.id).length;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCat(cat.id)}
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-[6px] text-xs whitespace-nowrap transition-colors ${
+                  selectedCat === cat.id
+                    ? 'bg-[#C44200] text-white font-medium'
+                    : 'bg-[#FFFFFF] hover:bg-[#15191E]/[0.04] text-[#15191E] font-normal border border-[#B9BBC6]'
+                }`}
+              >
+                {cat.label} ({count})
+              </button>
+            );
+          })}
         </div>
 
         <SearchInput
@@ -677,8 +687,8 @@ export const CafeMenuStudio: React.FC = () => {
         isOpen={isResetConfirmOpen}
         onClose={() => setIsResetConfirmOpen(false)}
         onConfirm={confirmResetDefaults}
-        title="Reset Menu to Default Beverages"
-        message="Reset menu to the standard 6 Beverages catalog (Fanta, Redbull, Amul Cool, Hell, Cola, Mineral Water)? Custom additions will be replaced."
+        title="Reset Menu to Default Catalog"
+        message={`Reset menu to the standard ${INITIAL_MENU_ITEMS.length}-item catalog (Beverages, Snacks, Sandwiches, Coffee, Quick Bites)? Custom additions will be replaced.`}
         confirmLabel="Reset Menu"
         variant="danger"
         requireTypedText="RESET"
