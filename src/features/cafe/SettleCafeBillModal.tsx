@@ -1,6 +1,6 @@
 /* Brex Design System – Verified: High-contrast Fintech, Inter typography, 0px letter spacing, #FF5900 action orange */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { CafeOrder } from '../../types/cafe.types';
 import { PaymentMethod, SplitPaymentShare } from '../../types/billing.types';
 import { Modal } from '../../components/ui/Modal';
@@ -75,42 +75,56 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
   const [cashShare, setCashShare] = useState<number>(0);
   const [upiShare, setUpiShare] = useState<number>(0);
 
-  // Sync state whenever modal opens or order/cartItems change
+  const wasOpenRef = useRef(false);
+  const lastOrderIdRef = useRef<string | undefined>(undefined);
+
+  // Sync form state only when modal transitions open or target order switches
   useEffect(() => {
-    if (isOpen) {
-      if (order) {
-        setItems(
-          order.items.map((i, idx) => ({
-            id: `item_${idx}_${Date.now()}`,
-            name: i.name,
-            price: i.price,
-            quantity: i.quantity,
-            notes: i.notes,
-          }))
-        );
-        setCustomerName(order.customerName || '');
-        setCustomerPhone(order.customerPhone || '');
-        setDestination(order.destination === 'takeaway' ? 'takeaway' : 'counter');
-      } else if (cartItems && cartItems.length > 0) {
-        setItems(
-          cartItems.map((i, idx) => ({
-            id: `item_${idx}_${Date.now()}`,
-            name: i.name,
-            price: i.price,
-            quantity: i.quantity,
-            notes: i.notes,
-          }))
-        );
-        setCustomerName(initialCustomerName || '');
-        setCustomerPhone(initialCustomerPhone || '');
-        setDestination(initialDestination);
-      }
-      setPaymentMethod('upi');
-      setDiscountAmount(0);
-      setDiscountReason('');
-      setDiscountAdminPin('');
-      setCashReceived('');
+    if (!isOpen) {
+      wasOpenRef.current = false;
+      return;
     }
+
+    const currentOrderId = order?.id;
+    const isOpening = !wasOpenRef.current;
+    const orderChanged = currentOrderId !== lastOrderIdRef.current;
+    if (!isOpening && !orderChanged) return;
+
+    wasOpenRef.current = true;
+    lastOrderIdRef.current = currentOrderId;
+
+    if (order) {
+      setItems(
+        order.items.map((i, idx) => ({
+          id: `item_${idx}_${Date.now()}`,
+          name: i.name,
+          price: i.price,
+          quantity: i.quantity,
+          notes: i.notes,
+        }))
+      );
+      setCustomerName(order.customerName || '');
+      setCustomerPhone(order.customerPhone || '');
+      setDestination(order.destination === 'takeaway' ? 'takeaway' : 'counter');
+    } else if (cartItems && cartItems.length > 0) {
+      setItems(
+        cartItems.map((i, idx) => ({
+          id: `item_${idx}_${Date.now()}`,
+          name: i.name,
+          price: i.price,
+          quantity: i.quantity,
+          notes: i.notes,
+        }))
+      );
+      setCustomerName(initialCustomerName || '');
+      setCustomerPhone(initialCustomerPhone || '');
+      setDestination(initialDestination);
+    }
+    setPaymentMethod('upi');
+    setDiscountAmount(0);
+    setDiscountReason('');
+    setDiscountAdminPin('');
+    setCashReceived('');
   }, [isOpen, order, cartItems, initialCustomerName, initialCustomerPhone, initialDestination]);
 
   // Handle phone auto-complete from CRM

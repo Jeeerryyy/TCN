@@ -1,6 +1,6 @@
 /* Brex Design System – Verified: High-contrast Fintech, Inter typography, 0px letter spacing, #FF5900 action orange */
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useCafe } from '../../context/CafeContext';
 import { useTables } from '../../context/TableContext';
 import { Button } from '../../components/ui/Button';
@@ -43,6 +43,17 @@ export const OrderCart: React.FC = () => {
   const { warning, success } = useToast();
   const [orderSentMessage, setOrderSentMessage] = useState<string | null>(null);
   const [isSettleModalOpen, setIsSettleModalOpen] = useState(false);
+
+  const mappedCartItems = useMemo(
+    () =>
+      cart.map((i) => ({
+        name: i.name,
+        quantity: i.quantity,
+        price: i.price,
+        notes: i.notes,
+      })),
+    [cart]
+  );
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
@@ -361,12 +372,7 @@ export const OrderCart: React.FC = () => {
       <SettleCafeBillModal
         isOpen={isSettleModalOpen}
         onClose={() => setIsSettleModalOpen(false)}
-        cartItems={cart.map((i) => ({
-          name: i.name,
-          quantity: i.quantity,
-          price: i.price,
-          notes: i.notes,
-        }))}
+        cartItems={mappedCartItems}
         initialCustomerName={cartCustomerName}
         initialCustomerPhone={cartCustomerPhone}
         initialDestination={cartDestination === 'takeaway' ? 'takeaway' : 'counter'}

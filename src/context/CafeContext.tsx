@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { MenuItem, CafeOrder, OrderItem, KitchenStatus } from '../types/cafe.types';
 import { INITIAL_MENU_ITEMS, INITIAL_ORDERS } from '../data/initialMenu';
 import { loadFromStorage, saveToStorage } from '../utils/storage';
@@ -50,6 +50,7 @@ interface CafeContextType {
   removeTableOrderItem: (orderId: string, itemIndex: number) => void;
 
   activeKitchenOrders: CafeOrder[];
+  refreshCafe: () => Promise<void>;
   isLoading: boolean;
   isSyncing: boolean;
 }
@@ -86,16 +87,10 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [cartCustomerName, setCartCustomerName] = useState<string>('');
   const [cartCustomerPhone, setCartCustomerPhone] = useState<string>('');
 
-  useEffect(() => {
-    if (!currentUser) {
-      setIsLoading(false);
-      setIsSyncing(false);
-      return;
-    }
-    // 1. Fetch live menu and orders from cloud
-    const syncFromCloud = () => {
-      setIsSyncing(true);
-      Promise.all([
+  const refreshCafe = useCallback(async () => {
+    setIsSyncing(true);
+    try {
+      await Promise.all([
         dbService.fetchMenu().then((remoteMenu) => {
           if (remoteMenu && remoteMenu.length > 0) {
             setMenu(remoteMenu);
@@ -112,20 +107,28 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
             });
           }
         }),
-      ]).finally(() => {
-        setIsLoading(false);
-        setIsSyncing(false);
-      });
-    };
+      ]);
+    } finally {
+      setIsLoading(false);
+      setIsSyncing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!currentUser) {
+      setIsLoading(false);
+      setIsSyncing(false);
+      return;
+    }
 
     // Initial mount sync
-    syncFromCloud();
+    refreshCafe();
 
     let pollTimer: ReturnType<typeof setTimeout> | null = null;
     const scheduleNext = () => {
       pollTimer = setTimeout(() => {
         if (typeof document === 'undefined' || document.visibilityState === 'visible') {
-          syncFromCloud();
+          refreshCafe();
         }
         scheduleNext();
       }, getAdaptivePollMs());
@@ -133,7 +136,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     scheduleNext();
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') syncFromCloud();
+      if (document.visibilityState === 'visible') refreshCafe();
     };
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', handleVisibility);
@@ -587,6 +590,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateTableOrderItemQty,
         removeTableOrderItem,
         activeKitchenOrders,
+        refreshCafe,
         isLoading,
         isSyncing,
       }}

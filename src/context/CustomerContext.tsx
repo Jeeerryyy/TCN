@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { Customer, WalletTransaction, MembershipTier } from '../types/customer.types';
 import { INITIAL_CUSTOMERS } from '../data/initialCustomers';
 import { loadFromStorage, saveToStorage, clearCustomersStorage } from '../utils/storage';
@@ -29,6 +29,7 @@ interface CustomerContextType {
   clearAllCustomers: () => void;
   deleteCustomer: (id: string) => Promise<void>;
   walletTransactions: WalletTransaction[];
+  refreshCustomers: () => Promise<void>;
   isLoading: boolean;
   isSyncing: boolean;
 }
@@ -51,40 +52,39 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState('');
 
+  const refreshCustomers = useCallback(async () => {
+    setIsSyncing(true);
+    try {
+      const remoteCustomers = await dbService.fetchCustomers();
+      if (remoteCustomers) {
+        const pending = dbService.getPendingEntityIds('customer');
+        setCustomers((prev) => {
+          const merged = mergeRemoteWithPending(remoteCustomers, prev, pending);
+          saveToStorage('customers', merged);
+          return merged;
+        });
+      }
+    } finally {
+      setIsLoading(false);
+      setIsSyncing(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (!currentUser) {
       setIsLoading(false);
       setIsSyncing(false);
       return;
     }
-    const syncCustomersFromCloud = () => {
-      setIsSyncing(true);
-      dbService
-        .fetchCustomers()
-        .then((remoteCustomers) => {
-          if (remoteCustomers) {
-            const pending = dbService.getPendingEntityIds('customer');
-            setCustomers((prev) => {
-              const merged = mergeRemoteWithPending(remoteCustomers, prev, pending);
-              saveToStorage('customers', merged);
-              return merged;
-            });
-          }
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setIsSyncing(false);
-        });
-    };
 
     // Initial fetch from cloud on mount
-    syncCustomersFromCloud();
+    refreshCustomers();
 
     let pollTimer: ReturnType<typeof setTimeout> | null = null;
     const scheduleNext = () => {
       pollTimer = setTimeout(() => {
         if (typeof document === 'undefined' || document.visibilityState === 'visible') {
-          syncCustomersFromCloud();
+          refreshCustomers();
         }
         scheduleNext();
       }, getAdaptivePollMs());
@@ -92,7 +92,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     scheduleNext();
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') syncCustomersFromCloud();
+      if (document.visibilityState === 'visible') refreshCustomers();
     };
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', handleVisibility);
@@ -194,31 +194,26 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const target = customersRef.current.find((c) => c.id === customerId);
     if (!target) return;
     const newBal = target.walletBalance + amount;
+    const updatedCustomer: Customer = { ...target, walletBalance: newBal };
     customersRef.current = customersRef.current.map((c) =>
-      c.id === customerId ? { ...c, walletBalance: newBal } : c
+      c.id === customerId ? updatedCustomer : c
     );
 
+    const txn: WalletTransaction = {
+      id: generateEntityId('wtx'),
+      customerId,
+      type: 'credit',
+      amount,
+      description: notes || 'Prepaid Wallet Recharge',
+      timestamp: new Date().toISOString(),
+      balanceAfter: newBal,
+    };
+
     setCustomers((prev) =>
-      prev.map((c) => {
-        if (c.id === customerId) {
-          const nextBal = c.walletBalance + amount;
-          const txn: WalletTransaction = {
-            id: generateEntityId('wtx'),
-            customerId,
-            type: 'credit',
-            amount,
-            description: notes || 'Prepaid Wallet Recharge',
-            timestamp: new Date().toISOString(),
-            balanceAfter: nextBal,
-          };
-          setWalletTransactions((txns) => [txn, ...txns]);
-          const updated = { ...c, walletBalance: nextBal };
-          dbService.syncCustomer(updated);
-          return updated;
-        }
-        return c;
-      })
+      prev.map((c) => (c.id === customerId ? { ...c, walletBalance: c.walletBalance + amount } : c))
     );
+    setWalletTransactions((txns) => [txn, ...txns]);
+    dbService.syncCustomer(updatedCustomer);
   };
 
   const deductWallet = (customerId: string, amount: number, billId: string): boolean => {
@@ -229,32 +224,27 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
 
     const updatedBalance = customer.walletBalance - amount;
+    const updatedCustomer: Customer = { ...customer, walletBalance: updatedBalance };
     customersRef.current = customersRef.current.map((c) =>
-      c.id === customerId ? { ...c, walletBalance: updatedBalance } : c
+      c.id === customerId ? updatedCustomer : c
     );
 
+    const txn: WalletTransaction = {
+      id: generateEntityId('wtx'),
+      customerId,
+      type: 'debit',
+      amount,
+      description: `Payment for Bill #${billId}`,
+      timestamp: new Date().toISOString(),
+      balanceAfter: updatedBalance,
+      referenceBillId: billId,
+    };
+
     setCustomers((prev) =>
-      prev.map((c) => {
-        if (c.id === customerId) {
-          const nextBal = Math.max(0, c.walletBalance - amount);
-          const txn: WalletTransaction = {
-            id: generateEntityId('wtx'),
-            customerId,
-            type: 'debit',
-            amount,
-            description: `Payment for Bill #${billId}`,
-            timestamp: new Date().toISOString(),
-            balanceAfter: nextBal,
-            referenceBillId: billId,
-          };
-          setWalletTransactions((txns) => [txn, ...txns]);
-          const updated = { ...c, walletBalance: nextBal };
-          dbService.syncCustomer(updated);
-          return updated;
-        }
-        return c;
-      })
+      prev.map((c) => (c.id === customerId ? { ...c, walletBalance: Math.max(0, c.walletBalance - amount) } : c))
     );
+    setWalletTransactions((txns) => [txn, ...txns]);
+    dbService.syncCustomer(updatedCustomer);
 
     return true;
   };
@@ -293,6 +283,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         deleteCustomer,
         clearAllCustomers,
         walletTransactions,
+        refreshCustomers,
         isLoading,
         isSyncing,
       }}

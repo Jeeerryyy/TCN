@@ -219,5 +219,6 @@ Status: APPROVED
 ## 7. Execution Progress Log *(Updated After Approval Only)*
 
 - [x] **Phase 0**: `8d6fe70` — Branch creation & safe baseline hygiene (`.gitignore`, `clearAllStorageData()`, deleted dead `EditBillAmountModal.tsx` & `useEscapeKey.ts`)
-- [x] **Phase 1**: Client security & billing bypass fixes (wallet `customerId` + split validation, removed `alert()` in settlement, Admin PIN check in `softDeleteSession`/`softDeleteOrder`, `isAdmin` guards on `updateBillDetails`/`clearAllBookings`/`deleteCustomer` + UI, custom discount Admin PIN + `[0, subtotal]` clamping in `SettleBillModal` & `SettleCafeBillModal`)
-- [ ] **Phase 2**: 1-second timer fix, modal stability & sync truth (started)
+- [x] **Phase 1**: `99ab269` — Client security & billing bypass fixes (wallet `customerId` + split validation, removed `alert()` in settlement, Admin PIN check in `softDeleteSession`/`softDeleteOrder`, `isAdmin` guards on `updateBillDetails`/`clearAllBookings`/`deleteCustomer` + UI, custom discount Admin PIN + `[0, subtotal]` clamping in `SettleBillModal` & `SettleCafeBillModal`)
+- [x] **Phase 2**: 1-second timer fix (`useLiveTick`), modal stability (`Modal.tsx` `onCloseRef`, `SettleCafeBillModal` `wasOpenRef`, `OrderCart` `useMemo`), pure `CustomerContext` wallet updaters, `ManualNotebookEntryModal` bill handoff, real `SystemHeader` sync + paused count, dev-only DB overrides & mount-only probe, `db.ts` sync truth + partial `PGRST204` retry
+- [ ] **Phase 3**: UX polish, A11y (`<main>`, keypad), CSP-clean PDF export, dynamic chart & café categories, remaining `alert()` removal (started)

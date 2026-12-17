@@ -1,6 +1,6 @@
 /* Brex Design System – Verified: High-contrast Fintech, Inter typography, 0px letter spacing, #FF5900 action orange */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   getSupabaseClient,
   testDatabaseConnection,
@@ -29,8 +29,13 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 
 export const DatabaseSettings: React.FC = () => {
   const { tables } = useTables();
-  const [url, setUrl] = useState(() => localStorage.getItem('tcn_live_db_url') || SUPABASE_URL || '');
-  const [key, setKey] = useState(() => localStorage.getItem('tcn_live_db_key') || SUPABASE_ANON_KEY || '');
+  const isDevOverrideAllowed = Boolean(import.meta.env?.DEV);
+  const [url, setUrl] = useState(() =>
+    (isDevOverrideAllowed ? localStorage.getItem('tcn_live_db_url') : '') || SUPABASE_URL || ''
+  );
+  const [key, setKey] = useState(() =>
+    (isDevOverrideAllowed ? localStorage.getItem('tcn_live_db_key') : '') || SUPABASE_ANON_KEY || ''
+  );
   const [isTesting, setIsTesting] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string; latencyMs?: number } | null>(null);
@@ -48,18 +53,21 @@ export const DatabaseSettings: React.FC = () => {
     }
   })();
 
+  const initialProbeRef = useRef({ url, key });
+
   useEffect(() => {
     const unsubQ = dbService.onQueueCountChange((count) => setQueueDepth(count));
-    if (url && key && !url.includes('mock-tcn')) {
+    const { url: initUrl, key: initKey } = initialProbeRef.current;
+    if (initUrl && initKey && !initUrl.includes('mock-tcn')) {
       void (async () => {
         setIsTesting(true);
-        const res = await testDatabaseConnection(url, key);
+        const res = await testDatabaseConnection(initUrl, initKey);
         setTestResult(res);
         setIsTesting(false);
       })();
     }
     return () => unsubQ();
-  }, [url, key]);
+  }, []);
 
   const handleTestConnection = async () => {
     setIsTesting(true);
@@ -186,71 +194,106 @@ export const DatabaseSettings: React.FC = () => {
           </div>
         )}
 
-        {/* Credentials Form */}
-        <form onSubmit={handleSaveCredentials} className="space-y-4 pt-2 text-xs">
-          <div>
-            <label htmlFor="db-supabase-url" className="block font-medium text-xs text-[#15191E] mb-1">
-              Supabase Project URL
-            </label>
-            <input
-              id="db-supabase-url"
-              type="url"
-              required
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="Enter your website URL"
-              className="tcn-input font-mono"
-            />
-            <p className="text-[12px] text-[#60646C] mt-1">
-              Find this in your Supabase Dashboard under Project Settings &gt; API.
-            </p>
-          </div>
+        {/* Credentials Form (Dev override only; read-only env status in production) */}
+        {isDevOverrideAllowed ? (
+          <form onSubmit={handleSaveCredentials} className="space-y-4 pt-2 text-xs">
+            <div>
+              <label htmlFor="db-supabase-url" className="block font-medium text-xs text-[#15191E] mb-1">
+                Supabase Project URL
+              </label>
+              <input
+                id="db-supabase-url"
+                type="url"
+                required
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="Enter your website URL"
+                className="tcn-input font-mono"
+              />
+              <p className="text-[12px] text-[#60646C] mt-1">
+                Find this in your Supabase Dashboard under Project Settings &gt; API.
+              </p>
+            </div>
 
-          <div>
-            <label htmlFor="db-supabase-key" className="block font-medium text-xs text-[#15191E] mb-1">
-              Supabase Anon Public API Key
-            </label>
-            <input
-              id="db-supabase-key"
-              type="password"
-              required
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-              placeholder="Enter your API key"
-              className="tcn-input font-mono"
-            />
-            <p className="text-[12px] text-[#60646C] mt-1">
-              Safe public anonymous key used for client authentication and row-level security.
-            </p>
-          </div>
+            <div>
+              <label htmlFor="db-supabase-key" className="block font-medium text-xs text-[#15191E] mb-1">
+                Supabase Anon Public API Key
+              </label>
+              <input
+                id="db-supabase-key"
+                type="password"
+                required
+                value={key}
+                onChange={(e) => setKey(e.target.value)}
+                placeholder="Enter your API key"
+                className="tcn-input font-mono"
+              />
+              <p className="text-[12px] text-[#60646C] mt-1">
+                Safe public anonymous key used for client authentication and row-level security.
+              </p>
+            </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
-            <button
-              type="submit"
-              className="min-h-[44px] px-5 rounded-[8px] bg-[#C44200] hover:bg-[#B84100] active:bg-[#9E3400] text-white font-medium transition-colors border border-[rgba(66,87,138,0.15)] flex items-center justify-center gap-2 shadow-none w-full sm:w-auto"
-            >
-              <Save className="w-4 h-4" aria-hidden="true" /> Save &amp; Connect Database
-            </button>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+              <button
+                type="submit"
+                className="min-h-[44px] px-5 rounded-[8px] bg-[#C44200] hover:bg-[#B84100] active:bg-[#9E3400] text-white font-medium transition-colors border border-[rgba(66,87,138,0.15)] flex items-center justify-center gap-2 shadow-none w-full sm:w-auto"
+              >
+                <Save className="w-4 h-4" aria-hidden="true" /> Save &amp; Connect Database
+              </button>
+
+              {isConnected && (
+                <button
+                  type="button"
+                  disabled={isSyncing}
+                  onClick={handleSyncTablesToLiveDb}
+                  className="min-h-[44px] px-4 rounded-[8px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#15191E]/[0.05] text-[#15191E] font-medium transition-colors flex items-center justify-center gap-2 w-full sm:w-auto"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} aria-hidden="true" />
+                  <span>Upload Sanitized Tables to Cloud</span>
+                </button>
+              )}
+            </div>
+
+            {syncStatus && (
+              <div className="bg-[#D5E8FB] border border-[#0052CC]/30 p-3 rounded-[6px] text-xs font-semibold text-[#0052CC]">
+                {syncStatus}
+              </div>
+            )}
+          </form>
+        ) : (
+          <div className="pt-2 space-y-3 text-xs">
+            <div className="bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] p-3 space-y-1">
+              <div className="font-semibold text-[#15191E]">
+                Managed via Environment Variables
+              </div>
+              <p className="text-[#60646C]">
+                Production builds lock database credentials to compile-time environment variables (
+                <span className="font-mono text-[#15191E]">VITE_SUPABASE_URL</span> /{' '}
+                <span className="font-mono text-[#15191E]">VITE_SUPABASE_ANON_KEY</span>) to prevent runtime override tampering.
+              </p>
+            </div>
 
             {isConnected && (
-              <button
-                type="button"
-                disabled={isSyncing}
-                onClick={handleSyncTablesToLiveDb}
-                className="min-h-[44px] px-4 rounded-[8px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#15191E]/[0.05] text-[#15191E] font-medium transition-colors flex items-center justify-center gap-2 w-full sm:w-auto"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} aria-hidden="true" />
-                <span>Upload Sanitized Tables to Cloud</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  disabled={isSyncing}
+                  onClick={handleSyncTablesToLiveDb}
+                  className="min-h-[44px] px-4 rounded-[8px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#15191E]/[0.05] text-[#15191E] font-medium transition-colors flex items-center justify-center gap-2 w-full sm:w-auto"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} aria-hidden="true" />
+                  <span>Upload Sanitized Tables to Cloud</span>
+                </button>
+              </div>
+            )}
+
+            {syncStatus && (
+              <div className="bg-[#D5E8FB] border border-[#0052CC]/30 p-3 rounded-[6px] text-xs font-semibold text-[#0052CC]">
+                {syncStatus}
+              </div>
             )}
           </div>
-
-          {syncStatus && (
-            <div className="bg-[#D5E8FB] border border-[#0052CC]/30 p-3 rounded-[6px] text-xs font-semibold text-[#0052CC]">
-              {syncStatus}
-            </div>
-          )}
-        </form>
+        )}
       </div>
 
       {/* Supabase Cloud Project & Schema Card */}

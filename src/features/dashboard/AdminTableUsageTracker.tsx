@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Table, TableClothWearLevel } from '../../types/table.types';
 import { calculateElapsedSeconds } from '../../utils/timer';
 import { getLocalDateString, formatTimeOnly } from '../../utils/formatters';
+import { useLiveTick } from '../../hooks/useLiveTick';
 import {
   loadIroningLogs,
   saveIroningLog,
@@ -53,7 +54,7 @@ interface ProcessedTableUsage {
 }
 
 export const AdminTableUsageTracker: React.FC = () => {
-  const { tables, sessions, bookings, activeSessionsMap, tickCounter } = useTables();
+  const { tables, sessions, bookings, activeSessionsMap } = useTables();
   const { bills } = useBilling();
   const { currentUser, isAdmin } = useAuth();
 
@@ -71,6 +72,9 @@ export const AdminTableUsageTracker: React.FC = () => {
   }, [selectedDate]);
 
   const isToday = selectedDate === todayStr;
+  const hasActiveSessionToday =
+    isToday && Object.values(activeSessionsMap).some((s) => s.status === 'active');
+  const tickCounter = useLiveTick(hasActiveSessionToday);
 
   // Calculate usage data for each of the 6 tables for selectedDate
   const tablesUsageData: ProcessedTableUsage[] = useMemo(() => {

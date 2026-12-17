@@ -12,6 +12,7 @@ import { Play, Pause, ArrowRightLeft, Utensils, User, AlertCircle, Phone, FileCh
 import { TableCafeItemsModal } from './TableCafeItemsModal';
 import { AdminDeleteConfirmModal } from '../../components/ui/AdminDeleteConfirmModal';
 import { useAuth } from '../../context/AuthContext';
+import { useLiveTick } from '../../hooks/useLiveTick';
 
 interface TableCardProps {
   table: Table;
@@ -28,7 +29,7 @@ export const TableCard: React.FC<TableCardProps> = ({
   onAddCafeOrder: _onAddCafeOrder,
   onSettleBill,
 }) => {
-  const { activeSessionsMap, pauseSession, resumeSession, tickCounter, sessions, bookings, softDeleteSession } = useTables();
+  const { activeSessionsMap, pauseSession, resumeSession, sessions, bookings, softDeleteSession } = useTables();
   const { orders } = useCafe();
   const { currentUser } = useAuth();
   const [isDeletingSession, setIsDeletingSession] = useState(false);
@@ -60,6 +61,8 @@ export const TableCard: React.FC<TableCardProps> = ({
       };
     }
   }
+
+  const tickCounter = useLiveTick(session?.status === 'active');
 
   // Active confirmed booking for today
   const todayStr = getLocalDateString();

@@ -5,6 +5,8 @@ import { Clock, ShieldCheck, UserCheck, Lock, Menu, X, RefreshCw, UploadCloud } 
 import { Badge } from '../ui/Badge';
 import { useTables } from '../../context/TableContext';
 import { useCafe } from '../../context/CafeContext';
+import { useCustomers } from '../../context/CustomerContext';
+import { useBilling } from '../../context/BillingContext';
 import { useAuth } from '../../context/AuthContext';
 import { dbService, SyncStatus } from '../../services/db';
 
@@ -17,8 +19,10 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
   onToggleMobileMenu,
   isMobileMenuOpen = false,
 }) => {
-  const { tables } = useTables();
-  const { activeKitchenOrders } = useCafe();
+  const { tables, refreshTables } = useTables();
+  const { activeKitchenOrders, refreshCafe } = useCafe();
+  const { refreshCustomers } = useCustomers();
+  const { refreshBills } = useBilling();
   const { currentUser, isAdmin, logout } = useAuth();
   const [timeString, setTimeString] = useState('');
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => dbService.getSyncStatus());
@@ -42,12 +46,10 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
     setIsRefreshing(true);
     try {
       await Promise.all([
-        dbService.fetchTables(),
-        dbService.fetchSessions(),
-        dbService.fetchBookings(),
-        dbService.fetchCustomers(),
-        dbService.fetchOrders(),
-        dbService.fetchBills(),
+        refreshTables(),
+        refreshCafe(),
+        refreshCustomers(),
+        refreshBills(),
       ]);
     } catch (e) {
       console.warn('[Sync] Manual refresh error:', e);
@@ -74,7 +76,7 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
     return () => clearInterval(interval);
   }, []);
 
-  const occupiedCount = tables.filter((t) => t.status === 'occupied').length;
+  const occupiedCount = tables.filter((t) => t.status === 'occupied' || t.status === 'paused').length;
 
   return (
     <header className="sticky top-0 z-[30] min-h-[60px] py-2 pt-[max(env(safe-area-inset-top,0px),0.5rem)] bg-[#FFFFFF] border-b border-[#B9BBC6] px-2.5 sm:px-6 flex items-center justify-between gap-2 shrink-0 shadow-tcn-sm select-none max-w-full overflow-x-clip tcn-landscape-compact-header">

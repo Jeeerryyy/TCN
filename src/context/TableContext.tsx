@@ -1,6 +1,6 @@
 /* Apple UI Design System – Verified: 8pt Grid, SF Pro Typography, Material-Depth, Natural Spring Motion */
 
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { Table, TableSession, TableStatus, TableBooking } from '../types/table.types';
 import { INITIAL_TABLES, INITIAL_SESSIONS, INITIAL_BOOKINGS } from '../data/initialTables';
 import { loadFromStorage, saveToStorage, clearBookingsStorage } from '../utils/storage';
@@ -43,7 +43,7 @@ interface TableContextType {
   isNewBookingModalOpen: boolean;
   openNewBookingModal: () => void;
   closeNewBookingModal: () => void;
-  tickCounter: number; // Incrementing counter every second to drive live timers
+  refreshTables: () => Promise<void>;
   isLoading: boolean;
   isSyncing: boolean;
 }
@@ -92,30 +92,10 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
 
-  // Heartbeat ticker for synchronized timer updates
-  const [tickCounter, setTickCounter] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTickCounter((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Real-time synchronization between Staff and Admin terminals (authenticated sessions only)
-  useEffect(() => {
-    if (!currentUser) {
-      setIsLoading(false);
-      setIsSyncing(false);
-      return;
-    }
-
-    // Initialize realtime WebSocket listener
-    const unsubRealtime = dbService.initRealtimeSubscription();
-
-    const syncFromCloud = () => {
-      setIsSyncing(true);
-      Promise.all([
+  const refreshTables = useCallback(async () => {
+    setIsSyncing(true);
+    try {
+      await Promise.all([
         dbService.fetchTables().then((remoteTables) => {
           if (remoteTables && remoteTables.length > 0) {
             const pending = dbService.getPendingEntityIds('table');
@@ -138,21 +118,33 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             });
           }
         }),
-      ]).finally(() => {
-        setIsLoading(false);
-        setIsSyncing(false);
-      });
-    };
+      ]);
+    } finally {
+      setIsLoading(false);
+      setIsSyncing(false);
+    }
+  }, []);
+
+  // Real-time synchronization between Staff and Admin terminals (authenticated sessions only)
+  useEffect(() => {
+    if (!currentUser) {
+      setIsLoading(false);
+      setIsSyncing(false);
+      return;
+    }
+
+    // Initialize realtime WebSocket listener
+    const unsubRealtime = dbService.initRealtimeSubscription();
 
     // Initial fetch on mount
-    syncFromCloud();
+    refreshTables();
 
     // Adaptive cloud sync: 20s pulse while Realtime WebSocket is live, 4s fallback otherwise
     let pollTimer: ReturnType<typeof setTimeout> | null = null;
     const scheduleNext = () => {
       pollTimer = setTimeout(() => {
         if (typeof document === 'undefined' || document.visibilityState === 'visible') {
-          syncFromCloud();
+          refreshTables();
         }
         scheduleNext();
       }, getAdaptivePollMs());
@@ -160,7 +152,7 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     scheduleNext();
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') syncFromCloud();
+      if (document.visibilityState === 'visible') refreshTables();
     };
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', handleVisibility);
@@ -656,7 +648,7 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isNewBookingModalOpen,
         openNewBookingModal,
         closeNewBookingModal,
-        tickCounter,
+        refreshTables,
         isLoading,
         isSyncing,
       }}

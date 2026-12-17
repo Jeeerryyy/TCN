@@ -9,7 +9,7 @@ import { useBilling, ManualBillInput } from '../../context/BillingContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { formatINR, getLocalDateString } from '../../utils/formatters';
-import { PaymentMethod } from '../../types/billing.types';
+import { Bill, PaymentMethod } from '../../types/billing.types';
 import { Customer } from '../../types/customer.types';
 import {
   BookOpen,
@@ -29,7 +29,7 @@ import {
 interface ManualNotebookEntryModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: (billId: string) => void;
+  onSuccess?: (billId: string, bill?: Bill) => void;
   preselectedCustomerId?: string;
 }
 
@@ -229,7 +229,7 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
 
     onClose();
     if (onSuccess) {
-      onSuccess(newBill.id);
+      onSuccess(newBill.id, newBill);
     } else {
       setActiveBillModal(newBill);
     }

@@ -427,8 +427,8 @@ export const TransactionHistory: React.FC = () => {
       <ManualNotebookEntryModal
         isOpen={isManualModalOpen}
         onClose={() => setIsManualModalOpen(false)}
-        onSuccess={(billId) => {
-          const created = bills.find((b) => b.id === billId);
+        onSuccess={(billId, createdBill) => {
+          const created = createdBill || bills.find((b) => b.id === billId);
           if (created) {
             setPreviewBill(created);
           }

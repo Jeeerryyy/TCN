@@ -41,7 +41,11 @@ let tablesExtendedColumnsSupported: boolean | null = null;
 let tablesProbeCheckedAt = 0;
 const SCHEMA_PROBE_TTL_MS = 5 * 60_000;
 
-function buildTableUpsertPayload(table: Table, includeExtended: boolean): Record<string, unknown> {
+function buildTableUpsertPayload(
+  table: Table,
+  includeExtended: boolean,
+  omitRatePerMinute = false
+): Record<string, unknown> {
   const row: Record<string, unknown> = {
     id: table.id,
     name: table.name,
@@ -53,12 +57,54 @@ function buildTableUpsertPayload(table: Table, includeExtended: boolean): Record
   };
   if (includeExtended) {
     row.short_code = table.shortCode;
-    row.rate_per_minute = table.ratePerMinute;
+    if (!omitRatePerMinute) {
+      row.rate_per_minute = table.ratePerMinute;
+    }
     row.min_minutes = table.minMinutes ?? 0;
     row.current_session_id = table.currentSessionId || null;
     row.location_zone = table.locationZone || null;
   }
   return row;
+}
+
+async function upsertTableRowWithFallback(
+  supabase: NonNullable<ReturnType<typeof getSupabaseClient>>,
+  table: Table
+): Promise<{ error: { code?: string; message?: string } | null }> {
+  const probeExpired = Date.now() - tablesProbeCheckedAt > SCHEMA_PROBE_TTL_MS;
+  const includeExtended = tablesExtendedColumnsSupported !== false || probeExpired;
+  let { error } = await supabase
+    .from('game_tables')
+    .upsert(buildTableUpsertPayload(table, includeExtended));
+
+  if (
+    error &&
+    includeExtended &&
+    (error.code === 'PGRST204' || error.message?.includes('schema cache') || error.message?.includes('column'))
+  ) {
+    if (error.message?.includes('rate_per_minute')) {
+      const rateOmitRetry = await supabase
+        .from('game_tables')
+        .upsert(buildTableUpsertPayload(table, true, true));
+      error = rateOmitRetry.error;
+    }
+    if (
+      error &&
+      (error.code === 'PGRST204' || error.message?.includes('schema cache') || error.message?.includes('column'))
+    ) {
+      tablesExtendedColumnsSupported = false;
+      tablesProbeCheckedAt = Date.now();
+      const legacyRetry = await supabase
+        .from('game_tables')
+        .upsert(buildTableUpsertPayload(table, false));
+      error = legacyRetry.error;
+    }
+  } else if (!error && includeExtended) {
+    tablesExtendedColumnsSupported = true;
+    tablesProbeCheckedAt = Date.now();
+  }
+
+  return { error };
 }
 
 function buildSessionUpsertPayload(session: TableSession): Record<string, unknown> {
@@ -612,7 +658,7 @@ export const dbService = {
 
       if (error) {
         console.warn('[DB Sync] Fetch tables deferred:', error.message);
-        notifyStatus('connected', 'Live connected');
+        notifyStatus('error', error.message || 'Cloud sync error');
         return null;
       }
 
@@ -643,7 +689,7 @@ export const dbService = {
       return fetchedTables;
     } catch (e) {
       console.warn('[DB Sync] Tables fetch exception:', e);
-      notifyStatus('connected', 'Using cached tables');
+      notifyStatus('offline', 'Using cached tables');
       return null;
     }
   },
@@ -789,27 +835,7 @@ export const dbService = {
       return;
     }
     try {
-      const probeExpired = Date.now() - tablesProbeCheckedAt > SCHEMA_PROBE_TTL_MS;
-      const includeExtended = tablesExtendedColumnsSupported !== false || probeExpired;
-      let { error } = await supabase
-        .from('game_tables')
-        .upsert(buildTableUpsertPayload(table, includeExtended));
-
-      if (
-        error &&
-        includeExtended &&
-        (error.code === 'PGRST204' || error.message?.includes('schema cache') || error.message?.includes('column'))
-      ) {
-        tablesExtendedColumnsSupported = false;
-        tablesProbeCheckedAt = Date.now();
-        const retry = await supabase
-          .from('game_tables')
-          .upsert(buildTableUpsertPayload(table, false));
-        error = retry.error;
-      } else if (!error && includeExtended) {
-        tablesExtendedColumnsSupported = true;
-        tablesProbeCheckedAt = Date.now();
-      }
+      const { error } = await upsertTableRowWithFallback(supabase, table);
 
       if (error) {
         console.warn('[DB Sync] Table upsert error, queued offline:', error.message);
@@ -1439,23 +1465,7 @@ export const dbService = {
             if (error) throw error;
           } else {
             const t = item.payload as Table;
-            const probeExpired = Date.now() - tablesProbeCheckedAt > SCHEMA_PROBE_TTL_MS;
-            const includeExtended = tablesExtendedColumnsSupported !== false || probeExpired;
-            let { error } = await supabase
-              .from('game_tables')
-              .upsert(buildTableUpsertPayload(t, includeExtended));
-            if (
-              error &&
-              includeExtended &&
-              (error.code === 'PGRST204' || error.message?.includes('schema cache') || error.message?.includes('column'))
-            ) {
-              tablesExtendedColumnsSupported = false;
-              tablesProbeCheckedAt = Date.now();
-              const retry = await supabase
-                .from('game_tables')
-                .upsert(buildTableUpsertPayload(t, false));
-              error = retry.error;
-            }
+            const { error } = await upsertTableRowWithFallback(supabase, t);
             if (error) throw error;
           }
         } else if (item.type === 'booking') {

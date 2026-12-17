@@ -9,24 +9,29 @@ export const DEFAULT_SUPABASE_ANON_KEY = '';
 
 // Environment variables or localStorage runtime overrides
 const getSupabaseConfig = () => {
-  const metaEnv = (import.meta as unknown as { env?: Record<string, string> }).env;
-  const envUrl = metaEnv?.VITE_SUPABASE_URL;
-  const envKey = metaEnv?.VITE_SUPABASE_ANON_KEY;
+  const metaEnv = (import.meta as unknown as { env?: Record<string, string | boolean> }).env;
+  const envUrl = typeof metaEnv?.VITE_SUPABASE_URL === 'string' ? metaEnv.VITE_SUPABASE_URL : '';
+  const envKey = typeof metaEnv?.VITE_SUPABASE_ANON_KEY === 'string' ? metaEnv.VITE_SUPABASE_ANON_KEY : '';
 
   let localUrl = '';
   let localKey = '';
-  try {
-    localUrl = localStorage.getItem('tcn_live_db_url') || '';
-    localKey = localStorage.getItem('tcn_live_db_key') || '';
-    // If stale mock URL was previously stored, clear it out
-    if (localUrl.includes('mock-tcn') || localKey === 'mock-anon-key') {
-      localStorage.removeItem('tcn_live_db_url');
-      localStorage.removeItem('tcn_live_db_key');
-      localUrl = '';
-      localKey = '';
+  const allowRuntimeOverride = Boolean(
+    metaEnv?.DEV || metaEnv?.MODE === 'test' || typeof window === 'undefined'
+  );
+  if (allowRuntimeOverride) {
+    try {
+      localUrl = localStorage.getItem('tcn_live_db_url') || '';
+      localKey = localStorage.getItem('tcn_live_db_key') || '';
+      // If stale mock URL was previously stored, clear it out
+      if (localUrl.includes('mock-tcn') || localKey === 'mock-anon-key') {
+        localStorage.removeItem('tcn_live_db_url');
+        localStorage.removeItem('tcn_live_db_key');
+        localUrl = '';
+        localKey = '';
+      }
+    } catch {
+      // Ignore in non-browser env
     }
-  } catch {
-    // Ignore in non-browser env
   }
 
   const url = (localUrl || envUrl || '').trim();
@@ -66,7 +71,14 @@ export const getSupabaseClient = (): SupabaseClient | null => {
   return clientInstance;
 };
 
+const ALLOW_RUNTIME_DB_OVERRIDE = Boolean(
+  import.meta.env?.DEV || import.meta.env?.MODE === 'test'
+);
+
 export const setCustomDatabaseCredentials = (url: string, key: string): boolean => {
+  if (!ALLOW_RUNTIME_DB_OVERRIDE) {
+    return false;
+  }
   try {
     localStorage.setItem('tcn_live_db_url', url.trim());
     localStorage.setItem('tcn_live_db_key', key.trim());
