@@ -526,9 +526,24 @@ describe('Phase 1-3: Inventory & Stock Tracking + Revenue by Payment Mode', asyn
           await cdp('Page.navigate', { url: `http://127.0.0.1:${appPort}/` });
           await waitFor(`[...document.querySelectorAll('aside button')].some(b => b.textContent?.includes('Stock & Inventory'))`, 'Sidebar Stock & Inventory missing');
 
-          // Navigate to Café POS, verify "2 bottles left" for Coca Cola 300ml, buy both directly via Direct Checkout -> becomes Out of Stock
+          // Navigate to Café POS, verify card containment at 1280px & 1440px and "2 bottles left" for Coca Cola 300ml
+          await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
           await evalJs(`[...document.querySelectorAll('aside button')].find(b => b.textContent?.includes('Café POS')).click()`);
           await waitFor(`document.body.innerText.includes('Coca Cola 300ml') && document.body.innerText.includes('2 bottles left')`, 'Coca Cola stock badge missing in Café POS');
+
+          const overflowingCardBtns = await evalJs(`
+            return [...document.querySelectorAll('h4')].flatMap((h4) => {
+              const card = h4.closest('div.flex.flex-col.justify-between');
+              if (!card) return [];
+              const cr = card.getBoundingClientRect();
+              return [...card.querySelectorAll('button')].filter((b) => {
+                const br = b.getBoundingClientRect();
+                return br.right > cr.right + 1 || br.left < cr.left - 1;
+              }).map((b) => ({ card: h4.textContent, btn: b.textContent?.trim(), brRight: br.right, crRight: cr.right }));
+            });
+          `);
+          assert.deepEqual(overflowingCardBtns, [], `Menu card buttons protrude outside card border: ${JSON.stringify(overflowingCardBtns)}`);
+          await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
           // Click Add twice on Coca Cola 300ml
           await evalJs(`

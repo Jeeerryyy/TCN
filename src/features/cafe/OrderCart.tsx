@@ -186,30 +186,30 @@ export const OrderCart: React.FC = () => {
             <label className="block text-xs font-semibold text-[#60646C] uppercase tracking-wider mb-1.5">
               Order Type
             </label>
-            <div className="grid grid-cols-2 gap-2 bg-[#F3F3F7] border border-[#B9BBC6] p-1 rounded-[6px]">
+            <div className="grid grid-cols-2 gap-1.5 bg-[#F3F3F7] border border-[#B9BBC6] p-1 rounded-[6px]">
               <button
                 type="button"
                 onClick={() => setCartDestination('counter')}
-                className={`min-h-[44px] py-1.5 px-2 rounded-[4px] text-xs transition-colors duration-150 flex items-center justify-center gap-1.5 ${
+                className={`min-h-[44px] py-1.5 px-2.5 rounded-[4px] text-xs transition-colors duration-150 flex items-center justify-center gap-1.5 text-center leading-tight ${
                   isStandalone
                     ? 'bg-[#C44200] text-white font-medium'
                     : 'text-[#60646C] hover:text-[#15191E] font-normal'
                 }`}
               >
                 <Coffee className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Snacks & Drinks Only</span>
+                <span>Counter Order</span>
               </button>
               <button
                 type="button"
                 onClick={() => setCartDestination('table')}
-                className={`min-h-[44px] py-1.5 px-2 rounded-[4px] text-xs transition-colors duration-150 flex items-center justify-center gap-1.5 ${
+                className={`min-h-[44px] py-1.5 px-2.5 rounded-[4px] text-xs transition-colors duration-150 flex items-center justify-center gap-1.5 text-center leading-tight ${
                   cartDestination === 'table'
                     ? 'bg-[#C44200] text-white font-medium'
                     : 'text-[#60646C] hover:text-[#15191E] font-normal'
                 }`}
               >
                 <Grid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>Link to Table Tab</span>
+                <span>Table Tab</span>
               </button>
             </div>
           </div>
@@ -298,7 +298,7 @@ export const OrderCart: React.FC = () => {
                     onClick={() => setCartDestination('counter')}
                     className="min-h-[44px] text-left text-xs text-[#C44200] underline font-semibold"
                   >
-                    Switch to Snacks & Drinks Only
+                    Switch to Counter Order
                   </button>
                 </div>
               ) : (

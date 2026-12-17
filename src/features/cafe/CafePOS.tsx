@@ -109,9 +109,9 @@ export const CafePOS: React.FC = () => {
       </div>
 
       {/* Main Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
         {/* Left: Either Menu Catalog OR Active Standalone Bills */}
-        <div className={`lg:col-span-2 xl:col-span-3 ${mobileTab === 'cart' ? 'hidden lg:block' : 'block'}`}>
+        <div className={`min-w-0 ${mobileTab === 'cart' ? 'hidden lg:block' : 'block'}`}>
           {activeView === 'catalog' ? (
             <MenuCatalog />
           ) : (
@@ -234,7 +234,7 @@ export const CafePOS: React.FC = () => {
         </div>
 
         {/* Right: Order Cart & Checkout Drawer */}
-        <div className={`lg:col-span-1 sticky top-6 ${mobileTab === 'catalog' ? 'hidden lg:block' : 'block'}`}>
+        <div className={`min-w-0 sticky top-6 ${mobileTab === 'catalog' ? 'hidden lg:block' : 'block'}`}>
           <OrderCart />
         </div>
       </div>

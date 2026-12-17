@@ -189,7 +189,7 @@ export const MenuCatalog: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-4">
           {filteredMenu.map((item) => {
             const outOfStock = isItemOutOfStock(item) || !item.isAvailable;
             const lowStock = isItemLowStock(item);
@@ -202,7 +202,7 @@ export const MenuCatalog: React.FC = () => {
             return (
               <div
                 key={item.id}
-                className={`flex flex-col justify-between p-4 rounded-[8px] border transition-colors duration-150 relative group ${
+                className={`flex flex-col justify-between p-4 rounded-[8px] border transition-colors duration-150 relative group min-w-0 overflow-hidden ${
                   !outOfStock
                     ? 'bg-[#FFFFFF] border-[#B9BBC6] shadow-[0px_2px_8px_rgba(0,0,0,0.06)]'
                     : 'bg-[#F3F3F7] border-[#B9BBC6] opacity-70'
@@ -250,19 +250,19 @@ export const MenuCatalog: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[#B9BBC6]">
-                  <span className="text-sm font-mono tabular-nums font-medium text-[#15191E]">
+                <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-[#B9BBC6]">
+                  <span className="text-sm font-mono tabular-nums font-semibold text-[#15191E] shrink-0">
                     {formatINR(item.price)}
                   </span>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 ml-auto shrink-0">
                     {isAdmin && (
                       <>
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
                           aria-label={`Edit ${item.name}`}
-                          className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#F3F3F7] flex items-center justify-center text-[#60646C] hover:text-[#15191E] transition-colors"
+                          className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#F3F3F7] flex items-center justify-center text-[#60646C] hover:text-[#15191E] transition-colors shrink-0"
                           title="Edit item"
                         >
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
@@ -271,7 +271,7 @@ export const MenuCatalog: React.FC = () => {
                           type="button"
                           onClick={() => handleDeleteItem(item)}
                           aria-label={`Remove ${item.name} from menu`}
-                          className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#FFF1F0] flex items-center justify-center text-[#CF1322] transition-colors"
+                          className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#FFF1F0] flex items-center justify-center text-[#CF1322] transition-colors shrink-0"
                           title="Remove item from menu"
                         >
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -287,12 +287,12 @@ export const MenuCatalog: React.FC = () => {
                             warning(`No more ${item.name} left in stock.`, 'Out of Stock');
                           }
                         }}
-                        className="min-h-[44px] px-3.5 rounded-[6px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#C44200] hover:border-[#C44200] hover:text-white text-[#15191E] font-medium text-xs flex items-center gap-1.5 transition-colors duration-150"
+                        className="min-h-[44px] px-3.5 rounded-[6px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#C44200] hover:border-[#C44200] hover:text-white text-[#15191E] font-medium text-xs flex items-center gap-1.5 transition-colors duration-150 whitespace-nowrap shrink-0"
                       >
-                        <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add
+                        <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> Add
                       </button>
                     ) : (
-                      <span className="text-xs text-[#CF1322] font-semibold">
+                      <span className="text-xs text-[#CF1322] font-semibold whitespace-nowrap">
                         {item.trackStock && !isItemOutOfStock(item) ? 'Max in Cart' : 'Out of Stock'}
                       </span>
                     )}
