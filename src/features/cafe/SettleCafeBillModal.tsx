@@ -24,6 +24,7 @@ import {
   Coffee,
   Check,
   ShoppingBag,
+  KeyRound,
 } from 'lucide-react';
 
 interface EditableItem {
@@ -59,7 +60,7 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
 }) => {
   const { settleStandaloneCafeBill } = useBilling();
   const { customers } = useCustomers();
-  const { currentUser } = useAuth();
+  const { currentUser, isAdmin, pins } = useAuth();
   const { success, warning } = useToast();
 
   const [items, setItems] = useState<EditableItem[]>([]);
@@ -69,6 +70,7 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
   const [discountAmount, setDiscountAmount] = useState<number>(0);
   const [discountReason, setDiscountReason] = useState<string>('');
+  const [discountAdminPin, setDiscountAdminPin] = useState<string>('');
   const [cashReceived, setCashReceived] = useState<number | ''>('');
   const [cashShare, setCashShare] = useState<number>(0);
   const [upiShare, setUpiShare] = useState<number>(0);
@@ -106,6 +108,7 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
       setPaymentMethod('upi');
       setDiscountAmount(0);
       setDiscountReason('');
+      setDiscountAdminPin('');
       setCashReceived('');
     }
   }, [isOpen, order, cartItems, initialCustomerName, initialCustomerPhone, initialDestination]);
@@ -161,9 +164,20 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
       return;
     }
 
+    if (!isAdmin && discountAmount > 0 && discountAdminPin.trim() !== pins.admin) {
+      warning('Administrator PIN is required to apply a custom discount.', 'Admin PIN Required');
+      return;
+    }
+
     let splitShares: SplitPaymentShare[] | undefined = undefined;
     if (paymentMethod === 'split') {
-      const totalSplit = Number(cashShare) + Number(upiShare);
+      const cashNum = Number(cashShare);
+      const upiNum = Number(upiShare);
+      if (cashNum < 0 || upiNum < 0) {
+        warning('Split payment shares cannot be negative.', 'Invalid Split');
+        return;
+      }
+      const totalSplit = cashNum + upiNum;
       if (totalSplit !== finalTotal) {
         warning(
           `Split shares (${formatINR(totalSplit)}) must match total (${formatINR(finalTotal)})`,
@@ -485,9 +499,10 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
                 <input
                   id="cafe-settle-cash-share"
                   type="number"
+                  min={0}
                   value={cashShare}
                   onChange={(e) => {
-                    const c = Number(e.target.value) || 0;
+                    const c = Math.min(finalTotal, Math.max(0, Number(e.target.value) || 0));
                     setCashShare(c);
                     setUpiShare(Math.max(0, finalTotal - c));
                   }}
@@ -499,9 +514,10 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
                 <input
                   id="cafe-settle-upi-share"
                   type="number"
+                  min={0}
                   value={upiShare}
                   onChange={(e) => {
-                    const u = Number(e.target.value) || 0;
+                    const u = Math.min(finalTotal, Math.max(0, Number(e.target.value) || 0));
                     setUpiShare(u);
                     setCashShare(Math.max(0, finalTotal - u));
                   }}
@@ -548,6 +564,29 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
             />
           </div>
         </div>
+
+        {!isAdmin && discountAmount > 0 && (
+          <div className="bg-[#FFF4ED] border border-[#FF5900]/30 rounded-[6px] p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label
+              htmlFor="cafe-settle-discount-pin"
+              className="text-[12px] font-semibold text-[#C44200] flex items-center gap-1.5"
+            >
+              <KeyRound className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Admin PIN required for custom discount</span>
+            </label>
+            <input
+              id="cafe-settle-discount-pin"
+              type="password"
+              inputMode="numeric"
+              maxLength={4}
+              aria-label="Admin PIN to authorize custom discount"
+              value={discountAdminPin}
+              onChange={(e) => setDiscountAdminPin(e.target.value.replace(/\D/g, ''))}
+              placeholder="4-digit Admin PIN"
+              className="tcn-input w-full sm:w-44 text-center tracking-[0.4em] font-mono tabular-nums font-bold"
+            />
+          </div>
+        )}
 
         {/* Financial Summary */}
         <div className="border-t border-[#B9BBC6] pt-3 space-y-2">

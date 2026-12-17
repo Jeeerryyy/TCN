@@ -25,6 +25,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useCustomers } from '../../context/CustomerContext';
+import { useAuth } from '../../context/AuthContext';
 import { CustomerAutoSuggestInput } from '../../components/ui/CustomerAutoSuggestInput';
 import { KnownCustomerSummary } from '../../hooks/useCustomerLookup';
 import { exportBookingsToCSV, exportBookingsToPDF } from '../../utils/exportBookings';
@@ -42,6 +43,7 @@ export const BookingManager: React.FC = () => {
     closeNewBookingModal,
   } = useTables();
   const { customers, addCustomer, updateCustomer } = useCustomers();
+  const { isAdmin } = useAuth();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const isModalOpen = isAddModalOpen || isNewBookingModalOpen;
@@ -253,7 +255,7 @@ export const BookingManager: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {bookings.length > 0 && (
+          {isAdmin && bookings.length > 0 && (
             <button
               type="button"
               onClick={() => setIsClearAllOpen(true)}

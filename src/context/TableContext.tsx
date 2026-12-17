@@ -51,7 +51,7 @@ interface TableContextType {
 const TableContext = createContext<TableContextType | undefined>(undefined);
 
 export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, isAdmin, pins } = useAuth();
   const [tables, setTables] = useState<Table[]>(() =>
     loadFromStorage('tables', INITIAL_TABLES)
   );
@@ -450,9 +450,15 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const softDeleteSession = async (
     sessionId: string,
     reason: string,
-    _adminPin: string,
+    adminPin: string,
     staffName: string
   ): Promise<{ success: boolean; error?: string }> => {
+    if (adminPin.trim() !== pins.admin) {
+      return { success: false, error: 'Incorrect Administrator PIN. Authorization denied.' };
+    }
+    if (!reason.trim()) {
+      return { success: false, error: 'A valid audit reason is required to void or delete a session.' };
+    }
     const target = sessions.find((s) => s.id === sessionId);
     if (!target) return { success: false, error: 'Session not found' };
 
@@ -619,6 +625,7 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const clearAllBookings = () => {
+    if (!isAdmin) return;
     setBookings([]);
     clearBookingsStorage();
     dbService.clearAllBookingsRemote();

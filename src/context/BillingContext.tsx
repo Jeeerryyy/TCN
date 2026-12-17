@@ -6,6 +6,7 @@ import { useTables } from './TableContext';
 import { useCafe } from './CafeContext';
 import { useCustomers } from './CustomerContext';
 import { useAuth } from './AuthContext';
+import { useToast } from './ToastContext';
 import { calculateElapsedSeconds, calculateSessionCharge } from '../utils/timer';
 import { formatTimeOnly, getLocalDateString, generateEntityId, computeNextInvoiceNumber } from '../utils/formatters';
 import { MEMBERSHIP_BENEFITS } from '../data/initialCustomers';
@@ -122,6 +123,57 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const { orders, markOrdersBilled } = useCafe();
   const { customers, deductWallet, updateCustomer, addCustomer } = useCustomers();
   const { isAdmin, pins, currentUser } = useAuth();
+  const { warning } = useToast();
+
+  const authorizePaymentSettlement = (
+    paymentMethod: PaymentMethod,
+    customerId: string | undefined,
+    totalAmount: number,
+    invoiceNumber: string,
+    splitShares?: SplitPaymentShare[]
+  ): boolean => {
+    if (paymentMethod === 'split') {
+      if (!Array.isArray(splitShares) || splitShares.length === 0) {
+        warning('Provide valid split payment amounts before settling.');
+        return false;
+      }
+      if (splitShares.some((s) => !Number.isFinite(s.amount) || s.amount < 0)) {
+        warning('Split payment shares cannot be negative.');
+        return false;
+      }
+      const splitTotal = splitShares.reduce((sum, s) => sum + s.amount, 0);
+      if (Math.abs(splitTotal - totalAmount) > 0.5) {
+        warning('Split payment breakdown must equal the final total.');
+        return false;
+      }
+      const walletShare = splitShares
+        .filter((s) => s.method === 'wallet')
+        .reduce((sum, s) => sum + s.amount, 0);
+      if (walletShare > 0) {
+        if (!customerId) {
+          warning('Select or link a registered member before charging Member Wallet.');
+          return false;
+        }
+        if (!deductWallet(customerId, walletShare, invoiceNumber)) {
+          warning('Insufficient wallet credit for wallet split share.');
+          return false;
+        }
+      }
+      return true;
+    }
+
+    if (paymentMethod === 'wallet') {
+      if (!customerId) {
+        warning('Select or link a registered member before charging Member Wallet.');
+        return false;
+      }
+      if (!deductWallet(customerId, totalAmount, invoiceNumber)) {
+        warning('Insufficient wallet credit. Please select an alternate payment method or top up.');
+        return false;
+      }
+    }
+    return true;
+  };
   const inFlightSettlementsRef = useRef<Set<string>>(new Set());
   const bookingsRef = useRef(bookings);
   bookingsRef.current = bookings;
@@ -390,13 +442,17 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       })),
     ];
 
-    // Handle wallet deduction using effectiveFinalTotal (post-override)
-    if (options.paymentMethod === 'wallet' && session.customerId) {
-      const ok = deductWallet(session.customerId, effectiveFinalTotal, invoiceNumber);
-      if (!ok) {
-        alert('Insufficient wallet credit. Please select alternate payment method or top up.');
-        return null;
-      }
+    // Validate payment & deduct wallet credit (never settle for free if unlinked)
+    if (
+      !authorizePaymentSettlement(
+        options.paymentMethod,
+        session.customerId,
+        effectiveFinalTotal,
+        invoiceNumber,
+        options.splitShares
+      )
+    ) {
+      return null;
     }
 
     const finalCustomerName =
@@ -482,6 +538,7 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     billId: string,
     updates: { customerName?: string; customerPhone?: string; notes?: string }
   ) => {
+    if (!isAdmin) return;
     const existing = bills.find((b) => b.id === billId);
     if (!existing) return;
 
@@ -695,13 +752,17 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     }
 
-    // Wallet deduction if customer pays with wallet
-    if (options.paymentMethod === 'wallet' && customerId) {
-      const ok = deductWallet(customerId, finalTotal, invoiceNumber);
-      if (!ok) {
-        alert('Insufficient wallet credit. Please select alternate payment method or top up.');
-        return null;
-      }
+    // Validate payment & deduct wallet credit (never settle for free if unlinked)
+    if (
+      !authorizePaymentSettlement(
+        options.paymentMethod,
+        customerId,
+        finalTotal,
+        invoiceNumber,
+        options.splitShares
+      )
+    ) {
+      return null;
     }
 
     const existingOrder = options.orderId ? orders.find((o) => o.id === options.orderId) : null;

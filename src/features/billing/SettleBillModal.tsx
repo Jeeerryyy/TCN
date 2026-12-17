@@ -61,12 +61,13 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
   const { activeSessionsMap, softDeleteSession, resumeSession } = useTables();
   const { customers } = useCustomers();
   const { menu } = useCafe();
-  const { pins, currentUser } = useAuth();
+  const { pins, currentUser, isAdmin } = useAuth();
   const { warning, success } = useToast();
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
   const [customDiscount, setCustomDiscount] = useState<number>(0);
   const [discountReason, setDiscountReason] = useState<string>('');
+  const [discountAdminPin, setDiscountAdminPin] = useState<string>('');
   const [isDeletingSession, setIsDeletingSession] = useState(false);
   const [isSettling, setIsSettling] = useState(false);
   const isSettlingRef = useRef(false);
@@ -112,6 +113,7 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
       setPaymentMethod('upi');
       setCustomDiscount(0);
       setDiscountReason('');
+      setDiscountAdminPin('');
       setShowCustomItemRow(false);
       setCustomItemName('');
       setCustomItemPrice('');
@@ -239,7 +241,16 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
     if (isSettlingRef.current) return;
 
     let splitShares: SplitPaymentShare[] | undefined;
+    if (!isAdmin && customDiscount > 0 && discountAdminPin.trim() !== pins.admin) {
+      warning('Administrator PIN is required to authorize a custom discount.', 'Admin PIN Required');
+      return;
+    }
+
     if (paymentMethod === 'split') {
+      if (cashShare < 0 || upiShare < 0) {
+        warning('Split payment shares cannot be negative.', 'Invalid Split');
+        return;
+      }
       if (cashShare + upiShare !== finalTotal) {
         warning(
           `Split amounts must equal the final total of ${formatINR(finalTotal)}. Currently: ${formatINR(cashShare + upiShare)}`,
@@ -665,7 +676,11 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
               max={calculatedSubtotal}
               aria-label="Custom discount amount in rupees"
               value={customDiscount || ''}
-              onChange={(e) => setCustomDiscount(Number(e.target.value))}
+              onChange={(e) => {
+                const raw = Number(e.target.value);
+                const clamped = Number.isFinite(raw) ? Math.min(calculatedSubtotal, Math.max(0, raw)) : 0;
+                setCustomDiscount(clamped);
+              }}
               placeholder="Custom discount (₹)"
               className="tcn-input w-full sm:w-1/2 font-mono tabular-nums"
             />
@@ -679,6 +694,29 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
               className="tcn-input flex-1"
             />
           </div>
+
+          {!isAdmin && customDiscount > 0 && (
+            <div className="bg-[#FFF4ED] border border-[#FF5900]/30 rounded-[6px] p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label
+                htmlFor="settle-bill-discount-pin"
+                className="text-[12px] font-semibold text-[#C44200] flex items-center gap-1.5"
+              >
+                <KeyRound className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Admin PIN required for custom discount</span>
+              </label>
+              <input
+                id="settle-bill-discount-pin"
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                aria-label="Admin PIN to authorize custom discount"
+                value={discountAdminPin}
+                onChange={(e) => setDiscountAdminPin(e.target.value.replace(/\D/g, ''))}
+                placeholder="4-digit Admin PIN"
+                className="tcn-input w-full sm:w-44 text-center tracking-[0.4em] font-mono tabular-nums font-bold"
+              />
+            </div>
+          )}
 
           {/* Grand Total */}
           <div className="pt-2 border-t border-[#B9BBC6]">
@@ -757,8 +795,12 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
                   id="settle-bill-cash-share"
                   type="number"
                   inputMode="decimal"
+                  min="0"
                   value={cashShare || ''}
-                  onChange={(e) => setCashShare(Number(e.target.value))}
+                  onChange={(e) => {
+                    const raw = Number(e.target.value);
+                    setCashShare(Number.isFinite(raw) ? Math.max(0, raw) : 0);
+                  }}
                   placeholder="Enter cash share"
                   className="tcn-input font-mono tabular-nums"
                 />
@@ -769,8 +811,12 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
                   id="settle-bill-upi-share"
                   type="number"
                   inputMode="decimal"
+                  min="0"
                   value={upiShare || ''}
-                  onChange={(e) => setUpiShare(Number(e.target.value))}
+                  onChange={(e) => {
+                    const raw = Number(e.target.value);
+                    setUpiShare(Number.isFinite(raw) ? Math.max(0, raw) : 0);
+                  }}
                   placeholder="Enter UPI share"
                   className="tcn-input font-mono tabular-nums"
                 />

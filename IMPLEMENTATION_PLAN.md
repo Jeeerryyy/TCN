@@ -218,5 +218,6 @@ Status: APPROVED
 
 ## 7. Execution Progress Log *(Updated After Approval Only)*
 
-- [x] **Phase 0**: Branch creation & safe baseline hygiene (`.gitignore`, `clearAllStorageData()`, deleted dead `EditBillAmountModal.tsx` & `useEscapeKey.ts`)
-- [ ] **Phase 1**: Client security & billing bypass fixes (started)
+- [x] **Phase 0**: `8d6fe70` — Branch creation & safe baseline hygiene (`.gitignore`, `clearAllStorageData()`, deleted dead `EditBillAmountModal.tsx` & `useEscapeKey.ts`)
+- [x] **Phase 1**: Client security & billing bypass fixes (wallet `customerId` + split validation, removed `alert()` in settlement, Admin PIN check in `softDeleteSession`/`softDeleteOrder`, `isAdmin` guards on `updateBillDetails`/`clearAllBookings`/`deleteCustomer` + UI, custom discount Admin PIN + `[0, subtotal]` clamping in `SettleBillModal` & `SettleCafeBillModal`)
+- [ ] **Phase 2**: 1-second timer fix, modal stability & sync truth (started)

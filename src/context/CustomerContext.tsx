@@ -260,6 +260,7 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const deleteCustomer = async (id: string) => {
+    if (!isAdmin) return;
     setCustomers((prev) => {
       const next = prev.filter((c) => c.id !== id);
       saveToStorage('customers', next);

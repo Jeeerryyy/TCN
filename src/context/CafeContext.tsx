@@ -58,7 +58,7 @@ const CafeContext = createContext<CafeContextType | undefined>(undefined);
 
 export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { tables, linkCafeOrderToTable } = useTables();
-  const { currentUser } = useAuth();
+  const { currentUser, pins } = useAuth();
 
   const [menu, setMenu] = useState<MenuItem[]>(() => {
     const loaded = loadFromStorage('menu', INITIAL_MENU_ITEMS);
@@ -377,9 +377,15 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const softDeleteOrder = async (
     orderId: string,
     reason: string,
-    _adminPin: string,
+    adminPin: string,
     staffName: string
   ): Promise<{ success: boolean; error?: string }> => {
+    if (adminPin.trim() !== pins.admin) {
+      return { success: false, error: 'Incorrect Administrator PIN. Authorization denied.' };
+    }
+    if (!reason.trim()) {
+      return { success: false, error: 'A valid audit reason is required to delete a café order.' };
+    }
     const target = orders.find((o) => o.id === orderId);
     if (!target) return { success: false, error: 'Order not found' };
 
