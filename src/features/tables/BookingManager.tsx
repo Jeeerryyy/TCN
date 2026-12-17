@@ -26,6 +26,7 @@ import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useCustomers } from '../../context/CustomerContext';
 import { useAuth } from '../../context/AuthContext';
+import { useIsDesktop } from '../../hooks/useMediaQuery';
 import { CustomerAutoSuggestInput } from '../../components/ui/CustomerAutoSuggestInput';
 import { KnownCustomerSummary } from '../../hooks/useCustomerLookup';
 import { exportBookingsToCSV, exportBookingsToPDF } from '../../utils/exportBookings';
@@ -44,6 +45,7 @@ export const BookingManager: React.FC = () => {
   } = useTables();
   const { customers, addCustomer, updateCustomer } = useCustomers();
   const { isAdmin } = useAuth();
+  const isDesktop = useIsDesktop();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const isModalOpen = isAddModalOpen || isNewBookingModalOpen;
@@ -459,10 +461,8 @@ export const BookingManager: React.FC = () => {
               Clear filters
             </button>
           </div>
-        ) : (
-          <>
-            {/* Mobile Card Layout (< md) */}
-            <div className="md:hidden divide-y divide-[#B9BBC6]">
+        ) : !isDesktop ? (
+            <div className="divide-y divide-[#B9BBC6]">
               {paginatedBookings.map((booking) => (
                 <div key={booking.id} className="p-4 space-y-2.5 text-[13px]">
                   <div className="flex items-start justify-between gap-2">
@@ -519,9 +519,8 @@ export const BookingManager: React.FC = () => {
                 </div>
               ))}
             </div>
-
-            {/* Desktop Table View (>= md) */}
-            <div className="hidden md:block overflow-x-auto">
+        ) : (
+            <div className="overflow-x-auto">
               <table className="w-full min-w-[650px] text-left text-[13px]">
                 <thead>
                   <tr className="bg-[#F3F3F7] border-b border-[#B9BBC6] text-[#60646C] font-medium text-[12px]">
@@ -602,7 +601,6 @@ export const BookingManager: React.FC = () => {
                 </tbody>
               </table>
             </div>
-          </>
         )}
 
         {/* Ledger Pagination Bar */}

@@ -4,6 +4,14 @@ import App from './App';
 import './styles/index.css';
 import { logger } from './utils/logger';
 
+// Activate deferred Google Fonts stylesheet without inline HTML event handlers (CSP-safe)
+if (typeof document !== 'undefined') {
+  const fontLink = document.getElementById('tcn-inter-font') as HTMLLinkElement | null;
+  if (fontLink && fontLink.media !== 'all') {
+    fontLink.media = 'all';
+  }
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('error', (event) => {
     logger.error('GlobalError', event.message || 'Unhandled window error', event.error || event.filename);

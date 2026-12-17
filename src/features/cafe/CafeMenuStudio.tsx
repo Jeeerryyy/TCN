@@ -9,6 +9,7 @@ import { SearchInput } from '../../components/ui/SearchInput';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { useIsDesktop } from '../../hooks/useMediaQuery';
 import {
   Plus,
   Trash2,
@@ -31,6 +32,7 @@ const CATEGORY_OPTIONS: { id: CafeCategory; label: string }[] = [
 
 export const CafeMenuStudio: React.FC = () => {
   const { menu, addMenuItem, updateMenuItem, deleteMenuItem, resetMenuToDefault } = useCafe();
+  const isDesktop = useIsDesktop();
 
   const [search, setSearch] = useState('');
   const [selectedCat, setSelectedCat] = useState<string>('all');
@@ -360,10 +362,10 @@ export const CafeMenuStudio: React.FC = () => {
         />
       </div>
 
-      {/* Menu Items List (Mobile Cards + Desktop Table) */}
+      {/* Menu Items List (Responsive Single DOM Branch) */}
       <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] overflow-hidden shadow-sm">
-        {/* Mobile Cards (< md) */}
-        <div className="md:hidden divide-y divide-[#B9BBC6]">
+        {!isDesktop ? (
+          <div className="divide-y divide-[#B9BBC6]">
           {filteredItems.length === 0 ? (
             <div className="p-8 text-center text-[13px] text-[#60646C]">
               No menu items found. Click "Add Menu Item" above to create one.
@@ -423,10 +425,9 @@ export const CafeMenuStudio: React.FC = () => {
               </div>
             ))
           )}
-        </div>
-
-        {/* Desktop Table (>= md) */}
-        <div className="hidden md:block overflow-x-auto">
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[650px] text-left text-[13px]">
             <thead className="bg-[#F3F3F7] text-[#60646C] font-medium border-b border-[#B9BBC6] text-[12px]">
               <tr>
@@ -511,7 +512,8 @@ export const CafeMenuStudio: React.FC = () => {
               )}
             </tbody>
           </table>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Add / Edit Modal */}

@@ -694,14 +694,15 @@ export const dbService = {
     }
   },
 
-  async fetchSessions(): Promise<TableSession[] | null> {
+  async fetchSessions(limitCount = 500): Promise<TableSession[] | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
       const { data, error } = await supabase
         .from('game_sessions')
         .select('*')
-        .order('start_time', { ascending: false });
+        .order('start_time', { ascending: false })
+        .limit(limitCount);
 
       if (error) return null;
       return (data || []).map(mapRowToSession);
@@ -710,30 +711,32 @@ export const dbService = {
     }
   },
 
-  async fetchBookings(): Promise<TableBooking[] | null> {
+  async fetchBookings(limitCount = 500): Promise<TableBooking[] | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
       const { data, error } = await supabase
         .from('bookings')
         .select('*')
-        .order('booking_date', { ascending: true });
+        .order('booking_date', { ascending: false })
+        .limit(limitCount);
 
       if (error) return null;
-      return (data || []).map(mapRowToBooking);
+      return (data || []).map(mapRowToBooking).reverse();
     } catch {
       return null;
     }
   },
 
-  async fetchCustomers(): Promise<Customer[] | null> {
+  async fetchCustomers(limitCount = 2000): Promise<Customer[] | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
       const { data, error } = await supabase
         .from('customers')
         .select('*')
-        .order('name', { ascending: true });
+        .order('name', { ascending: true })
+        .limit(limitCount);
 
       if (error) return null;
       return (data || []).map(mapRowToCustomer);
@@ -742,14 +745,15 @@ export const dbService = {
     }
   },
 
-  async fetchBills(): Promise<Bill[] | null> {
+  async fetchBills(limitCount = 500): Promise<Bill[] | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
       const { data, error } = await supabase
         .from('bills')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(limitCount);
 
       if (error) return null;
       return (data || []).map(mapRowToBill);
@@ -758,7 +762,7 @@ export const dbService = {
     }
   },
 
-  async fetchOrders(): Promise<CafeOrder[] | null> {
+  async fetchOrders(limitCount = 500): Promise<CafeOrder[] | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
@@ -766,7 +770,8 @@ export const dbService = {
         .from('orders')
         .select('*')
         .neq('id', '__TCN_MENU_CONFIG__')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(limitCount);
 
       if (error) return null;
       return (data || []).map(mapRowToOrder);

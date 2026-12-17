@@ -14,6 +14,9 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Receipt, Eye, CreditCard, Banknote, QrCode, Wallet, Split, Trash2, RefreshCw, BookOpen, Phone, Pencil } from 'lucide-react';
 import { TransactionHistorySkeleton } from '../../components/ui/Skeleton';
 import { Button } from '../../components/ui/Button';
+import { useIsDesktop } from '../../hooks/useMediaQuery';
+
+const BILLS_PAGE_SIZE = 25;
 
 export const TransactionHistory: React.FC = () => {
   const { bills, softDeleteBill, clearAllBills, refreshBills, isLoading } = useBilling();
@@ -25,6 +28,8 @@ export const TransactionHistory: React.FC = () => {
   const [isManualModalOpen, setIsManualModalOpen] = useState(false);
   const [isClearConfirmOpen, setIsClearConfirmOpen] = useState(false);
   const [adminRevenueFilter, setAdminRevenueFilter] = useState<'per_day' | 'overall'>('per_day');
+  const [currentPage, setCurrentPage] = useState(1);
+  const isDesktop = useIsDesktop();
 
   // Soft delete bill state (Admin)
   const [deletingBill, setDeletingBill] = useState<Bill | null>(null);
@@ -50,6 +55,13 @@ export const TransactionHistory: React.FC = () => {
       (b.tableName && b.tableName.toLowerCase().includes(q))
     );
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredBills.length / BILLS_PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedBills = filteredBills.slice(
+    (safePage - 1) * BILLS_PAGE_SIZE,
+    safePage * BILLS_PAGE_SIZE
+  );
 
   const getMethodIcon = (method: string) => {
     switch (method) {
@@ -182,16 +194,16 @@ export const TransactionHistory: React.FC = () => {
         />
       </div>
 
-      {/* Bills Container (Mobile Cards + Desktop Table) */}
+      {/* Bills Container (Responsive Single DOM Branch) */}
       <div className="bg-[#FFFFFF] border border-[#B9BBC6] rounded-[8px] overflow-hidden shadow-[0px_2px_8px_rgba(0,0,0,0.06)]">
-        {/* Mobile Card View (< md) */}
-        <div className="md:hidden divide-y divide-[#B9BBC6]">
-          {filteredBills.length === 0 ? (
-            <div className="p-8 text-center text-[13px] text-[#60646C]">
-              No matching invoices found in register.
-            </div>
-          ) : (
-            filteredBills.map((bill) => (
+        {!isDesktop ? (
+          <div className="divide-y divide-[#B9BBC6]">
+            {paginatedBills.length === 0 ? (
+              <div className="p-8 text-center text-[13px] text-[#60646C]">
+                No matching invoices found in register.
+              </div>
+            ) : (
+              paginatedBills.map((bill) => (
               <div key={bill.id} className="p-4 space-y-3 text-[13px] text-[#15191E]">
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -265,11 +277,10 @@ export const TransactionHistory: React.FC = () => {
               </div>
             ))
           )}
-        </div>
-
-        {/* Desktop Table View (>= md) */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full min-w-[740px] text-left text-[13px]">
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[740px] text-left text-[13px]">
             <thead className="bg-[#F3F3F7] text-[#60646C] font-semibold border-b border-[#B9BBC6] text-[12px]">
               <tr>
                 <th className="p-4">Invoice</th>
@@ -282,14 +293,14 @@ export const TransactionHistory: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#B9BBC6] text-[#15191E]">
-              {filteredBills.length === 0 ? (
+              {paginatedBills.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-[#60646C]">
                     No matching invoices found in register.
                   </td>
                 </tr>
               ) : (
-                filteredBills.map((bill) => (
+                paginatedBills.map((bill) => (
                   <tr key={bill.id} className="[@media(hover:hover)]:hover:bg-[#15191E]/[0.02] transition-colors">
                     <td className="p-4 font-mono tabular-nums font-medium text-[#15191E]">
                       <div>{bill.invoiceNumber}</div>
@@ -384,7 +395,37 @@ export const TransactionHistory: React.FC = () => {
               )}
             </tbody>
           </table>
-        </div>
+          </div>
+        )}
+
+        {filteredBills.length > BILLS_PAGE_SIZE && (
+          <div className="px-4 sm:px-6 py-3 border-t border-[#B9BBC6] bg-[#FCFCFD] flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px]">
+            <span className="text-[#60646C]">
+              Showing {(safePage - 1) * BILLS_PAGE_SIZE + 1}–{Math.min(safePage * BILLS_PAGE_SIZE, filteredBills.length)} of {filteredBills.length} invoices
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={safePage === 1}
+                className="min-h-[44px] px-3 rounded-[4px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] disabled:opacity-40 disabled:cursor-not-allowed font-normal text-[#15191E]"
+              >
+                Previous
+              </button>
+              <span className="text-[#60646C] font-mono tabular-nums px-1">
+                {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage === totalPages}
+                className="min-h-[44px] px-3 rounded-[4px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] disabled:opacity-40 disabled:cursor-not-allowed font-normal text-[#15191E]"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Invoice Modal Preview */}

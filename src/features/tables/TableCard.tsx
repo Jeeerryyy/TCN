@@ -174,12 +174,10 @@ export const TableCard: React.FC<TableCardProps> = ({
           {/* Compact Cinematic Table Banner keeps timers & CTAs above mobile fold */}
           <div className="relative w-full h-20 sm:h-24 rounded-[6px] overflow-hidden bg-[#15191E] border border-[#B9BBC6]">
             <img
-              src={
-                isSnooker
-                  ? '/images/Cinematic_Snooker_Hall_Break_Shot.png_20261024005214.jpg'
-                  : '/images/Cinematic%20Overhead%20Pool%20Table%20Scene.png'
-              }
+              src={isSnooker ? '/images/snooker-table.webp' : '/images/pool-table.webp'}
               alt={`${table.name} ${table.type} table`}
+              width={960}
+              height={540}
               loading="lazy"
               decoding="async"
               className="w-full h-full object-cover select-none"

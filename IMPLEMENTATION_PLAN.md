@@ -212,7 +212,7 @@ These actions require your Supabase/Vercel/GitHub credentials and must be perfor
 - [ ] I approve starting with all recommended (⭐) answers
 - [x] I approve with my edited answers above
 
-Status: APPROVED
+Status: PHASES 0-4 COMPLETE (AWAITING OWNER MANUAL TASKS FOR PHASES 5-7)
 
 ---
 
@@ -221,5 +221,8 @@ Status: APPROVED
 - [x] **Phase 0**: `8d6fe70` — Branch creation & safe baseline hygiene (`.gitignore`, `clearAllStorageData()`, deleted dead `EditBillAmountModal.tsx` & `useEscapeKey.ts`)
 - [x] **Phase 1**: `99ab269` — Client security & billing bypass fixes (wallet `customerId` + split validation, removed `alert()` in settlement, Admin PIN check in `softDeleteSession`/`softDeleteOrder`, `isAdmin` guards on `updateBillDetails`/`clearAllBookings`/`deleteCustomer` + UI, custom discount Admin PIN + `[0, subtotal]` clamping in `SettleBillModal` & `SettleCafeBillModal`)
 - [x] **Phase 2**: `25021ef` — 1-second timer fix (`useLiveTick`), modal stability (`Modal.tsx` `onCloseRef`, `SettleCafeBillModal` `wasOpenRef`, `OrderCart` `useMemo`), pure `CustomerContext` wallet updaters, `ManualNotebookEntryModal` bill handoff, real `SystemHeader` sync + paused count, dev-only DB overrides & mount-only probe, `db.ts` sync truth + partial `PGRST204` retry
-- [x] **Phase 3**: UX polish & A11y (`LoginScreen` `<main>` + keyboard PIN, CSP-clean PDF export & `BookingManager` error alert, `ErrorBoundary` inline feedback, zero remaining `alert()` calls, `printReceipt` iframe cleanup, `InvoiceReceipt` clipboard `try/catch`, dynamic chart `tableConfigs`, full `CafeMenuStudio` categories & accurate 12-item reset copy, dynamic venue name in `AdminTableUsageTracker`)
-- [ ] **Phase 4**: Performance assets, fonts, PWA precache & query windowing (started)
+- [x] **Phase 3**: `6f265a2` — UX polish & A11y (`LoginScreen` `<main>` + keyboard PIN, CSP-clean PDF export & `BookingManager` error alert, `ErrorBoundary` inline feedback, zero remaining `alert()` calls, `printReceipt` iframe cleanup, `InvoiceReceipt` clipboard `try/catch`, dynamic chart `tableConfigs`, full `CafeMenuStudio` categories & accurate 12-item reset copy, dynamic venue name in `AdminTableUsageTracker`)
+- [x] **Phase 4**: Performance assets, fonts, PWA precache & query windowing (`pool-table.webp` 70.5 KB + `snooker-table.webp` 69.4 KB, deleted unused `.mp4`/PNG media in `public/images/` & `images/`, CSP-safe deferred Inter font stylesheet loading in `index.html` + `src/main.tsx`, Vite `tcnServiceWorkerPrecachePlugin()` populating hashed bundle assets in `dist/sw.js`, `db.ts` bounded `.limit()` queries, `useIsDesktop` single-branch rendering in `TransactionHistory`/`BookingManager`/`CafeMenuStudio` + 25-row bill pagination, localhost loopback-only override preservation for local E2E in `supabaseClient.ts`)
+- [ ] **Phase 5**: Deferred — awaiting owner Supabase backup, key rotation & duplicate invoice cleanup
+- [ ] **Phase 6**: Deferred — awaiting owner Supabase Auth / Edge PIN-to-JWT prerequisites
+- [ ] **Phase 7**: Deferred — scheduled after Phases 5–6 per approved Q3/Q6/Q7

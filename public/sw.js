@@ -17,6 +17,8 @@ const PRECACHE_ASSETS = [
   '/icons/apple-touch-icon-120x120.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/images/pool-table.webp',
+  '/images/snooker-table.webp',
 ];
 
 // Install: Pre-cache core shell resources

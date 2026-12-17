@@ -15,13 +15,22 @@ const getSupabaseConfig = () => {
 
   let localUrl = '';
   let localKey = '';
-  const allowRuntimeOverride = Boolean(
+  const isDevOrTestEnv = Boolean(
     metaEnv?.DEV || metaEnv?.MODE === 'test' || typeof window === 'undefined'
   );
-  if (allowRuntimeOverride) {
-    try {
-      localUrl = localStorage.getItem('tcn_live_db_url') || '';
-      localKey = localStorage.getItem('tcn_live_db_key') || '';
+  const isLocalhostOrigin =
+    typeof window !== 'undefined' &&
+    (window.location?.hostname === '127.0.0.1' || window.location?.hostname === 'localhost');
+
+  try {
+    const rawLocalUrl = localStorage.getItem('tcn_live_db_url') || '';
+    const rawLocalKey = localStorage.getItem('tcn_live_db_key') || '';
+    const isLoopbackTarget = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(
+      rawLocalUrl.trim()
+    );
+    if (isDevOrTestEnv || (isLocalhostOrigin && isLoopbackTarget)) {
+      localUrl = rawLocalUrl;
+      localKey = rawLocalKey;
       // If stale mock URL was previously stored, clear it out
       if (localUrl.includes('mock-tcn') || localKey === 'mock-anon-key') {
         localStorage.removeItem('tcn_live_db_url');
@@ -29,9 +38,9 @@ const getSupabaseConfig = () => {
         localUrl = '';
         localKey = '';
       }
-    } catch {
-      // Ignore in non-browser env
     }
+  } catch {
+    // Ignore in non-browser env
   }
 
   const url = (localUrl || envUrl || '').trim();
