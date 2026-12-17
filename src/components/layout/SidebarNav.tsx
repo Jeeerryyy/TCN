@@ -1,6 +1,6 @@
 /* Brex Design System – High Contrast, Geometric Inter, Action Orange (#FF5900), Solid Surfaces */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   LayoutDashboard,
   Grid,
@@ -16,6 +16,8 @@ import {
   Printer,
   KeyRound,
   LogOut,
+  Lock,
+  ChevronRight,
   X,
   Plus,
 } from 'lucide-react';
@@ -61,6 +63,15 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     onSelectTab(tab);
     onCloseMobile?.();
   };
+
+  useEffect(() => {
+    if (!isMobileOpen || !onCloseMobile) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobileOpen, onCloseMobile]);
 
   const activeTablesCount = Object.keys(activeSessionsMap).length;
   const activeBookingsCount = bookings.filter((b) => b.status === 'confirmed').length;
@@ -282,6 +293,221 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     </>
   );
 
+  const quickFloorItems = operationsItems.filter((item) =>
+    ['dashboard', 'tables', 'cafe', 'kitchen'].includes(item.id)
+  );
+  const drawerOpsItems = operationsItems.filter((item) =>
+    ['bookings', 'inventory', 'billing'].includes(item.id)
+  );
+  const drawerManagementItems = managementItems.filter((item) =>
+    ['reports', 'crm'].includes(item.id)
+  );
+  const drawerSetupItems = [
+    ...managementItems.filter((item) => ['table-studio', 'cafe-studio'].includes(item.id)),
+    ...settingsItems.filter((item) => item.id !== 'receipt-settings'),
+    ...settingsItems.filter((item) => item.id === 'receipt-settings'),
+  ];
+
+  const renderMobileNavContent = () => (
+    <>
+      <nav aria-label="Workspace Sections" className="px-3.5 py-3 flex-1 min-h-0 overflow-y-auto space-y-4">
+        {/* 1. Core Views 2x2 Compact Grid (mirrors bottom bar without vertical clutter) */}
+        <div>
+          <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8B8F97] px-1 mb-1.5">
+            Floor Quick Jump
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {quickFloorItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = currentTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleTabClick(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={clsx(
+                    'min-h-[44px] px-2.5 py-2 rounded-[10px] border text-left flex items-center justify-between gap-1.5 transition-colors overflow-hidden',
+                    isActive
+                      ? 'bg-[#FFF4ED] border-[#FF5900]/40 text-[#C44200] font-semibold'
+                      : 'bg-[#F8F8FA] border-transparent text-[#15191E] font-medium active:bg-[#EFEFF4]'
+                  )}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Icon
+                      className={clsx('w-4 h-4 shrink-0', isActive ? 'text-[#C44200]' : 'text-[#60646C]')}
+                      aria-hidden="true"
+                    />
+                    <span className="text-[12.5px] truncate">{item.label}</span>
+                  </div>
+                  {item.badge !== undefined && (
+                    <span
+                      className={clsx(
+                        'text-[11px] px-1.5 py-0.5 rounded-full font-mono tabular-nums font-semibold leading-none shrink-0',
+                        isActive ? 'bg-[#C44200] text-white' : 'bg-[#FFFFFF] text-[#15191E] border border-[#D4D6DE]'
+                      )}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 2. Daily Club Operations */}
+        <div>
+          <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8B8F97] px-1 mb-1">
+            Operations &amp; Ledger
+          </div>
+          <div className="space-y-0.5">
+            {drawerOpsItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = currentTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleTabClick(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={clsx(
+                    'w-full min-h-[44px] px-3 rounded-[10px] flex items-center justify-between gap-2 text-[13.5px] transition-colors',
+                    isActive
+                      ? 'bg-[#FFF4ED] text-[#C44200] font-semibold'
+                      : 'text-[#15191E] font-medium active:bg-[#F3F3F7]'
+                  )}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Icon
+                      className={clsx('w-[18px] h-[18px] shrink-0', isActive ? 'text-[#C44200]' : 'text-[#60646C]')}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {item.badge !== undefined && (
+                      <span
+                        className={clsx(
+                          'text-[11px] px-2 py-0.5 rounded-full font-mono tabular-nums font-semibold leading-none',
+                          isActive ? 'bg-[#C44200] text-white' : 'bg-[#FFF4ED] text-[#C44200] border border-[#FF5900]/30'
+                        )}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                    <ChevronRight className={clsx('w-3.5 h-3.5', isActive ? 'text-[#C44200]' : 'text-[#A0A4AB]')} aria-hidden="true" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 3. Management & Reports (Admin Only) */}
+        {isAdmin && (
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8B8F97] px-1 mb-1">
+              Insights &amp; Members
+            </div>
+            <div className="space-y-0.5">
+              {drawerManagementItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleTabClick(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={clsx(
+                      'w-full min-h-[44px] px-3 rounded-[10px] flex items-center justify-between gap-2 text-[13.5px] transition-colors',
+                      isActive
+                        ? 'bg-[#FFF4ED] text-[#C44200] font-semibold'
+                        : 'text-[#15191E] font-medium active:bg-[#F3F3F7]'
+                    )}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Icon
+                        className={clsx('w-[18px] h-[18px] shrink-0', isActive ? 'text-[#C44200]' : 'text-[#60646C]')}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </div>
+                    <ChevronRight className={clsx('w-3.5 h-3.5 shrink-0', isActive ? 'text-[#C44200]' : 'text-[#A0A4AB]')} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 4. Studio & Admin Config (Admin Only — Clean Compact 2-Column Tray) */}
+        {isAdmin && (
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8B8F97] px-1 mb-1.5">
+              Club Setup &amp; System
+            </div>
+            <div className="bg-[#F8F8FA] border border-[#E6E8EE] rounded-[12px] p-1.5 grid grid-cols-2 gap-1.5">
+              {drawerSetupItems.map((item, idx) => {
+                const Icon = item.icon;
+                const isActive = currentTab === item.id;
+                const spanFull = drawerSetupItems.length % 2 === 1 && idx === drawerSetupItems.length - 1;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleTabClick(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={clsx(
+                      'min-h-[44px] px-2.5 rounded-[8px] flex items-center gap-2 text-left transition-colors overflow-hidden',
+                      spanFull && 'col-span-2',
+                      isActive
+                        ? 'bg-[#FFFFFF] text-[#C44200] font-semibold shadow-tcn-sm border border-[#FF5900]/30'
+                        : 'text-[#15191E] font-medium hover:bg-[#FFFFFF]/80'
+                    )}
+                  >
+                    <Icon
+                      className={clsx('w-4 h-4 shrink-0', isActive ? 'text-[#C44200]' : 'text-[#60646C]')}
+                      aria-hidden="true"
+                    />
+                    <span className="text-[12px] truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* Clean Compact Sticky Mobile Action Bar */}
+      <div className="px-3.5 py-3 border-t border-[#E6E8EE] bg-[#FFFFFF] flex items-center gap-2 shrink-0 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        <button
+          type="button"
+          onClick={() => {
+            handleTabClick('bookings');
+            openNewBookingModal();
+          }}
+          className="flex-1 min-h-[44px] px-3 rounded-[10px] bg-[#C44200] active:bg-[#9E3400] text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 shadow-tcn-sm whitespace-nowrap"
+        >
+          <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>New Booking</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={logout}
+          title="Lock Terminal / Sign Out"
+          aria-label="Lock terminal and sign out"
+          className="min-h-[44px] px-3.5 rounded-[10px] bg-[#F3F3F7] border border-[#D4D6DE] text-[#15191E] active:bg-[#FFF1F0] active:text-[#CF1322] text-[13px] font-medium flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+        >
+          <Lock className="w-4 h-4 text-[#60646C] shrink-0" aria-hidden="true" />
+          <span>Lock</span>
+        </button>
+      </div>
+    </>
+  );
+
   return (
     <>
       {/* Tablet Compact Rail (768-1023px) & Desktop Persistent Sidebar (>=1024px) */}
@@ -289,34 +515,52 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         {renderNavContent(true)}
       </aside>
 
-      {/* Mobile Slide-Over "More" Drawer */}
+      {/* Minimal Mobile Navigation Drawer (<768px) */}
       {isMobileOpen && (
         <div className="md:hidden fixed inset-0 z-[40] flex">
           <div
-            className="fixed inset-0 bg-[#15191E]/60 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-[#15191E]/50 backdrop-blur-[2px] transition-opacity"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
 
-          <aside className="relative w-72 max-w-[85vw] h-full bg-[#FFFFFF] flex flex-col z-10 shadow-tcn-overlay border-r border-[#B9BBC6]">
-            <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#B9BBC6] bg-[#FFFFFF] shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-[6px] bg-[#FF5900] text-white font-semibold text-xs flex items-center justify-center">
-                  TCN
+          <aside className="relative w-[332px] max-w-[90vw] h-full bg-[#FFFFFF] flex flex-col z-10 shadow-tcn-overlay rounded-r-[20px] overflow-hidden border-r border-[#E6E8EE]">
+            {/* Clean Operator + Brand Header */}
+            <div className="flex items-center justify-between px-4 pt-3.5 pb-3 border-b border-[#E6E8EE] bg-[#FFFFFF] shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  className={clsx(
+                    'w-9 h-9 rounded-full border flex items-center justify-center text-xs font-semibold shrink-0',
+                    isAdmin
+                      ? 'bg-[#FFF4ED] text-[#C44200] border-[#FF5900]/30'
+                      : 'bg-[#D1F4D2] text-[#096B1A] border-[#0D9926]/30'
+                  )}
+                >
+                  {currentUser?.initials || (isAdmin ? 'AD' : 'ST')}
                 </div>
-                <span className="text-[14px] font-semibold text-[#15191E]">All Sections</span>
+                <div className="min-w-0">
+                  <div className="text-[14px] font-semibold text-[#15191E] truncate leading-tight">
+                    {currentUser?.name || (isAdmin ? 'Administrator' : 'Floor Staff')}
+                  </div>
+                  <div className="text-[11.5px] text-[#60646C] flex items-center gap-1.5 mt-0.5">
+                    <span>{isAdmin ? 'Admin Console' : 'Staff Terminal'}</span>
+                    <span className="text-[#D4D6DE]" aria-hidden="true">·</span>
+                    <span className="text-[#C44200] font-medium">The Cue Nation</span>
+                  </div>
+                </div>
               </div>
+
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#15191E]/[0.08] text-[#60646C] hover:text-[#15191E] flex items-center justify-center transition-colors"
-                aria-label="Close menu"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-[#F8F8FA] hover:bg-[#EFEFF4] text-[#60646C] hover:text-[#15191E] flex items-center justify-center transition-colors shrink-0"
+                aria-label="Close navigation menu"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            {renderNavContent(false)}
+            {renderMobileNavContent()}
           </aside>
         </div>
       )}
