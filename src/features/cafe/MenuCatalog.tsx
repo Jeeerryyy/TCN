@@ -4,16 +4,19 @@ import React, { useState } from 'react';
 import { CafeCategory, MenuItem } from '../../types/cafe.types';
 import { useCafe } from '../../context/CafeContext';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { SearchInput } from '../../components/ui/SearchInput';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { formatINR } from '../../utils/formatters';
+import { formatStockQuantity, isItemLowStock, isItemOutOfStock } from '../../utils/tableType';
 import { Plus, Trash2, Edit2, AlertCircle, Check } from 'lucide-react';
 
 export const MenuCatalog: React.FC = () => {
-  const { menu, addToCart, addMenuItem, updateMenuItem, deleteMenuItem } = useCafe();
+  const { menu, cart, addToCart, addMenuItem, updateMenuItem, deleteMenuItem } = useCafe();
   const { isAdmin } = useAuth();
+  const { warning } = useToast();
 
   const [selectedCategory, setSelectedCategory] = useState<CafeCategory | 'all'>('beverages');
   const [searchQuery, setSearchQuery] = useState('');
@@ -187,83 +190,117 @@ export const MenuCatalog: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {filteredMenu.map((item) => (
-            <div
-              key={item.id}
-              className={`flex flex-col justify-between p-4 rounded-[8px] border transition-colors duration-150 relative group ${
-                item.isAvailable
-                  ? 'bg-[#FFFFFF] border-[#B9BBC6] shadow-[0px_2px_8px_rgba(0,0,0,0.06)]'
-                  : 'bg-[#F3F3F7] border-[#B9BBC6] opacity-60'
-              }`}
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-sm font-medium text-[#000000] leading-snug">{item.name}</h4>
-                  
-                  <div className="flex items-center gap-1 shrink-0">
-                    {item.isVegetarian ? (
-                      <span className="w-3.5 h-3.5 border border-[#0D9926] flex items-center justify-center rounded-[3px]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#0D9926]" />
-                      </span>
+          {filteredMenu.map((item) => {
+            const outOfStock = isItemOutOfStock(item) || !item.isAvailable;
+            const lowStock = isItemLowStock(item);
+            const inCartQty = cart
+              .filter((ci) => ci.menuItemId === item.id)
+              .reduce((sum, ci) => sum + ci.quantity, 0);
+            const remainingQty = item.trackStock ? Math.max(0, (item.currentStock ?? 0) - inCartQty) : null;
+            const canAddMore = !outOfStock && (remainingQty === null || remainingQty > 0);
+
+            return (
+              <div
+                key={item.id}
+                className={`flex flex-col justify-between p-4 rounded-[8px] border transition-colors duration-150 relative group ${
+                  !outOfStock
+                    ? 'bg-[#FFFFFF] border-[#B9BBC6] shadow-[0px_2px_8px_rgba(0,0,0,0.06)]'
+                    : 'bg-[#F3F3F7] border-[#B9BBC6] opacity-70'
+                }`}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <h4 className="text-sm font-medium text-[#000000] leading-snug">{item.name}</h4>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      {item.isVegetarian ? (
+                        <span className="w-3.5 h-3.5 border border-[#0D9926] flex items-center justify-center rounded-[3px]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#0D9926]" />
+                        </span>
+                      ) : (
+                        <span className="w-3.5 h-3.5 border border-[#FF3D00] flex items-center justify-center rounded-[3px]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#FF3D00]" />
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {item.description && (
+                    <p className="text-xs text-[#60646C] mt-1 line-clamp-2">
+                      {item.description}
+                    </p>
+                  )}
+
+                  {item.trackStock && (
+                    <div className="mt-2">
+                      {isItemOutOfStock(item) ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFF1F0] text-[#CF1322] border border-[#CF1322]/30">
+                          Out of Stock (0 {item.unit || 'pcs'})
+                        </span>
+                      ) : lowStock ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFF8E6] text-[#875200] border border-[#FFA500]/40 font-mono tabular-nums">
+                          Low Stock: {formatStockQuantity(item.currentStock, item.unit, item.allowDecimal)} left
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#D1F4D2]/70 text-[#096B1A] border border-[#096B1A]/20 font-mono tabular-nums">
+                          {formatStockQuantity(item.currentStock, item.unit, item.allowDecimal)} left
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[#B9BBC6]">
+                  <span className="text-sm font-mono tabular-nums font-medium text-[#15191E]">
+                    {formatINR(item.price)}
+                  </span>
+
+                  <div className="flex items-center gap-2">
+                    {isAdmin && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(item)}
+                          aria-label={`Edit ${item.name}`}
+                          className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#F3F3F7] flex items-center justify-center text-[#60646C] hover:text-[#15191E] transition-colors"
+                          title="Edit item"
+                        >
+                          <Edit2 className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteItem(item)}
+                          aria-label={`Remove ${item.name} from menu`}
+                          className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#FFF1F0] flex items-center justify-center text-[#CF1322] transition-colors"
+                          title="Remove item from menu"
+                        >
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </>
+                    )}
+
+                    {canAddMore ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!addToCart(item)) {
+                            warning(`No more ${item.name} left in stock.`, 'Out of Stock');
+                          }
+                        }}
+                        className="min-h-[44px] px-3.5 rounded-[6px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#C44200] hover:border-[#C44200] hover:text-white text-[#15191E] font-medium text-xs flex items-center gap-1.5 transition-colors duration-150"
+                      >
+                        <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add
+                      </button>
                     ) : (
-                      <span className="w-3.5 h-3.5 border border-[#FF3D00] flex items-center justify-center rounded-[3px]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF3D00]" />
+                      <span className="text-xs text-[#CF1322] font-semibold">
+                        {item.trackStock && !isItemOutOfStock(item) ? 'Max in Cart' : 'Out of Stock'}
                       </span>
                     )}
                   </div>
                 </div>
-
-                {item.description && (
-                  <p className="text-xs text-[#60646C] mt-1 line-clamp-2">
-                    {item.description}
-                  </p>
-                )}
               </div>
-
-              <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[#B9BBC6]">
-                <span className="text-sm font-mono tabular-nums font-medium text-[#15191E]">
-                  {formatINR(item.price)}
-                </span>
-
-                <div className="flex items-center gap-2">
-                  {isAdmin && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(item)}
-                        aria-label={`Edit ${item.name}`}
-                        className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#F3F3F7] flex items-center justify-center text-[#60646C] hover:text-[#15191E] transition-colors"
-                        title="Edit item"
-                      >
-                        <Edit2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteItem(item)}
-                        aria-label={`Remove ${item.name} from menu`}
-                        className="min-w-[44px] min-h-[44px] rounded-[6px] hover:bg-[#FFF1F0] flex items-center justify-center text-[#CF1322] transition-colors"
-                        title="Remove item from menu"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </>
-                  )}
-
-                  {item.isAvailable ? (
-                    <button
-                      type="button"
-                      onClick={() => addToCart(item)}
-                      className="min-h-[44px] px-3.5 rounded-[6px] border border-[#15191E] bg-[#FFFFFF] hover:bg-[#C44200] hover:border-[#C44200] hover:text-white text-[#15191E] font-medium text-xs flex items-center gap-1.5 transition-colors duration-150"
-                    >
-                      <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Add
-                    </button>
-                  ) : (
-                    <span className="text-xs text-[#60646C] font-medium">Sold Out</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

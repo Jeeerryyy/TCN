@@ -28,6 +28,7 @@ import {
   CheckCircle2,
   Flame,
   Plus,
+  Package,
 } from 'lucide-react';
 import { ActiveNavTab } from '../../components/layout/SidebarNav';
 import { DashboardAnalyticsCharts } from './DashboardAnalyticsCharts';
@@ -42,7 +43,7 @@ type DashboardViewMode = 'floor' | 'cloth_care' | 'analytics' | 'all';
 
 export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate }) => {
   const { tables, sessions, openNewBookingModal } = useTables();
-  const { orders, activeKitchenOrders, setSelectedTableId, setCartDestination } = useCafe();
+  const { orders, activeKitchenOrders, lowStockItems, setSelectedTableId, setCartDestination } = useCafe();
   const { bills, activeBillModal, setActiveBillModal } = useBilling();
   const { customers } = useCustomers();
   const { isAdmin } = useAuth();
@@ -130,6 +131,29 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({ onNavigate
           </button>
         </div>
       </div>
+
+      {/* Low Stock Operational Alert (Visible to Admin & Staff) */}
+      {lowStockItems.length > 0 && (
+        <div className="bg-[#FFF8E6] border border-[#FFA500]/50 rounded-[8px] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+          <div className="flex items-center gap-2 text-[#875200] font-semibold">
+            <Package className="w-4 h-4 text-[#C44200] shrink-0" aria-hidden="true" />
+            <span>
+              Low / Out of Stock Alert ({lowStockItems.length} item{lowStockItems.length > 1 ? 's' : ''}):{' '}
+              {lowStockItems
+                .slice(0, 4)
+                .map((m) => `${m.name} (${m.currentStock ?? 0})`)
+                .join(', ')}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('inventory')}
+            className="min-h-[44px] px-3 rounded-[6px] bg-[#FFFFFF] border border-[#FFA500]/50 text-[#C44200] font-semibold hover:bg-[#FFF4ED] whitespace-nowrap"
+          >
+            View Stock →
+          </button>
+        </div>
+      )}
 
       {/* Live Running Tables Status Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 tcn-stagger">

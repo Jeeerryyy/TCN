@@ -66,6 +66,7 @@ const PAYMENT_OPTIONS: { value: PaymentMethod; label: string }[] = [
   { value: 'card', label: 'Card' },
   { value: 'wallet', label: 'Wallet' },
   { value: 'split', label: 'Split' },
+  { value: 'pending', label: 'Pending / Credit' },
 ];
 
 const STATUS_OPTIONS: { value: Bill['status']; label: string }[] = [
@@ -966,6 +967,7 @@ export const EditBillModal: React.FC<EditBillModalProps> = ({
                       <option value="upi">UPI</option>
                       <option value="card">Card</option>
                       <option value="wallet">Wallet</option>
+                      <option value="pending">Pending / Credit</option>
                     </select>
                     <input
                       aria-label={`Split payment share ${idx + 1} amount`}

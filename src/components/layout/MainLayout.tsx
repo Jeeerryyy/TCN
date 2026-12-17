@@ -180,7 +180,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           type="button"
           onClick={() => setIsMobileNavOpen(true)}
           className={`flex flex-col items-center justify-center min-h-[48px] rounded-[8px] transition-colors ${
-            isMobileNavOpen || ['bookings', 'billing', 'reports', 'crm', 'table-studio', 'cafe-studio', 'receipt-settings', 'database', 'security'].includes(currentTab)
+            isMobileNavOpen || ['bookings', 'inventory', 'billing', 'reports', 'crm', 'table-studio', 'cafe-studio', 'receipt-settings', 'database', 'security'].includes(currentTab)
               ? 'text-[#C44200] bg-[#FFF4ED]'
               : 'text-[#60646C]'
           }`}

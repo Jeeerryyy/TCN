@@ -76,6 +76,8 @@ export const OrderCart: React.FC = () => {
       success(`KOT #${created.orderNumber} sent to kitchen.`, 'Order Dispatched');
       setOrderSentMessage(`KOT #${created.orderNumber} dispatched to Kitchen.`);
       setTimeout(() => setOrderSentMessage(null), 4000);
+    } else {
+      warning('Insufficient stock or empty cart — could not dispatch order.', 'Order Blocked');
     }
   };
 
@@ -150,7 +152,11 @@ export const OrderCart: React.FC = () => {
                     </span>
                     <button
                       type="button"
-                      onClick={() => updateCartQuantity(item.id, item.quantity + 1)}
+                      onClick={() => {
+                        if (!updateCartQuantity(item.id, item.quantity + 1)) {
+                          warning(`Only available stock can be added for ${item.name}.`, 'Stock Limit');
+                        }
+                      }}
                       aria-label={`Increase ${item.name} quantity`}
                       className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-[#15191E]/[0.05] text-[#15191E] transition-colors"
                     >

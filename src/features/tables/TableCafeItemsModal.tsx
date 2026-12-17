@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { Table, TableSession } from '../../types/table.types';
 import { useCafe } from '../../context/CafeContext';
 import { formatINR, formatTimeOnly } from '../../utils/formatters';
+import { formatStockQuantity, isItemLowStock, isItemOutOfStock } from '../../utils/tableType';
 import {
   Utensils,
   Plus,
@@ -53,11 +54,16 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
       return;
     }
 
-    addItemToTableOrder(table.id, {
+    const added = addItemToTableOrder(table.id, {
       name: customName.trim(),
       price: priceNum,
       quantity: 1,
     });
+
+    if (!added) {
+      warning(`Cannot add "${customName.trim()}" — out of stock.`, 'Stock Unavailable');
+      return;
+    }
 
     success(`Added custom item "${customName.trim()}" to ${table.name}`, 'Item Attached');
     setCustomName('');
@@ -110,7 +116,7 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
     return flattenedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
   }, [flattenedItems]);
 
-  const availableMenuItems = menu.filter((m) => m.isAvailable);
+  const catalogMenuItems = menu.filter((m) => m.isAvailable || m.trackStock);
 
   return (
     <Modal
@@ -200,7 +206,11 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
                       </span>
                       <button
                         type="button"
-                        onClick={() => updateTableOrderItemQty(item.orderId, item.itemIndex, 1)}
+                        onClick={() => {
+                          if (!updateTableOrderItemQty(item.orderId, item.itemIndex, 1)) {
+                            warning(`Not enough remaining stock for ${item.name}.`, 'Out of Stock');
+                          }
+                        }}
                         className="min-w-[44px] min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] flex items-center justify-center [@media(hover:hover)]:hover:bg-[#F3F3F7] text-[#15191E] transition-colors"
                         title="Increase quantity"
                         aria-label={`Increase ${item.name} quantity`}
@@ -273,7 +283,7 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
 
           {/* 1-Tap Item Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-[210px] overflow-y-auto pr-0.5">
-            {availableMenuItems
+            {catalogMenuItems
               .filter((item) => {
                 const matchCat = categoryFilter === 'all' || item.category === categoryFilter;
                 const matchSearch =
@@ -284,24 +294,33 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
                 const countInTab = flattenedItems
                   .filter((i) => i.name.toLowerCase() === item.name.toLowerCase())
                   .reduce((sum, i) => sum + i.quantity, 0);
+                const outOfStock = isItemOutOfStock(item) || !item.isAvailable;
+                const lowStock = isItemLowStock(item);
 
                 return (
                   <button
                     key={item.id}
                     type="button"
+                    disabled={outOfStock}
                     onClick={() => {
-                      addItemToTableOrder(table.id, {
+                      const added = addItemToTableOrder(table.id, {
                         menuItemId: item.id,
                         name: item.name,
                         price: item.price,
                         quantity: 1,
                       });
+                      if (!added) {
+                        warning(`${item.name} is currently out of stock.`, 'Out of Stock');
+                        return;
+                      }
                       success(`Added +1 ${item.name} (${formatINR(item.price)})`, 'Item Added');
                     }}
-                    className={`min-h-[60px] p-3 rounded-[8px] border text-left flex flex-col justify-between transition-all duration-150 active:scale-[0.98] cursor-pointer ${
-                      countInTab > 0
-                        ? 'bg-[#FFF4ED] border-[#FF5900] shadow-tcn-sm'
-                        : 'bg-[#FFFFFF] border-[#B9BBC6] [@media(hover:hover)]:hover:border-[#FF5900]'
+                    className={`min-h-[64px] p-3 rounded-[8px] border text-left flex flex-col justify-between transition-all duration-150 ${
+                      outOfStock
+                        ? 'bg-[#F3F3F7] border-[#B9BBC6] opacity-60 cursor-not-allowed'
+                        : countInTab > 0
+                        ? 'bg-[#FFF4ED] border-[#FF5900] shadow-tcn-sm active:scale-[0.98] cursor-pointer'
+                        : 'bg-[#FFFFFF] border-[#B9BBC6] [@media(hover:hover)]:hover:border-[#FF5900] active:scale-[0.98] cursor-pointer'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -314,13 +333,21 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center justify-between mt-1.5 text-[12px]">
+                    <div className="flex items-center justify-between gap-1 mt-1.5 text-[12px]">
                       <span className="font-mono tabular-nums font-bold text-[#C44200]">
                         {formatINR(item.price)}
                       </span>
-                      <span className="text-[#0052CC] font-semibold flex items-center gap-0.5">
-                        <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Tap to Add
-                      </span>
+                      {outOfStock ? (
+                        <span className="text-[#CF1322] font-semibold text-[11px]">Out of Stock</span>
+                      ) : item.trackStock ? (
+                        <span className={`font-mono tabular-nums text-[11px] font-semibold ${lowStock ? 'text-[#875200]' : 'text-[#096B1A]'}`}>
+                          {formatStockQuantity(item.currentStock, item.unit, item.allowDecimal)}
+                        </span>
+                      ) : (
+                        <span className="text-[#0052CC] font-semibold flex items-center gap-0.5">
+                          <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Tap to Add
+                        </span>
+                      )}
                     </div>
                   </button>
                 );

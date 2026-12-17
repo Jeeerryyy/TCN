@@ -156,3 +156,13 @@ export function computeNextInvoiceNumber(
   const next = maxSeq + 1;
   return middleTag ? `TCN-${year}-${middleTag}-${next}` : `TCN-${year}-${next}`;
 }
+
+export function escapeHtml(str: string | undefined | null): string {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}

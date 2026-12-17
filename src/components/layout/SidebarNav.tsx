@@ -11,6 +11,7 @@ import {
   Users,
   Receipt,
   BarChart3,
+  Package,
   Database,
   Printer,
   KeyRound,
@@ -29,6 +30,7 @@ export type ActiveNavTab =
   | 'table-studio'
   | 'bookings'
   | 'cafe'
+  | 'inventory'
   | 'cafe-studio'
   | 'kitchen'
   | 'crm'
@@ -51,7 +53,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   isMobileOpen = false,
   onCloseMobile,
 }) => {
-  const { activeKitchenOrders } = useCafe();
+  const { activeKitchenOrders, lowStockItems } = useCafe();
   const { activeSessionsMap, bookings, openNewBookingModal } = useTables();
   const { currentUser, isAdmin, logout } = useAuth();
 
@@ -92,6 +94,12 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
       label: 'Kitchen KOT',
       icon: ChefHat,
       badge: activeKitchenOrders.length > 0 ? activeKitchenOrders.length : undefined,
+    },
+    {
+      id: 'inventory' as const,
+      label: 'Stock & Inventory',
+      icon: Package,
+      badge: lowStockItems.length > 0 ? lowStockItems.length : undefined,
     },
     {
       id: 'billing' as const,

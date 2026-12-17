@@ -5,23 +5,45 @@ import { useBilling } from '../../context/BillingContext';
 import { useAuth } from '../../context/AuthContext';
 import { SearchInput } from '../../components/ui/SearchInput';
 import { formatINR, formatDateTime, getBillDateString, getLocalDateString } from '../../utils/formatters';
-import { Bill } from '../../types/billing.types';
+import { Bill, PaymentMethod, SplitPaymentShare } from '../../types/billing.types';
 import { InvoiceReceipt } from './InvoiceReceipt';
 import { ManualNotebookEntryModal } from './ManualNotebookEntryModal';
 import { EditBillModal } from './EditBillModal';
 import { AdminDeleteConfirmModal } from '../../components/ui/AdminDeleteConfirmModal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { Receipt, Eye, CreditCard, Banknote, QrCode, Wallet, Split, Trash2, RefreshCw, BookOpen, Phone, Pencil } from 'lucide-react';
+import { Modal } from '../../components/ui/Modal';
+import { SplitPaymentEditor } from '../../components/ui/SplitPaymentEditor';
+import { useToast } from '../../context/ToastContext';
+import { Receipt, Eye, CreditCard, Banknote, QrCode, Wallet, Split, Trash2, RefreshCw, BookOpen, Phone, Pencil, Clock, CheckCircle2 } from 'lucide-react';
 import { TransactionHistorySkeleton } from '../../components/ui/Skeleton';
 import { Button } from '../../components/ui/Button';
 import { useIsDesktop } from '../../hooks/useMediaQuery';
 
 const BILLS_PAGE_SIZE = 25;
+type BillStatusFilter = 'all' | 'settled' | 'pending' | 'voided';
+
+function hasPendingBalance(bill: Bill): boolean {
+  if (bill.status === 'voided' || bill.isDeleted) return false;
+  if (bill.status === 'pending' || bill.paymentMethod === 'pending') return true;
+  return Boolean(bill.paymentMethod === 'split' && bill.splitDetails?.some((s) => s.method === 'pending' && s.amount > 0));
+}
+
+function getPendingAmount(bill: Bill): number {
+  if (bill.paymentMethod === 'split' && bill.splitDetails) {
+    const p = bill.splitDetails
+      .filter((s) => s.method === 'pending')
+      .reduce((sum, s) => sum + s.amount, 0);
+    if (p > 0) return p;
+  }
+  return bill.finalTotal;
+}
 
 export const TransactionHistory: React.FC = () => {
-  const { bills, softDeleteBill, clearAllBills, refreshBills, isLoading } = useBilling();
+  const { bills, softDeleteBill, clearAllBills, refreshBills, collectPendingBillPayment, isLoading } = useBilling();
   const { isAdmin, currentUser } = useAuth();
+  const { success, warning } = useToast();
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<BillStatusFilter>('all');
   const [previewBill, setPreviewBill] = useState<Bill | null>(null);
   const [editingBill, setEditingBill] = useState<Bill | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -30,6 +52,13 @@ export const TransactionHistory: React.FC = () => {
   const [adminRevenueFilter, setAdminRevenueFilter] = useState<'per_day' | 'overall'>('per_day');
   const [currentPage, setCurrentPage] = useState(1);
   const isDesktop = useIsDesktop();
+
+  // Credit Collection Modal State
+  const [collectingBill, setCollectingBill] = useState<Bill | null>(null);
+  const [collectMethod, setCollectMethod] = useState<Exclude<PaymentMethod, 'pending'>>('upi');
+  const [collectSplitShares, setCollectSplitShares] = useState<SplitPaymentShare[]>([]);
+  const [collectNote, setCollectNote] = useState('');
+  const [isCollecting, setIsCollecting] = useState(false);
 
   // Soft delete bill state (Admin)
   const [deletingBill, setDeletingBill] = useState<Bill | null>(null);
@@ -44,8 +73,14 @@ export const TransactionHistory: React.FC = () => {
     setTimeout(() => setIsRefreshing(false), 500);
   };
 
+  const pendingCreditBills = bills.filter(hasPendingBalance);
+  const totalPendingCreditAmount = pendingCreditBills.reduce((sum, b) => sum + getPendingAmount(b), 0);
+
   const filteredBills = bills.filter((b) => {
     if (b.isDeleted) return false;
+    if (statusFilter === 'pending' && !hasPendingBalance(b)) return false;
+    if (statusFilter === 'settled' && (b.status !== 'settled' || hasPendingBalance(b))) return false;
+    if (statusFilter === 'voided' && b.status !== 'voided') return false;
     const q = search.toLowerCase().trim();
     if (!q) return true;
     return (
@@ -75,6 +110,8 @@ export const TransactionHistory: React.FC = () => {
         return <Wallet className="w-3.5 h-3.5 text-[#3C16D5]" />;
       case 'split':
         return <Split className="w-3.5 h-3.5 text-[#15191E]" />;
+      case 'pending':
+        return <Clock className="w-3.5 h-3.5 text-[#875200]" />;
       default:
         return null;
     }
@@ -185,13 +222,45 @@ export const TransactionHistory: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search"
+          placeholder="Search invoice, guest, phone, table..."
           className="w-full sm:w-96"
         />
+
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {(
+            [
+              { id: 'all', label: 'All Bills' },
+              { id: 'settled', label: 'Settled' },
+              {
+                id: 'pending',
+                label: `Pending Credit (${pendingCreditBills.length}${isAdmin && totalPendingCreditAmount > 0 ? ` · ${formatINR(totalPendingCreditAmount)}` : ''})`,
+              },
+              { id: 'voided', label: 'Voided' },
+            ] as { id: BillStatusFilter; label: string }[]
+          ).map((pill) => (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => {
+                setStatusFilter(pill.id);
+                setCurrentPage(1);
+              }}
+              className={`min-h-[44px] px-3.5 rounded-[8px] text-[12px] font-medium border whitespace-nowrap transition-colors ${
+                statusFilter === pill.id
+                  ? 'bg-[#C44200] text-white border-[#C44200]'
+                  : pill.id === 'pending' && pendingCreditBills.length > 0
+                  ? 'bg-[#FFF8E6] text-[#875200] border-[#FFA500]/50'
+                  : 'bg-[#FFFFFF] text-[#15191E] border-[#B9BBC6] hover:bg-[#F3F3F7]'
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Bills Container (Responsive Single DOM Branch) */}
@@ -247,7 +316,27 @@ export const TransactionHistory: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {hasPendingBalance(bill) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const pendingAmt = getPendingAmount(bill);
+                        const half = Math.round(pendingAmt / 2);
+                        setCollectingBill(bill);
+                        setCollectMethod('upi');
+                        setCollectSplitShares([
+                          { method: 'cash', amount: half },
+                          { method: 'upi', amount: Math.max(0, pendingAmt - half) },
+                        ]);
+                        setCollectNote('');
+                      }}
+                      className="flex-1 min-h-[44px] px-3 rounded-[6px] bg-[#D1F4D2] border border-[#096B1A]/30 text-[#096B1A] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Collect {formatINR(getPendingAmount(bill))}</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setEditingBill(bill)}
@@ -353,14 +442,45 @@ export const TransactionHistory: React.FC = () => {
                     <td className="p-4">
                       <div className="flex items-center gap-1.5 capitalize text-[#15191E] text-[12px] whitespace-nowrap">
                         {getMethodIcon(bill.paymentMethod)}
-                        <span>{bill.paymentMethod}</span>
+                        <span>{bill.paymentMethod === 'pending' ? 'Pending Credit' : bill.paymentMethod}</span>
                       </div>
+                      {bill.paymentMethod === 'split' && bill.splitDetails && bill.splitDetails.length > 0 && (
+                        <div className="text-[11px] text-[#60646C] font-mono tabular-nums mt-0.5">
+                          {bill.splitDetails.map((s) => `${s.method.toUpperCase()} ₹${s.amount}`).join(' · ')}
+                        </div>
+                      )}
+                      {bill.creditSettledAt && (
+                        <div className="text-[11px] text-[#096B1A] mt-0.5">
+                          Credit collected {formatDateTime(bill.creditSettledAt)}
+                        </div>
+                      )}
                     </td>
                     <td className="p-4 text-right font-mono tabular-nums font-semibold text-sm text-[#15191E]">
                       <div>{formatINR(bill.finalTotal)}</div>
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        {hasPendingBalance(bill) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const pendingAmt = getPendingAmount(bill);
+                              const half = Math.round(pendingAmt / 2);
+                              setCollectingBill(bill);
+                              setCollectMethod('upi');
+                              setCollectSplitShares([
+                                { method: 'cash', amount: half },
+                                { method: 'upi', amount: Math.max(0, pendingAmt - half) },
+                              ]);
+                              setCollectNote('');
+                            }}
+                            className="min-h-[44px] px-3 rounded-[6px] bg-[#D1F4D2] border border-[#096B1A]/30 hover:bg-[#096B1A] hover:text-white inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#096B1A] transition-colors whitespace-nowrap"
+                            title="Collect pending credit balance"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Collect</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => setEditingBill(bill)}
@@ -487,6 +607,128 @@ export const TransactionHistory: React.FC = () => {
         variant="danger"
         requireTypedText="CLEAR"
       />
+
+      {/* Collect Pending / Credit Payment Modal */}
+      {collectingBill && (
+        <Modal
+          isOpen={Boolean(collectingBill)}
+          onClose={() => setCollectingBill(null)}
+          title={`Collect Credit Payment · #${collectingBill.invoiceNumber}`}
+          subtitle={`${collectingBill.customerName} · Due Balance: ${formatINR(getPendingAmount(collectingBill))}`}
+          maxWidth="md"
+          footer={
+            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2 w-full">
+              <Button variant="secondary" size="md" type="button" onClick={() => setCollectingBill(null)} className="sm:flex-1">
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                type="submit"
+                form="collect-credit-form"
+                disabled={isCollecting}
+                icon={<CheckCircle2 className="w-4 h-4" aria-hidden="true" />}
+                className="sm:flex-[2] font-semibold bg-[#096B1A] hover:bg-[#075514] border-none"
+              >
+                {isCollecting ? 'Recording Payment...' : `Mark ${formatINR(getPendingAmount(collectingBill))} Collected`}
+              </Button>
+            </div>
+          }
+        >
+          <form
+            id="collect-credit-form"
+            className="space-y-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!collectingBill || isCollecting) return;
+              const pendingAmt = getPendingAmount(collectingBill);
+              if (collectMethod === 'split') {
+                const sum = collectSplitShares.reduce((s, sh) => s + sh.amount, 0);
+                if (Math.abs(sum - pendingAmt) > 0.5) {
+                  warning(`Split shares (${formatINR(sum)}) must equal due balance (${formatINR(pendingAmt)}).`, 'Split Mismatch');
+                  return;
+                }
+              }
+              setIsCollecting(true);
+              try {
+                const res = await collectPendingBillPayment(
+                  collectingBill.id,
+                  collectMethod,
+                  collectMethod === 'split' ? collectSplitShares.filter((s) => s.amount > 0) : undefined,
+                  collectNote
+                );
+                if (res.success && res.bill) {
+                  success(`Credit #${res.bill.invoiceNumber} settled cleanly.`, 'Payment Collected');
+                  setCollectingBill(null);
+                  setPreviewBill(res.bill);
+                } else if (res.error) {
+                  warning(res.error, 'Collection Failed');
+                }
+              } finally {
+                setIsCollecting(false);
+              }
+            }}
+          >
+            <div>
+              <label className="block text-xs font-semibold text-[#60646C] uppercase mb-2">
+                Collection Payment Mode
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: 'upi', label: 'UPI / QR', icon: <QrCode className="w-4 h-4 text-[#096B1A]" /> },
+                    { id: 'cash', label: 'Cash', icon: <Banknote className="w-4 h-4 text-[#C44200]" /> },
+                    { id: 'card', label: 'Card POS', icon: <CreditCard className="w-4 h-4 text-[#0052CC]" /> },
+                    ...(collectingBill.customerId
+                      ? [{ id: 'wallet', label: 'Member Wallet', icon: <Wallet className="w-4 h-4 text-[#3C16D5]" /> }]
+                      : []),
+                    { id: 'split', label: 'Split Pay', icon: <Split className="w-4 h-4 text-[#15191E]" /> },
+                  ] as { id: Exclude<PaymentMethod, 'pending'>; label: string; icon: React.ReactNode }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setCollectMethod(opt.id)}
+                    className={`min-h-[44px] px-3 rounded-[8px] border text-xs font-semibold flex items-center gap-2 ${
+                      collectMethod === opt.id
+                        ? 'border-2 border-[#FF5900] bg-[#FFF4ED] text-[#C44200]'
+                        : 'border-[#B9BBC6] bg-[#FFFFFF] text-[#15191E]'
+                    }`}
+                  >
+                    {opt.icon}
+                    <span>{opt.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {collectMethod === 'split' && (
+              <SplitPaymentEditor
+                totalAmount={getPendingAmount(collectingBill)}
+                shares={collectSplitShares}
+                onChange={setCollectSplitShares}
+                allowWallet={Boolean(collectingBill.customerId)}
+                allowPending={false}
+                idPrefix="collect-credit-split"
+              />
+            )}
+
+            <div>
+              <label htmlFor="collect-credit-note" className="block text-xs font-medium text-[#15191E] mb-1">
+                Reference / Note (Optional)
+              </label>
+              <input
+                id="collect-credit-note"
+                type="text"
+                value={collectNote}
+                onChange={(e) => setCollectNote(e.target.value)}
+                placeholder="e.g. GPay ref #7721 or Cash Drawer"
+                className="tcn-input"
+              />
+            </div>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 };

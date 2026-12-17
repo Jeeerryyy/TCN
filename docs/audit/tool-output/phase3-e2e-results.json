@@ -9,12 +9,12 @@
         "Bookings",
         "Café POS",
         "Kitchen KOT",
+        "Stock & Inventory",
         "Billing & History",
         "New Booking",
         "",
         "Floor",
         "Tables",
-        "Book",
         "Café",
         "Kitchen",
         "More"
@@ -76,7 +76,7 @@
     "id": "BUG-F18",
     "status": "PASS",
     "detail": {
-      "sectionText": "All-Time Payment Channels Settlement | UPI & QR Collections | Instant digital bank settlements | ₹120 | Cash in Register Drawers | Physical cash collections | ₹180 | Card Swipes (POS Terminal) | Credit & Debit cards | ₹0 | Member Prepaid Credits | Debited from member balances | ₹0 | All-Time Tax & Audit Summary | Gross Table Billing: | ₹200 | Gross Café & F&B Billing: | ₹100 | Total Loyalty Discounts Applied: | - ₹0 | Audited Overall Net Deposit: | ₹300 | Executive Auditor: | Administrator ("
+      "sectionText": "All-Time Payment Channels Settlement | Cash Drawer | ₹180 | 60% of gross | UPI / QR | ₹120 | 40% of gross | Card POS | ₹0 | 0% of gross | Member Wallet | ₹0 | 0% of gross | Pending / Credit | ₹0 | 0% of gross | Revenue by Payment Mode (Split-Aware) | 1 split bills allocated | UPI / QR | Cash | Card POS | Wallet | Credit Due | 0 | 45 | 90 | 135 | 180 | Pool vs Snooker vs Standalone Café | Snooker Tables | ₹300 | End-of-Day Cash Drawer Check | All Time | Expected System Cash | ₹180 | PHYSICAL CASH COUNTED (₹) | Café Sa"
     }
   },
   {
@@ -88,8 +88,8 @@
         "TCN-2026-1046"
       ],
       "ids": [
-        "bill_d099b4769c37",
-        "bill_45510672221d"
+        "bill_a10167b6bc5e",
+        "bill_8dfcef7c3353"
       ]
     }
   }

@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import { useCafe } from '../../context/CafeContext';
 import { INITIAL_MENU_ITEMS } from '../../data/initialMenu';
-import { MenuItem, CafeCategory } from '../../types/cafe.types';
+import { MenuItem, CafeCategory, STOCK_UNIT_OPTIONS, StockUnit } from '../../types/cafe.types';
 import { formatINR } from '../../utils/formatters';
+import { formatStockQuantity, isItemLowStock, isItemOutOfStock } from '../../utils/tableType';
 import { SearchInput } from '../../components/ui/SearchInput';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
@@ -31,7 +32,7 @@ const CATEGORY_OPTIONS: { id: CafeCategory; label: string }[] = [
 ];
 
 export const CafeMenuStudio: React.FC = () => {
-  const { menu, addMenuItem, updateMenuItem, deleteMenuItem, resetMenuToDefault } = useCafe();
+  const { menu, addMenuItem, updateMenuItem, deleteMenuItem, resetMenuToDefault, adjustItemStock } = useCafe();
   const isDesktop = useIsDesktop();
 
   const [search, setSearch] = useState('');
@@ -49,6 +50,13 @@ export const CafeMenuStudio: React.FC = () => {
   const [isVegetarian, setIsVegetarian] = useState(true);
   const [isAvailable, setIsAvailable] = useState(true);
   const [prepTime, setPrepTime] = useState('1');
+  const [trackStock, setTrackStock] = useState(false);
+  const [stockUnit, setStockUnit] = useState<StockUnit>('bottle');
+  const [allowDecimal, setAllowDecimal] = useState(false);
+  const [openingStock, setOpeningStock] = useState('0');
+  const [lowStockThreshold, setLowStockThreshold] = useState('5');
+  const [costPrice, setCostPrice] = useState('');
+  const [supplierName, setSupplierName] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
@@ -112,6 +120,13 @@ export const CafeMenuStudio: React.FC = () => {
     setIsVegetarian(true);
     setIsAvailable(true);
     setPrepTime('1');
+    setTrackStock(false);
+    setStockUnit('bottle');
+    setAllowDecimal(false);
+    setOpeningStock('0');
+    setLowStockThreshold('5');
+    setCostPrice('');
+    setSupplierName('');
     setFormError(null);
     setIsModalOpen(true);
   };
@@ -125,6 +140,15 @@ export const CafeMenuStudio: React.FC = () => {
     setIsVegetarian(item.isVegetarian);
     setIsAvailable(item.isAvailable);
     setPrepTime(item.prepTimeMinutes.toString());
+    const u: StockUnit = item.unit || 'bottle';
+    const def = STOCK_UNIT_OPTIONS.find((opt) => opt.value === u);
+    setTrackStock(Boolean(item.trackStock));
+    setStockUnit(u);
+    setAllowDecimal(item.allowDecimal ?? def?.defaultDecimal ?? false);
+    setOpeningStock(String(item.currentStock ?? item.openingStock ?? 0));
+    setLowStockThreshold(String(item.lowStockThreshold ?? 5));
+    setCostPrice(item.costPrice ? String(item.costPrice) : '');
+    setSupplierName(item.supplierName || '');
     setFormError(null);
     setIsModalOpen(true);
   };
@@ -141,7 +165,12 @@ export const CafeMenuStudio: React.FC = () => {
       return;
     }
 
+    const thresholdNum = Math.max(0, Number(lowStockThreshold) || 5);
+    const costNum = costPrice.trim() !== '' ? Math.max(0, Number(costPrice) || 0) : 0;
+    const openQtyNum = Math.max(0, Number(openingStock) || 0);
+
     if (editingItem) {
+      const enablingTrackingNow = trackStock && !editingItem.trackStock;
       updateMenuItem(editingItem.id, {
         name: itemName.trim(),
         category: itemCategory,
@@ -150,7 +179,26 @@ export const CafeMenuStudio: React.FC = () => {
         isVegetarian,
         isAvailable,
         prepTimeMinutes: parseInt(prepTime, 10) || 1,
+        trackStock,
+        unit: stockUnit,
+        allowDecimal,
+        lowStockThreshold: thresholdNum,
+        costPrice: costNum,
+        supplierName: supplierName.trim() || undefined,
       });
+      if (enablingTrackingNow && openQtyNum >= 0) {
+        void adjustItemStock({
+          itemId: editingItem.id,
+          delta: openQtyNum,
+          movementType: 'opening',
+          reason: 'Enabled stock tracking in Menu Studio',
+          unitCost: costNum || undefined,
+          supplierName: supplierName.trim() || undefined,
+          unit: stockUnit,
+          lowStockThreshold: thresholdNum,
+          allowDecimal,
+        });
+      }
       showNotification(`Updated "${itemName.trim()}" successfully.`);
     } else {
       addMenuItem({
@@ -161,6 +209,13 @@ export const CafeMenuStudio: React.FC = () => {
         isVegetarian,
         isAvailable,
         prepTimeMinutes: parseInt(prepTime, 10) || 1,
+        trackStock,
+        unit: stockUnit,
+        allowDecimal,
+        openingStock: trackStock ? openQtyNum : 0,
+        lowStockThreshold: thresholdNum,
+        costPrice: costNum,
+        supplierName: supplierName.trim() || undefined,
       });
       showNotification(`Added "${itemName.trim()}" to menu.`);
     }
@@ -470,20 +525,29 @@ export const CafeMenuStudio: React.FC = () => {
                       {formatINR(item.price)}
                     </td>
                     <td className="p-4 text-center whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateMenuItem(item.id, { isAvailable: !item.isAvailable })
-                        }
-                        className={`min-h-[44px] px-3 py-1 rounded-[6px] text-[12px] font-medium transition-colors whitespace-nowrap ${
-                          item.isAvailable
-                            ? 'bg-[#D1F4D2] text-[#096B1A] hover:bg-[#B7EBB9]'
-                            : 'bg-[#F3F3F7] text-[#60646C] hover:bg-[#E5E5EB] border border-[#B9BBC6]'
-                        }`}
-                        title="Click to toggle availability"
-                      >
-                        {item.isAvailable ? 'In Stock' : 'Sold Out'}
-                      </button>
+                      <div className="flex flex-col items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateMenuItem(item.id, { isAvailable: !item.isAvailable })
+                          }
+                          className={`min-h-[44px] px-3 py-1 rounded-[6px] text-[12px] font-medium transition-colors whitespace-nowrap ${
+                            item.isAvailable && !isItemOutOfStock(item)
+                              ? 'bg-[#D1F4D2] text-[#096B1A] hover:bg-[#B7EBB9]'
+                              : 'bg-[#F3F3F7] text-[#60646C] hover:bg-[#E5E5EB] border border-[#B9BBC6]'
+                          }`}
+                          title="Click to toggle availability"
+                        >
+                          {item.trackStock
+                            ? formatStockQuantity(item.currentStock, item.unit, item.allowDecimal)
+                            : item.isAvailable
+                            ? 'In Stock'
+                            : 'Sold Out'}
+                        </button>
+                        {item.trackStock && isItemLowStock(item) && (
+                          <span className="text-[11px] font-semibold text-[#875200]">Low Stock</span>
+                        )}
+                      </div>
                     </td>
                     <td className="p-4 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-2">
@@ -667,6 +731,117 @@ export const CafeMenuStudio: React.FC = () => {
               </span>
               <span>Vegetarian</span>
             </label>
+          </div>
+
+          {/* Inventory & Stock Tracking Setup */}
+          <div className="bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] p-3 space-y-3">
+            <label className="flex items-center justify-between gap-2 cursor-pointer text-xs font-semibold text-[#15191E]">
+              <span>Track Live Shelf Stock Quantity</span>
+              <input
+                type="checkbox"
+                checked={trackStock}
+                onChange={(e) => setTrackStock(e.target.checked)}
+                className="w-4 h-4 accent-[#C44200]"
+              />
+            </label>
+
+            {trackStock && (
+              <div className="space-y-3 pt-2 border-t border-[#B9BBC6]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="cms-stock-unit" className="block text-[11px] font-medium text-[#60646C] mb-1">
+                      Unit Type
+                    </label>
+                    <select
+                      id="cms-stock-unit"
+                      value={stockUnit}
+                      onChange={(e) => {
+                        const nextUnit = e.target.value as StockUnit;
+                        setStockUnit(nextUnit);
+                        const def = STOCK_UNIT_OPTIONS.find((opt) => opt.value === nextUnit);
+                        setAllowDecimal(Boolean(def?.defaultDecimal));
+                      }}
+                      className="tcn-input"
+                    >
+                      {STOCK_UNIT_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {(!editingItem || !editingItem.trackStock) ? (
+                    <div>
+                      <label htmlFor="cms-opening-stock" className="block text-[11px] font-medium text-[#60646C] mb-1">
+                        Opening Stock
+                      </label>
+                      <input
+                        id="cms-opening-stock"
+                        type="number"
+                        min="0"
+                        step={allowDecimal ? '0.01' : '1'}
+                        value={openingStock}
+                        onChange={(e) => setOpeningStock(e.target.value)}
+                        className="tcn-input font-mono tabular-nums"
+                      />
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="text-[11px] font-medium text-[#60646C] mb-1">Current Live Balance</div>
+                      <div className="tcn-input bg-[#FFFFFF] font-mono tabular-nums font-semibold flex items-center">
+                        {formatStockQuantity(editingItem.currentStock, editingItem.unit, editingItem.allowDecimal)}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label htmlFor="cms-low-threshold" className="block text-[11px] font-medium text-[#60646C] mb-1">
+                      Low Alert At
+                    </label>
+                    <input
+                      id="cms-low-threshold"
+                      type="number"
+                      min="0"
+                      step={allowDecimal ? '0.01' : '1'}
+                      value={lowStockThreshold}
+                      onChange={(e) => setLowStockThreshold(e.target.value)}
+                      className="tcn-input font-mono tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="cms-cost-price" className="block text-[11px] font-medium text-[#60646C] mb-1">
+                      Cost Price (₹)
+                    </label>
+                    <input
+                      id="cms-cost-price"
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={costPrice}
+                      onChange={(e) => setCostPrice(e.target.value)}
+                      placeholder="Optional"
+                      className="tcn-input font-mono tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="cms-supplier" className="block text-[11px] font-medium text-[#60646C] mb-1">
+                      Supplier
+                    </label>
+                    <input
+                      id="cms-supplier"
+                      type="text"
+                      value={supplierName}
+                      onChange={(e) => setSupplierName(e.target.value)}
+                      placeholder="Optional"
+                      className="tcn-input"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </form>
       </Modal>

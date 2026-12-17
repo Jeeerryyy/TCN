@@ -10,6 +10,7 @@ import { useCustomers } from '../../context/CustomerContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { formatINR } from '../../utils/formatters';
+import { SplitPaymentEditor } from '../../components/ui/SplitPaymentEditor';
 import {
   CreditCard,
   Banknote,
@@ -25,6 +26,8 @@ import {
   Check,
   ShoppingBag,
   KeyRound,
+  Wallet,
+  Clock,
 } from 'lucide-react';
 
 interface EditableItem {
@@ -72,8 +75,11 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
   const [discountReason, setDiscountReason] = useState<string>('');
   const [discountAdminPin, setDiscountAdminPin] = useState<string>('');
   const [cashReceived, setCashReceived] = useState<number | ''>('');
-  const [cashShare, setCashShare] = useState<number>(0);
-  const [upiShare, setUpiShare] = useState<number>(0);
+  const [splitShares, setSplitShares] = useState<SplitPaymentShare[]>([
+    { method: 'cash', amount: 0 },
+    { method: 'upi', amount: 0 },
+  ]);
+  const [isSettling, setIsSettling] = useState(false);
 
   const wasOpenRef = useRef(false);
   const lastOrderIdRef = useRef<string | undefined>(undefined);
@@ -166,13 +172,16 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
   useEffect(() => {
     if (paymentMethod === 'split') {
       const half = Math.round(finalTotal / 2);
-      setCashShare(half);
-      setUpiShare(finalTotal - half);
+      setSplitShares([
+        { method: 'cash', amount: half },
+        { method: 'upi', amount: Math.max(0, finalTotal - half) },
+      ]);
     }
   }, [paymentMethod, finalTotal]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSettling) return;
     if (items.length === 0) {
       warning('Please add at least one item to settle.', 'Empty Order');
       return;
@@ -183,54 +192,61 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
       return;
     }
 
-    let splitShares: SplitPaymentShare[] | undefined = undefined;
+    if (paymentMethod === 'pending' && !customerName.trim()) {
+      warning('Please enter Customer Name to save as Pending / Credit.', 'Customer Name Required');
+      return;
+    }
+
+    let validSplits: SplitPaymentShare[] | undefined = undefined;
     if (paymentMethod === 'split') {
-      const cashNum = Number(cashShare);
-      const upiNum = Number(upiShare);
-      if (cashNum < 0 || upiNum < 0) {
+      if (splitShares.length === 0 || splitShares.some((s) => !Number.isFinite(s.amount) || s.amount < 0)) {
         warning('Split payment shares cannot be negative.', 'Invalid Split');
         return;
       }
-      const totalSplit = cashNum + upiNum;
-      if (totalSplit !== finalTotal) {
+      const totalSplit = splitShares.reduce((sum, s) => sum + s.amount, 0);
+      if (Math.abs(totalSplit - finalTotal) > 0.5) {
         warning(
           `Split shares (${formatINR(totalSplit)}) must match total (${formatINR(finalTotal)})`,
           'Split Mismatch'
         );
         return;
       }
-      splitShares = [
-        { method: 'cash', amount: Number(cashShare) },
-        { method: 'upi', amount: Number(upiShare) },
-      ];
+      validSplits = splitShares.filter((s) => s.amount > 0);
     }
 
-    const settled = settleStandaloneCafeBill({
-      orderId: order?.id,
-      customerName: customerName.trim() || 'Walk-in Guest',
-      customerPhone: customerPhone.trim() || undefined,
-      items: items.map((i) => ({
-        name: i.name,
-        quantity: i.quantity,
-        price: i.price,
-        notes: i.notes,
-      })),
-      subtotal,
-      discountAmount: discountAmount || 0,
-      discountReason: discountReason.trim() || undefined,
-      paymentMethod,
-      splitShares,
-      destination,
-      cashierName: currentUser?.name || 'Café Cashier',
-    });
+    setIsSettling(true);
+    try {
+      const settled = await settleStandaloneCafeBill({
+        orderId: order?.id,
+        customerName: customerName.trim() || 'Walk-in Guest',
+        customerPhone: customerPhone.trim() || undefined,
+        items: items.map((i) => ({
+          name: i.name,
+          quantity: i.quantity,
+          price: i.price,
+          notes: i.notes,
+        })),
+        subtotal,
+        discountAmount: discountAmount || 0,
+        discountReason: discountReason.trim() || undefined,
+        paymentMethod,
+        splitShares: validSplits,
+        destination,
+        cashierName: currentUser?.name || 'Café Cashier',
+      });
 
-    if (settled) {
-      success(
-        `Invoice #${settled.invoiceNumber} for ${formatINR(settled.finalTotal)} settled.`,
-        'Bill Generated'
-      );
-      onSuccess?.();
-      onClose();
+      if (settled) {
+        success(
+          settled.status === 'pending'
+            ? `Credit bill #${settled.invoiceNumber} saved as Pending.`
+            : `Invoice #${settled.invoiceNumber} for ${formatINR(settled.finalTotal)} settled.`,
+          settled.status === 'pending' ? 'Saved to Credit Ledger' : 'Bill Generated'
+        );
+        onSuccess?.();
+        onClose();
+      }
+    } finally {
+      setIsSettling(false);
     }
   };
 
@@ -269,11 +285,11 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
               size="md"
               type="submit"
               form="settle-cafe-bill-form"
-              disabled={items.length === 0}
+              disabled={items.length === 0 || isSettling}
               className="sm:flex-[2] font-semibold"
               icon={<Check className="w-4 h-4" aria-hidden="true" />}
             >
-              Collect {formatINR(finalTotal)} & Print Invoice
+              {isSettling ? 'Finalizing...' : `Collect ${formatINR(finalTotal)} & Print Invoice`}
             </Button>
           </div>
         </div>
@@ -435,12 +451,14 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
           <label className="block text-xs font-semibold text-[#60646C] uppercase tracking-wider mb-2">
             Payment Method
           </label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {[
               { id: 'upi' as PaymentMethod, label: 'UPI / QR', icon: QrCode, color: 'text-[#096B1A]' },
               { id: 'cash' as PaymentMethod, label: 'Cash', icon: Banknote, color: 'text-[#C44200]' },
               { id: 'card' as PaymentMethod, label: 'Card / POS', icon: CreditCard, color: 'text-[#0052CC]' },
+              { id: 'wallet' as PaymentMethod, label: 'Member Wallet', icon: Wallet, color: 'text-[#3C16D5]' },
               { id: 'split' as PaymentMethod, label: 'Split Pay', icon: Split, color: 'text-[#15191E]' },
+              { id: 'pending' as PaymentMethod, label: 'Pending / Credit', icon: Clock, color: 'text-[#875200]' },
             ].map((pm) => {
               const Icon = pm.icon;
               const isSelected = paymentMethod === pm.id;
@@ -505,40 +523,20 @@ export const SettleCafeBillModal: React.FC<SettleCafeBillModalProps> = ({
 
         {/* Split Details (if Split chosen) */}
         {paymentMethod === 'split' && (
-          <div className="p-3 bg-[#F3F3F7] border border-[#B9BBC6] rounded-[6px] space-y-2 text-xs">
-            <div className="text-xs font-semibold text-[#15191E] uppercase">Split Shares Breakdown</div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="cafe-settle-cash-share" className="block text-[12px] text-[#60646C] mb-1">Cash Share (₹)</label>
-                <input
-                  id="cafe-settle-cash-share"
-                  type="number"
-                  min={0}
-                  value={cashShare}
-                  onChange={(e) => {
-                    const c = Math.min(finalTotal, Math.max(0, Number(e.target.value) || 0));
-                    setCashShare(c);
-                    setUpiShare(Math.max(0, finalTotal - c));
-                  }}
-                  className="tcn-input font-mono tabular-nums font-semibold"
-                />
-              </div>
-              <div>
-                <label htmlFor="cafe-settle-upi-share" className="block text-[12px] text-[#60646C] mb-1">UPI Share (₹)</label>
-                <input
-                  id="cafe-settle-upi-share"
-                  type="number"
-                  min={0}
-                  value={upiShare}
-                  onChange={(e) => {
-                    const u = Math.min(finalTotal, Math.max(0, Number(e.target.value) || 0));
-                    setUpiShare(u);
-                    setCashShare(Math.max(0, finalTotal - u));
-                  }}
-                  className="tcn-input font-mono tabular-nums font-semibold"
-                />
-              </div>
-            </div>
+          <SplitPaymentEditor
+            totalAmount={finalTotal}
+            shares={splitShares}
+            onChange={setSplitShares}
+            allowWallet={true}
+            allowPending={true}
+            idPrefix="cafe-settle-split"
+          />
+        )}
+
+        {paymentMethod === 'pending' && (
+          <div className="p-3 bg-[#FFF8E6] border border-[#FFA500]/40 rounded-[6px] text-xs text-[#875200] font-medium">
+            This bill will be recorded as <strong>Pending Credit</strong> under{' '}
+            <strong>{customerName.trim() || 'entered customer name'}</strong>. You can collect it later in the Billing Ledger.
           </div>
         )}
 

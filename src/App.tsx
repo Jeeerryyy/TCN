@@ -43,6 +43,9 @@ const BookingManager = lazy(() =>
 const CafePOS = lazy(() =>
   import('./features/cafe/CafePOS').then((m) => ({ default: m.CafePOS }))
 );
+const InventoryManagementView = lazy(() =>
+  import('./features/cafe/InventoryManagementView').then((m) => ({ default: m.InventoryManagementView }))
+);
 const KitchenOrdersView = lazy(() =>
   import('./features/cafe/KitchenOrdersView').then((m) => ({ default: m.KitchenOrdersView }))
 );
@@ -72,7 +75,7 @@ const SecuritySettings = lazy(() =>
 import { ShieldAlert } from 'lucide-react';
 
 const VALID_TABS = new Set<ActiveNavTab>([
-  'dashboard', 'tables', 'table-studio', 'bookings', 'cafe', 'cafe-studio',
+  'dashboard', 'tables', 'table-studio', 'bookings', 'cafe', 'inventory', 'cafe-studio',
   'kitchen', 'crm', 'billing', 'reports', 'receipt-settings', 'database', 'security',
 ]);
 
@@ -168,6 +171,11 @@ export const AppContent: React.FC = () => {
         {currentTab === 'cafe' && (
           <Suspense fallback={<CafePOSSkeleton />}>
             <CafePOS />
+          </Suspense>
+        )}
+        {currentTab === 'inventory' && (
+          <Suspense fallback={<TransactionHistorySkeleton />}>
+            <InventoryManagementView />
           </Suspense>
         )}
         {currentTab === 'cafe-studio' &&

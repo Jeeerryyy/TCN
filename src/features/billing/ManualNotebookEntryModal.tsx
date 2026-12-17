@@ -24,6 +24,7 @@ import {
   Wallet,
   Grid,
   Layers,
+  Clock,
 } from 'lucide-react';
 
 interface ManualNotebookEntryModalProps {
@@ -629,8 +630,8 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
             <DollarSign className="w-4 h-4 text-[#096B1A]" aria-hidden="true" /> Settlement &amp; Payment Mode
           </span>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {(['cash', 'upi', 'card', 'wallet'] as PaymentMethod[]).map((mode) => (
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {(['cash', 'upi', 'card', 'wallet', 'pending'] as PaymentMethod[]).map((mode) => (
               <button
                 key={mode}
                 type="button"
@@ -646,7 +647,8 @@ export const ManualNotebookEntryModal: React.FC<ManualNotebookEntryModalProps> =
                 {mode === 'upi' && <QrCode className="w-4 h-4 text-[#FF5900]" aria-hidden="true" />}
                 {mode === 'card' && <CreditCard className="w-4 h-4 text-[#006EF5]" aria-hidden="true" />}
                 {mode === 'wallet' && <Wallet className="w-4 h-4 text-[#3C16D5]" aria-hidden="true" />}
-                <span>{mode}</span>
+                {mode === 'pending' && <Clock className="w-4 h-4 text-[#FFA500]" aria-hidden="true" />}
+                <span>{mode === 'pending' ? 'Credit' : mode}</span>
               </button>
             ))}
           </div>

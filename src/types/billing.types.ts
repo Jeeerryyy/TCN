@@ -3,7 +3,7 @@
  * Integrates table game play time, cafe items, split-payments, and GST tax calculations.
  */
 
-export type PaymentMethod = 'cash' | 'upi' | 'card' | 'wallet' | 'split';
+export type PaymentMethod = 'cash' | 'upi' | 'card' | 'wallet' | 'split' | 'pending';
 
 export interface SplitPaymentShare {
   method: Exclude<PaymentMethod, 'split'>;
@@ -23,7 +23,7 @@ export interface BillLineItem {
 
 export interface BillAuditEntry {
   id: string;
-  action: 'edit_amount' | 'soft_delete' | 'discount_change' | 'full_edit';
+  action: 'edit_amount' | 'soft_delete' | 'discount_change' | 'full_edit' | 'collect_credit';
   originalAmount: number;
   newAmount: number;
   changedBy: string;
@@ -58,6 +58,7 @@ export interface Bill {
   sessionId?: string;
   tableId?: string;
   tableName?: string;
+  tableType?: 'pool' | 'snooker';
   sessionStartTime?: string;
   sessionEndTime?: string;
   
@@ -83,6 +84,8 @@ export interface Bill {
   status: 'pending' | 'settled' | 'voided';
   paymentMethod: PaymentMethod;
   splitDetails?: SplitPaymentShare[];
+  creditSettledAt?: string;
+  creditSettledMethod?: Exclude<PaymentMethod, 'split' | 'pending'>;
   
   createdAt: string;
   settledAt?: string;

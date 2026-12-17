@@ -4,10 +4,19 @@ import { getSupabaseClient } from './supabaseClient';
 import { Table, TableSession, TableBooking, TableStatus } from '../types/table.types';
 import { Customer, MembershipTier } from '../types/customer.types';
 import { Bill, BillLineItem, BillAuditEntry, SplitPaymentShare, PaymentMethod } from '../types/billing.types';
-import { CafeOrder, MenuItem, OrderItem, OrderDestination, KitchenStatus } from '../types/cafe.types';
+import {
+  CafeOrder,
+  MenuItem,
+  OrderItem,
+  OrderDestination,
+  KitchenStatus,
+  StockUnit,
+  StockMovement,
+  StockMovementType,
+} from '../types/cafe.types';
 import { INITIAL_TABLES } from '../data/initialTables';
 import { logger } from '../utils/logger';
-import { getLocalDateString } from '../utils/formatters';
+import { getLocalDateString, computeNextInvoiceNumber } from '../utils/formatters';
 
 export const HEALTHY_POLL_INTERVAL_MS = 20_000;
 export const FALLBACK_POLL_INTERVAL_MS = 4_000;
@@ -27,10 +36,115 @@ const tableListeners = new Set<Listener<Table>>();
 const sessionListeners = new Set<Listener<TableSession>>();
 const bookingListeners = new Set<Listener<TableBooking>>();
 const customerListeners = new Set<Listener<Customer>>();
+function mapRowToInventoryItem(raw: Record<string, unknown>): Partial<MenuItem> & { id: string } {
+  return {
+    id: String(raw.id),
+    name: raw.name ? String(raw.name) : undefined,
+    isAvailable: raw.is_available !== undefined ? Boolean(raw.is_available) : undefined,
+    trackStock: Boolean(raw.track_stock),
+    unit: (raw.unit as StockUnit) || 'piece',
+    allowDecimal: Boolean(raw.allow_decimal),
+    openingStock: Number(raw.opening_stock ?? 0),
+    currentStock: Number(raw.current_stock ?? 0),
+    lowStockThreshold: Number(raw.low_stock_threshold ?? 5),
+    costPrice: raw.cost_price !== null && raw.cost_price !== undefined ? Number(raw.cost_price) : 0,
+    supplierName: raw.supplier_name ? String(raw.supplier_name) : undefined,
+  };
+}
+
+function mapRowToStockMovement(r: Record<string, unknown>): StockMovement {
+  return {
+    id: String(r.id),
+    menuItemId: String(r.menu_item_id),
+    itemName: String(r.item_name || ''),
+    movementType: r.movement_type as StockMovementType,
+    qtyDelta: Number(r.qty_delta ?? 0),
+    stockBefore: Number(r.stock_before ?? 0),
+    stockAfter: Number(r.stock_after ?? 0),
+    unit: String(r.unit || 'piece'),
+    unitCost: r.unit_cost !== null && r.unit_cost !== undefined ? Number(r.unit_cost) : undefined,
+    totalCost: r.total_cost !== null && r.total_cost !== undefined ? Number(r.total_cost) : undefined,
+    supplierName: r.supplier_name ? String(r.supplier_name) : undefined,
+    referenceId: r.reference_id ? String(r.reference_id) : undefined,
+    reason: r.reason ? String(r.reason) : undefined,
+    performedBy: String(r.performed_by || 'Operator'),
+    performedRole: r.performed_role === 'admin' ? 'admin' : 'staff',
+    movementDate: String(r.movement_date || getLocalDateString()),
+    createdAt: String(r.created_at || new Date().toISOString()),
+  };
+}
+
+function buildStockAdjustRpcParams(req: StockAdjustRequest) {
+  return {
+    p_movement_id: req.movementId,
+    p_item_id: req.itemId,
+    p_delta: req.delta,
+    p_movement_type: req.movementType,
+    p_performed_by: req.performedBy,
+    p_performed_role: req.performedRole,
+    p_reason: req.reason || null,
+    p_reference_id: req.referenceId || null,
+    p_unit_cost: req.unitCost ?? null,
+    p_supplier_name: req.supplierName || null,
+    p_movement_date: req.movementDate || getLocalDateString(),
+    p_unit: req.unit || null,
+    p_low_stock_threshold: req.lowStockThreshold ?? null,
+    p_allow_decimal: req.allowDecimal ?? null,
+  };
+}
+
+function buildMenuMetaRpcParams(item: MenuItem) {
+  return {
+    p_id: item.id,
+    p_name: item.name,
+    p_category: item.category,
+    p_price: item.price,
+    p_description: item.description || null,
+    p_is_vegetarian: item.isVegetarian,
+    p_is_available: item.isAvailable,
+    p_prep_time_minutes: item.prepTimeMinutes ?? 1,
+    p_track_stock: item.trackStock ?? null,
+    p_unit: item.unit ?? null,
+    p_allow_decimal: item.allowDecimal ?? null,
+    p_low_stock_threshold: item.lowStockThreshold ?? null,
+    p_cost_price: item.costPrice ?? null,
+    p_supplier_name: item.supplierName ?? null,
+  };
+}
+
 const billListeners = new Set<Listener<Bill>>();
 const orderListeners = new Set<Listener<CafeOrder>>();
 const menuListeners = new Set<(items: MenuItem[]) => void>();
+const inventoryListeners = new Set<Listener<Partial<MenuItem> & { id: string }>>();
+const stockMovementListeners = new Set<Listener<StockMovement>>();
 const statusListeners = new Set<StatusListener>();
+
+export interface StockAdjustRequest {
+  movementId: string;
+  itemId: string;
+  delta: number;
+  movementType: StockMovementType;
+  performedBy: string;
+  performedRole: 'admin' | 'staff';
+  reason?: string;
+  referenceId?: string;
+  unitCost?: number;
+  supplierName?: string;
+  movementDate?: string;
+  unit?: StockUnit;
+  lowStockThreshold?: number;
+  allowDecimal?: boolean;
+}
+
+export interface StockAdjustResult {
+  ok: boolean;
+  skipped?: boolean;
+  newStock?: number;
+  stockBefore?: number;
+  movementId?: string;
+  queuedOffline?: boolean;
+  error?: string;
+}
 
 let currentSyncStatus: SyncStatus = 'offline';
 let realtimeChannel: ReturnType<NonNullable<ReturnType<typeof getSupabaseClient>>['channel']> | null = null;
@@ -202,6 +316,9 @@ function buildBillUpsertPayload(bill: Bill, includeUpdatedAt: boolean): Record<s
     splitDetails: bill.splitDetails || null,
     sessionStartTime: bill.sessionStartTime,
     sessionEndTime: bill.sessionEndTime,
+    tableType: bill.tableType || null,
+    creditSettledAt: bill.creditSettledAt || null,
+    creditSettledMethod: bill.creditSettledMethod || null,
     isManualEntry: bill.isManualEntry || false,
     notes: bill.notes || null,
     auditLog: bill.auditLog || [],
@@ -236,6 +353,9 @@ function buildBillUpsertPayload(bill: Bill, includeUpdatedAt: boolean): Record<s
 
   if (includeUpdatedAt && bill.updatedAt) {
     row.updated_at = bill.updatedAt;
+    if (bill.tableType) {
+      row.table_type = bill.tableType;
+    }
   }
 
   return row;
@@ -256,6 +376,8 @@ if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
       if (type === 'bill') billListeners.forEach((l) => l(data, action));
       if (type === 'order') orderListeners.forEach((l) => l(data, action));
       if (type === 'menu') menuListeners.forEach((l) => l(data));
+      if (type === 'inventory') inventoryListeners.forEach((l) => l(data, action));
+      if (type === 'stock_movement') stockMovementListeners.forEach((l) => l(data, action));
     };
   } catch (e) {
     console.warn('[TCN Realtime] Local broadcast channel not available:', e);
@@ -285,11 +407,22 @@ export type QueuedMutationPayload =
   | Bill
   | Customer
   | CafeOrder
+  | MenuItem
+  | (StockAdjustRequest & { id: string })
   | { id: string; items?: MenuItem[] };
 
 export interface QueuedMutation {
   id: string;
-  type: 'table' | 'session' | 'booking' | 'bill' | 'customer' | 'order' | 'menu';
+  type:
+    | 'table'
+    | 'session'
+    | 'booking'
+    | 'bill'
+    | 'customer'
+    | 'order'
+    | 'menu'
+    | 'menu_item_meta'
+    | 'stock_movement';
   action: 'UPSERT' | 'DELETE';
   payload: QueuedMutationPayload;
   timestamp: number;
@@ -482,6 +615,10 @@ function mapRowToBill(row: Record<string, unknown>): Bill {
   let splitDetails: SplitPaymentShare[] | undefined = undefined;
   let sessionStartTime = String(row.created_at || new Date().toISOString());
   let sessionEndTime = row.settled_at ? String(row.settled_at) : undefined;
+  let tableType: 'pool' | 'snooker' | undefined =
+    row.table_type === 'pool' || row.table_type === 'snooker' ? row.table_type : undefined;
+  let creditSettledAt: string | undefined = undefined;
+  let creditSettledMethod: Bill['creditSettledMethod'] = undefined;
   let isManualEntry = false;
   let notes: string | undefined = undefined;
   let auditLog: BillAuditEntry[] = [];
@@ -499,6 +636,9 @@ function mapRowToBill(row: Record<string, unknown>): Bill {
         if (Array.isArray(parsed.splitDetails)) splitDetails = parsed.splitDetails as SplitPaymentShare[];
         if (parsed.sessionStartTime) sessionStartTime = String(parsed.sessionStartTime);
         if (parsed.sessionEndTime) sessionEndTime = String(parsed.sessionEndTime);
+        if (parsed.tableType === 'pool' || parsed.tableType === 'snooker') tableType = parsed.tableType;
+        if (parsed.creditSettledAt) creditSettledAt = String(parsed.creditSettledAt);
+        if (parsed.creditSettledMethod) creditSettledMethod = parsed.creditSettledMethod as Bill['creditSettledMethod'];
         if (parsed.isManualEntry) isManualEntry = true;
         if (parsed.notes) notes = String(parsed.notes);
         if (Array.isArray(parsed.auditLog)) auditLog = parsed.auditLog as BillAuditEntry[];
@@ -554,6 +694,7 @@ function mapRowToBill(row: Record<string, unknown>): Bill {
     sessionId: row.session_id ? String(row.session_id) : undefined,
     tableId: row.table_id ? String(row.table_id) : undefined,
     tableName: row.table_name ? String(row.table_name) : undefined,
+    tableType,
     sessionStartTime,
     sessionEndTime,
     customerName: String(row.customer_name || 'Walk-in Guest'),
@@ -569,6 +710,8 @@ function mapRowToBill(row: Record<string, unknown>): Bill {
     status: (row.status as Bill['status']) || 'settled',
     paymentMethod: (row.payment_method as PaymentMethod) || 'cash',
     splitDetails,
+    creditSettledAt,
+    creditSettledMethod,
     createdAt: String(row.created_at || new Date().toISOString()),
     settledAt: row.settled_at ? String(row.settled_at) : new Date().toISOString(),
     updatedAt,
@@ -828,6 +971,177 @@ export const dbService = {
     } catch (e) {
       console.warn('[DB Sync] Menu sync deferred, queued offline:', e);
       enqueueOfflineMutation({ type: 'menu', action: 'UPSERT', payload: { id: '__TCN_MENU_CONFIG__', items } });
+    }
+  },
+
+  // --- INVENTORY & STOCK MOVEMENTS ---
+  async fetchInventory(): Promise<(Partial<MenuItem> & { id: string })[] | null> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+    try {
+      const { data, error } = await supabase
+        .from('menu_items')
+        .select('id, name, category, price, is_available, track_stock, unit, allow_decimal, opening_stock, current_stock, low_stock_threshold, cost_price, supplier_name')
+        .order('name', { ascending: true });
+      if (error || !data) return null;
+      return data.map(mapRowToInventoryItem);
+    } catch {
+      return null;
+    }
+  },
+
+  async fetchStockMovements(limitCount = 500): Promise<StockMovement[] | null> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+    try {
+      const { data, error } = await supabase
+        .from('stock_movements')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(limitCount);
+      if (error || !data) return null;
+      return data.map(mapRowToStockMovement);
+    } catch {
+      return null;
+    }
+  },
+
+  async upsertMenuItemMeta(item: MenuItem): Promise<void> {
+    broadcastLocally('inventory', item, 'UPDATE');
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      enqueueOfflineMutation({ type: 'menu_item_meta', action: 'UPSERT', payload: item });
+      return;
+    }
+    try {
+      const { error } = await supabase.rpc('rpc_upsert_menu_item_meta', buildMenuMetaRpcParams(item));
+      if (error) {
+        logger.warn('DB Sync', 'Menu item meta RPC error, queued offline', error.message);
+        enqueueOfflineMutation({ type: 'menu_item_meta', action: 'UPSERT', payload: item });
+      }
+    } catch (e) {
+      logger.warn('DB Sync', 'Menu item meta deferred, queued offline', e);
+      enqueueOfflineMutation({ type: 'menu_item_meta', action: 'UPSERT', payload: item });
+    }
+  },
+
+  async deleteMenuItemMeta(itemId: string): Promise<void> {
+    broadcastLocally('inventory', { id: itemId }, 'DELETE');
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      enqueueOfflineMutation({ type: 'menu_item_meta', action: 'DELETE', payload: { id: itemId } });
+      return;
+    }
+    try {
+      const { error } = await supabase.from('menu_items').delete().eq('id', itemId);
+      if (error) {
+        logger.warn('DB Sync', 'Delete menu item meta error, queued offline', error.message);
+        enqueueOfflineMutation({ type: 'menu_item_meta', action: 'DELETE', payload: { id: itemId } });
+      }
+    } catch (e) {
+      logger.warn('DB Sync', 'Delete menu item meta deferred', e);
+      enqueueOfflineMutation({ type: 'menu_item_meta', action: 'DELETE', payload: { id: itemId } });
+    }
+  },
+
+  async adjustStockAtomic(req: StockAdjustRequest): Promise<StockAdjustResult> {
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      enqueueOfflineMutation({
+        type: 'stock_movement',
+        action: 'UPSERT',
+        payload: { ...req, id: req.movementId },
+      });
+      return { ok: true, queuedOffline: true, movementId: req.movementId };
+    }
+    try {
+      const { data, error } = await supabase.rpc('rpc_adjust_stock_atomic', buildStockAdjustRpcParams(req));
+
+      if (error) {
+        logger.warn('DB Sync', 'Stock RPC error, queued offline', error.message);
+        enqueueOfflineMutation({
+          type: 'stock_movement',
+          action: 'UPSERT',
+          payload: { ...req, id: req.movementId },
+        });
+        return { ok: true, queuedOffline: true, movementId: req.movementId };
+      }
+
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) {
+        return { ok: false, error: 'Empty stock RPC response' };
+      }
+      if (!row.ok) {
+        return { ok: false, error: String(row.message || 'Stock validation failed') };
+      }
+      if (!row.skipped) {
+        broadcastLocally(
+          'inventory',
+          {
+            id: req.itemId,
+            currentStock: Number(row.new_stock),
+            trackStock: true,
+            isAvailable: Number(row.new_stock) > 0,
+          },
+          'UPDATE'
+        );
+      }
+      return {
+        ok: true,
+        skipped: Boolean(row.skipped),
+        newStock: row.new_stock !== null && row.new_stock !== undefined ? Number(row.new_stock) : undefined,
+        stockBefore: row.stock_before !== null && row.stock_before !== undefined ? Number(row.stock_before) : undefined,
+        movementId: row.movement_id ? String(row.movement_id) : req.movementId,
+      };
+    } catch (e) {
+      logger.warn('DB Sync', 'Stock RPC exception, queued offline', e);
+      enqueueOfflineMutation({
+        type: 'stock_movement',
+        action: 'UPSERT',
+        payload: { ...req, id: req.movementId },
+      });
+      return { ok: true, queuedOffline: true, movementId: req.movementId };
+    }
+  },
+
+  async getNextInvoiceNumber(year: number, existingBills: Bill[]): Promise<string> {
+    const fallback = computeNextInvoiceNumber(existingBills, year);
+    const supabase = getSupabaseClient();
+    if (!supabase) return fallback;
+    try {
+      const { data, error } = await supabase.rpc('rpc_next_invoice_number');
+      if (!error && typeof data === 'string' && data.trim()) {
+        return data.trim();
+      }
+    } catch {
+      // Offline / mock fallback
+    }
+    return fallback;
+  },
+
+  async deductWalletSafe(
+    customerId: string,
+    amount: number,
+    billId: string
+  ): Promise<{ ok: boolean; newBalance?: number; error?: string } | null> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+    try {
+      const { data, error } = await supabase.rpc('rpc_deduct_wallet_safe', {
+        p_customer_id: customerId,
+        p_amount: amount,
+        p_bill_id: billId,
+      });
+      if (error) return null;
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) return null;
+      return {
+        ok: Boolean(row.ok),
+        newBalance: row.new_balance !== null && row.new_balance !== undefined ? Number(row.new_balance) : undefined,
+        error: row.message ? String(row.message) : undefined,
+      };
+    } catch {
+      return null;
     }
   },
 
@@ -1305,6 +1619,26 @@ export const dbService = {
             orderListeners.forEach((l) => l(order, action));
           }
         )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'menu_items' },
+          (payload) => {
+            const action = payload.eventType as SyncAction;
+            const raw = (action === 'DELETE' ? payload.old : payload.new) as Record<string, unknown> | undefined;
+            if (!raw || !raw['id']) return;
+            inventoryListeners.forEach((l) => l(mapRowToInventoryItem(raw), action));
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'stock_movements' },
+          (payload) => {
+            const action = payload.eventType as SyncAction;
+            const r = (action === 'DELETE' ? payload.old : payload.new) as Record<string, unknown> | undefined;
+            if (!r || !r['id']) return;
+            stockMovementListeners.forEach((l) => l(mapRowToStockMovement(r), action));
+          }
+        )
         .subscribe((status) => {
           if (status === 'SUBSCRIBED') {
             notifyStatus('connected', 'Live cloud connected');
@@ -1359,6 +1693,16 @@ export const dbService = {
   onMenuChange(cb: (menu: MenuItem[]) => void): () => void {
     menuListeners.add(cb);
     return () => menuListeners.delete(cb);
+  },
+
+  onInventoryChange(cb: Listener<Partial<MenuItem> & { id: string }>): () => void {
+    inventoryListeners.add(cb);
+    return () => inventoryListeners.delete(cb);
+  },
+
+  onStockMovementChange(cb: Listener<StockMovement>): () => void {
+    stockMovementListeners.add(cb);
+    return () => stockMovementListeners.delete(cb);
   },
 
   onStatusChange(cb: StatusListener): () => void {
@@ -1492,6 +1836,23 @@ export const dbService = {
               .from('customers')
               .upsert(buildCustomerUpsertPayload(item.payload as Customer));
             if (error) throw error;
+          }
+        } else if (item.type === 'menu_item_meta') {
+          if (item.action === 'DELETE') {
+            const { error } = await supabase.from('menu_items').delete().eq('id', item.payload.id);
+            if (error) throw error;
+          } else {
+            const m = item.payload as MenuItem;
+            const { error } = await supabase.rpc('rpc_upsert_menu_item_meta', buildMenuMetaRpcParams(m));
+            if (error) throw error;
+          }
+        } else if (item.type === 'stock_movement') {
+          const req = item.payload as StockAdjustRequest & { id: string };
+          const { data, error } = await supabase.rpc('rpc_adjust_stock_atomic', buildStockAdjustRpcParams(req));
+          if (error) throw error;
+          const row = Array.isArray(data) ? data[0] : data;
+          if (row && row.ok === false && row.message?.includes('not found')) {
+            throw new Error(row.message);
           }
         }
         syncedCount++;

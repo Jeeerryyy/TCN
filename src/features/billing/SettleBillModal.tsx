@@ -11,6 +11,8 @@ import { useTables } from '../../context/TableContext';
 import { useCafe } from '../../context/CafeContext';
 import { formatINR, formatTimeOnly } from '../../utils/formatters';
 import { getReceiptConfig } from '../../utils/receiptStorage';
+import { formatStockQuantity, isItemOutOfStock } from '../../utils/tableType';
+import { SplitPaymentEditor } from '../../components/ui/SplitPaymentEditor';
 import {
   CreditCard,
   Banknote,
@@ -99,8 +101,10 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
   const [customItemPrice, setCustomItemPrice] = useState<number | ''>('');
 
   // Split payment state
-  const [cashShare, setCashShare] = useState<number>(0);
-  const [upiShare, setUpiShare] = useState<number>(0);
+  const [splitShares, setSplitShares] = useState<SplitPaymentShare[]>([
+    { method: 'cash', amount: 0 },
+    { method: 'upi', amount: 0 },
+  ]);
 
   const session = table ? activeSessionsMap[table.id] : null;
   const folio = table ? getPendingFolioForTable(table.id) : null;
@@ -179,6 +183,25 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
     const menuItem = menu.find((m) => m.id === selectedMenuItemId);
     if (!menuItem) return;
 
+    const alreadyInList = itemsList
+      .filter((i) => i.name.toLowerCase() === menuItem.name.toLowerCase())
+      .reduce((sum, i) => sum + i.quantity, 0);
+    const qtyToAdd = addQuantity || 1;
+    const netAddedAboveFolio =
+      alreadyInList +
+      qtyToAdd -
+      folio.cafeItems
+        .filter((i) => i.name.toLowerCase() === menuItem.name.toLowerCase())
+        .reduce((sum, i) => sum + i.quantity, 0);
+
+    if (
+      isItemOutOfStock(menuItem) ||
+      (menuItem.trackStock && netAddedAboveFolio > (menuItem.currentStock ?? 0))
+    ) {
+      warning(`Only ${menuItem.currentStock ?? 0} ${menuItem.unit || 'pcs'} of ${menuItem.name} available in stock.`, 'Out of Stock');
+      return;
+    }
+
     setItemsList((prev) => {
       const existingIdx = prev.findIndex((i) => i.name.toLowerCase() === menuItem.name.toLowerCase());
       if (existingIdx > -1) {
@@ -236,42 +259,45 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
   };
 
   // Final bill settlement submission
-  const handleFinalDone = (e: React.FormEvent) => {
+  const handleFinalDone = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSettlingRef.current) return;
 
-    let splitShares: SplitPaymentShare[] | undefined;
     if (!isAdmin && customDiscount > 0 && discountAdminPin.trim() !== pins.admin) {
       warning('Administrator PIN is required to authorize a custom discount.', 'Admin PIN Required');
       return;
     }
 
+    if (paymentMethod === 'pending' && !session.customerId && !guestName.trim()) {
+      warning('Please enter Guest Name before marking invoice as Pending / Credit.', 'Customer Required');
+      return;
+    }
+
+    let validSplitShares: SplitPaymentShare[] | undefined;
     if (paymentMethod === 'split') {
-      if (cashShare < 0 || upiShare < 0) {
+      if (splitShares.length === 0 || splitShares.some((s) => !Number.isFinite(s.amount) || s.amount < 0)) {
         warning('Split payment shares cannot be negative.', 'Invalid Split');
         return;
       }
-      if (cashShare + upiShare !== finalTotal) {
+      const sum = splitShares.reduce((acc, s) => acc + s.amount, 0);
+      if (Math.abs(sum - finalTotal) > 0.5) {
         warning(
-          `Split amounts must equal the final total of ${formatINR(finalTotal)}. Currently: ${formatINR(cashShare + upiShare)}`,
+          `Split amounts must equal the final total of ${formatINR(finalTotal)}. Currently: ${formatINR(sum)}`,
           'Split Total Mismatch'
         );
         return;
       }
-      splitShares = [
-        { method: 'cash', amount: cashShare },
-        { method: 'upi', amount: upiShare },
-      ];
+      validSplitShares = splitShares.filter((s) => s.amount > 0);
     }
 
     isSettlingRef.current = true;
     setIsSettling(true);
     try {
       const receiptConfig = getReceiptConfig();
-      const bill = settleTableBill({
+      const bill = await settleTableBill({
         tableId: table.id,
         paymentMethod,
-        splitShares,
+        splitShares: validSplitShares,
         customDiscountAmount: customDiscount || undefined,
         discountReason: discountReason || undefined,
         cashierName: receiptConfig.defaultCashierName || 'Duty Cashier',
@@ -301,8 +327,10 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
       if (bill) {
         settledOrDeletedRef.current = true;
         success(
-          `Final bill generated for ${table.name}. Invoice #${bill.invoiceNumber}`,
-          'Bill Finalized'
+          bill.status === 'pending'
+            ? `Credit invoice #${bill.invoiceNumber} saved as Pending.`
+            : `Final bill generated for ${table.name}. Invoice #${bill.invoiceNumber}`,
+          bill.status === 'pending' ? 'Saved to Credit Ledger' : 'Bill Finalized'
         );
         onClose();
       }
@@ -318,6 +346,7 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
     { id: 'card', label: 'Card POS Terminal', icon: <CreditCard className="w-4 h-4 text-[#006EF5]" /> },
     { id: 'wallet', label: 'Member Wallet', icon: <Wallet className="w-4 h-4 text-[#3C16D5]" /> },
     { id: 'split', label: 'Split Payment', icon: <Split className="w-4 h-4 text-[#15191E]" /> },
+    { id: 'pending', label: 'Pending / Credit', icon: <Clock className="w-4 h-4 text-[#875200]" /> },
   ];
 
   const handleDismiss = () => {
@@ -572,10 +601,11 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
                   >
                     <option value="">-- Choose item from café menu --</option>
                     {menu
-                      .filter((m) => m.isAvailable)
+                      .filter((m) => m.isAvailable && !isItemOutOfStock(m))
                       .map((m) => (
                         <option key={m.id} value={m.id}>
                           {m.name} ({m.category}) — {formatINR(m.price)}
+                          {m.trackStock ? ` · ${formatStockQuantity(m.currentStock, m.unit, m.allowDecimal)} left` : ''}
                         </option>
                       ))}
                   </select>
@@ -769,7 +799,16 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setPaymentMethod(opt.id)}
+                onClick={() => {
+                  setPaymentMethod(opt.id);
+                  if (opt.id === 'split') {
+                    const half = Math.round(finalTotal / 2);
+                    setSplitShares([
+                      { method: 'cash', amount: half },
+                      { method: 'upi', amount: Math.max(0, finalTotal - half) },
+                    ]);
+                  }
+                }}
                 aria-pressed={paymentMethod === opt.id}
                 className={`p-3 rounded-[8px] text-left flex items-center gap-2 transition-colors duration-150 min-h-[44px] active:scale-[0.98] ${
                   paymentMethod === opt.id
@@ -786,48 +825,21 @@ export const SettleBillModal: React.FC<SettleBillModalProps> = ({
 
         {/* Split Payment Share Inputs */}
         {paymentMethod === 'split' && (
-          <div className="bg-[#F3F3F7] border border-[#B9BBC6] rounded-[8px] p-3 space-y-2">
-            <div className="text-xs font-semibold text-[#15191E]">Enter Split Breakdown</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label htmlFor="settle-bill-cash-share" className="block text-[12px] text-[#60646C] mb-1 font-medium">Cash Share (₹)</label>
-                <input
-                  id="settle-bill-cash-share"
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  value={cashShare || ''}
-                  onChange={(e) => {
-                    const raw = Number(e.target.value);
-                    setCashShare(Number.isFinite(raw) ? Math.max(0, raw) : 0);
-                  }}
-                  placeholder="Enter cash share"
-                  className="tcn-input font-mono tabular-nums"
-                />
-              </div>
-              <div>
-                <label htmlFor="settle-bill-upi-share" className="block text-[12px] text-[#60646C] mb-1 font-medium">UPI Share (₹)</label>
-                <input
-                  id="settle-bill-upi-share"
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  value={upiShare || ''}
-                  onChange={(e) => {
-                    const raw = Number(e.target.value);
-                    setUpiShare(Number.isFinite(raw) ? Math.max(0, raw) : 0);
-                  }}
-                  placeholder="Enter UPI share"
-                  className="tcn-input font-mono tabular-nums"
-                />
-              </div>
-            </div>
-            <div className="text-[12px] text-[#60646C] flex justify-between pt-1 font-medium">
-              <span>Remaining to allocate:</span>
-              <span className="font-mono tabular-nums font-bold text-[#15191E]">
-                {formatINR(finalTotal - (cashShare + upiShare))}
-              </span>
-            </div>
+          <SplitPaymentEditor
+            totalAmount={finalTotal}
+            shares={splitShares}
+            onChange={setSplitShares}
+            allowWallet={Boolean(session.customerId)}
+            allowPending={true}
+            idPrefix="settle-bill-split"
+          />
+        )}
+
+        {/* Pending / Credit Banner */}
+        {paymentMethod === 'pending' && (
+          <div className="p-3 bg-[#FFF8E6] border border-[#FFA500]/40 rounded-[8px] text-xs text-[#875200] font-medium">
+            Invoice will be recorded as <strong>Pending Credit / Unpaid Receivable</strong> under{' '}
+            <strong>{guestName.trim() || 'entered guest name'}</strong>. Collect payment anytime from the Billing Ledger.
           </div>
         )}
 
