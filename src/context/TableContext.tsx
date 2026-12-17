@@ -1,6 +1,7 @@
 /* Apple UI Design System – Verified: 8pt Grid, SF Pro Typography, Material-Depth, Natural Spring Motion */
 
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { createHmrContext } from '../utils/hmrContext';
 import { Table, TableSession, TableStatus, TableBooking } from '../types/table.types';
 import { INITIAL_TABLES, INITIAL_SESSIONS, INITIAL_BOOKINGS } from '../data/initialTables';
 import { loadFromStorage, saveToStorage, clearBookingsStorage } from '../utils/storage';
@@ -48,7 +49,7 @@ interface TableContextType {
   isSyncing: boolean;
 }
 
-const TableContext = createContext<TableContextType | undefined>(undefined);
+const TableContext = createHmrContext<TableContextType>('TableContext');
 
 export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { currentUser, isAdmin, pins } = useAuth();

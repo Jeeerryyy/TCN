@@ -1,6 +1,7 @@
 /* Apple UI Design System – Verified: 8pt Grid, SF Pro Typography, Material-Depth, Natural Spring Motion */
 
-import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
+import React, { useContext, useState, useMemo, useEffect } from 'react';
+import { createHmrContext } from '../utils/hmrContext';
 import { StaffUser, UserRole, AuthContextType, TerminalPins } from '../types/auth.types';
 import { loadFromStorage, saveToStorage } from '../utils/storage';
 
@@ -9,7 +10,7 @@ export const DEFAULT_TERMINAL_PINS: TerminalPins = {
   staff: '1234',
 };
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createHmrContext<AuthContextType>('AuthContext');
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [pins, setPins] = useState<TerminalPins>(() =>

@@ -1,6 +1,7 @@
 /* Brex Design System – High Contrast Toast Notification Engine */
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { useContext, useState, useCallback } from 'react';
+import { createHmrContext } from '../utils/hmrContext';
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
@@ -23,7 +24,7 @@ interface ToastContextType {
   info: (message: string, title?: string) => string;
 }
 
-const ToastContext = createContext<ToastContextType | undefined>(undefined);
+const ToastContext = createHmrContext<ToastContextType>('ToastContext');
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<ToastItem[]>([]);

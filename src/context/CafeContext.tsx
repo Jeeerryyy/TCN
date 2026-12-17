@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { createHmrContext } from '../utils/hmrContext';
 import {
   MenuItem,
   CafeOrder,
@@ -106,7 +107,7 @@ interface CafeContextType {
   isSyncing: boolean;
 }
 
-const CafeContext = createContext<CafeContextType | undefined>(undefined);
+const CafeContext = createHmrContext<CafeContextType>('CafeContext');
 
 function mergeInventoryPatchesOntoMenu(
   baseMenu: MenuItem[],

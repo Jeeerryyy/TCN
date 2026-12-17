@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
+import { createHmrContext } from '../utils/hmrContext';
 import { Bill, BillLineItem, BillAuditEntry, PaymentMethod, SplitPaymentShare, UpdateBillInput } from '../types/billing.types';
 import { INITIAL_BILLS } from '../data/mockBills';
 import { loadFromStorage, saveToStorage, clearBillsStorage } from '../utils/storage';
@@ -123,7 +124,7 @@ interface BillingContextType {
   isSyncing: boolean;
 }
 
-const BillingContext = createContext<BillingContextType | undefined>(undefined);
+const BillingContext = createHmrContext<BillingContextType>('BillingContext');
 
 export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { tables, activeSessionsMap, endSession, bookings } = useTables();
