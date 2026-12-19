@@ -30,6 +30,7 @@ export interface WalletTransaction {
   timestamp: string;
   balanceAfter: number;
   referenceBillId?: string;
+  performedBy?: string;
 }
 
 export interface TierBenefit {

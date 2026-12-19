@@ -2,7 +2,8 @@
 
 import { getSupabaseClient } from './supabaseClient';
 import { Table, TableSession, TableBooking, TableStatus } from '../types/table.types';
-import { Customer, MembershipTier } from '../types/customer.types';
+import { Customer, MembershipTier, WalletTransaction } from '../types/customer.types';
+import { StoredIroningRecord } from '../utils/storage';
 import { Bill, BillLineItem, BillAuditEntry, SplitPaymentShare, PaymentMethod } from '../types/billing.types';
 import {
   CafeOrder,
@@ -36,6 +37,35 @@ const tableListeners = new Set<Listener<Table>>();
 const sessionListeners = new Set<Listener<TableSession>>();
 const bookingListeners = new Set<Listener<TableBooking>>();
 const customerListeners = new Set<Listener<Customer>>();
+const walletTransactionListeners = new Set<Listener<WalletTransaction>>();
+const ironingLogListeners = new Set<Listener<StoredIroningRecord & { id: string }>>();
+const appSettingListeners = new Set<(key: string, value: unknown) => void>();
+
+function mapRowToWalletTransaction(r: Record<string, unknown>): WalletTransaction {
+  return {
+    id: String(r.id),
+    customerId: String(r.customer_id || ''),
+    type: r.type === 'debit' ? 'debit' : 'credit',
+    amount: Number(r.amount ?? 0),
+    description: String(r.description || ''),
+    timestamp: String(r.timestamp || r.created_at || new Date().toISOString()),
+    balanceAfter: Number(r.balance_after ?? 0),
+    referenceBillId: r.reference_bill_id ? String(r.reference_bill_id) : undefined,
+    performedBy: r.performed_by ? String(r.performed_by) : undefined,
+  };
+}
+
+function mapRowToIroningLog(r: Record<string, unknown>): StoredIroningRecord & { id: string } {
+  return {
+    id: String(r.id || `${r.date || ''}_${r.table_id || ''}`),
+    tableId: String(r.table_id || ''),
+    tableName: String(r.table_name || ''),
+    date: String(r.date || getLocalDateString()),
+    ironedAt: String(r.ironed_at || r.created_at || new Date().toISOString()),
+    ironedBy: String(r.ironed_by || 'Administrator'),
+    notes: r.notes ? String(r.notes) : undefined,
+  };
+}
 function mapRowToInventoryItem(raw: Record<string, unknown>): Partial<MenuItem> & { id: string } {
   return {
     id: String(raw.id),
@@ -351,8 +381,10 @@ function buildBillUpsertPayload(bill: Bill, includeUpdatedAt: boolean): Record<s
     settled_by: bill.settledByStaff,
   };
 
-  if (includeUpdatedAt && bill.updatedAt) {
-    row.updated_at = bill.updatedAt;
+  if (includeUpdatedAt) {
+    if (bill.updatedAt) {
+      row.updated_at = bill.updatedAt;
+    }
     if (bill.tableType) {
       row.table_type = bill.tableType;
     }
@@ -378,6 +410,12 @@ if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
       if (type === 'menu') menuListeners.forEach((l) => l(data));
       if (type === 'inventory') inventoryListeners.forEach((l) => l(data, action));
       if (type === 'stock_movement') stockMovementListeners.forEach((l) => l(data, action));
+      if (type === 'wallet_txn') walletTransactionListeners.forEach((l) => l(data, action));
+      if (type === 'ironing_log') ironingLogListeners.forEach((l) => l(data, action));
+      if (type === 'app_setting') {
+        const setting = data as { key?: string; value?: unknown };
+        if (setting.key) appSettingListeners.forEach((l) => l(setting.key!, setting.value));
+      }
     };
   } catch (e) {
     console.warn('[TCN Realtime] Local broadcast channel not available:', e);
@@ -400,6 +438,27 @@ function notifyStatus(status: SyncStatus, message?: string) {
 }
 
 // --- ENTERPRISE OFFLINE MUTATIONS QUEUE ---
+export interface WalletRpcMutationPayload {
+  id: string;
+  customerId: string;
+  amount: number;
+  billId?: string;
+  description?: string;
+  performedBy?: string;
+}
+
+export interface SessionStartAtomicPayload {
+  id: string;
+  session: TableSession;
+  table: Table;
+}
+
+export interface AppSettingPayload {
+  id: string;
+  key: string;
+  value: unknown;
+}
+
 export type QueuedMutationPayload =
   | Table
   | TableSession
@@ -409,6 +468,10 @@ export type QueuedMutationPayload =
   | CafeOrder
   | MenuItem
   | (StockAdjustRequest & { id: string })
+  | WalletRpcMutationPayload
+  | SessionStartAtomicPayload
+  | AppSettingPayload
+  | (StoredIroningRecord & { id: string })
   | { id: string; items?: MenuItem[] };
 
 export interface QueuedMutation {
@@ -416,13 +479,18 @@ export interface QueuedMutation {
   type:
     | 'table'
     | 'session'
+    | 'session_start'
     | 'booking'
     | 'bill'
     | 'customer'
+    | 'wallet_topup'
+    | 'wallet_deduct'
     | 'order'
     | 'menu'
     | 'menu_item_meta'
-    | 'stock_movement';
+    | 'stock_movement'
+    | 'app_setting'
+    | 'ironing_log';
   action: 'UPSERT' | 'DELETE';
   payload: QueuedMutationPayload;
   timestamp: number;
@@ -837,7 +905,7 @@ export const dbService = {
     }
   },
 
-  async fetchSessions(limitCount = 500): Promise<TableSession[] | null> {
+  async fetchSessions(limitCount = 1000): Promise<TableSession[] | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
@@ -854,7 +922,7 @@ export const dbService = {
     }
   },
 
-  async fetchBookings(limitCount = 500): Promise<TableBooking[] | null> {
+  async fetchBookings(limitCount = 1000): Promise<TableBooking[] | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
@@ -888,7 +956,7 @@ export const dbService = {
     }
   },
 
-  async fetchBills(limitCount = 500): Promise<Bill[] | null> {
+  async fetchBills(limitCount = 1000): Promise<Bill[] | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
@@ -905,7 +973,46 @@ export const dbService = {
     }
   },
 
-  async fetchOrders(limitCount = 500): Promise<CafeOrder[] | null> {
+  async fetchBillsPage(
+    offset = 0,
+    limitCount = 1000
+  ): Promise<{ bills: Bill[]; totalCount: number | null } | null> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+    try {
+      const { data, error, count } = await supabase
+        .from('bills')
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limitCount - 1);
+
+      if (error) return null;
+      return {
+        bills: (data || []).map(mapRowToBill),
+        totalCount: typeof count === 'number' ? count : null,
+      };
+    } catch {
+      return null;
+    }
+  },
+
+  async fetchBillById(billId: string): Promise<Bill | null> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+    try {
+      const { data, error } = await supabase
+        .from('bills')
+        .select('*')
+        .eq('id', billId)
+        .maybeSingle();
+      if (error || !data) return null;
+      return mapRowToBill(data as Record<string, unknown>);
+    } catch {
+      return null;
+    }
+  },
+
+  async fetchOrders(limitCount = 1000): Promise<CafeOrder[] | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
@@ -920,6 +1027,148 @@ export const dbService = {
       return (data || []).map(mapRowToOrder);
     } catch {
       return null;
+    }
+  },
+
+  async fetchOrderById(orderId: string): Promise<CafeOrder | null> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+    try {
+      const { data, error } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('id', orderId)
+        .maybeSingle();
+      if (error || !data) return null;
+      return mapRowToOrder(data as Record<string, unknown>);
+    } catch {
+      return null;
+    }
+  },
+
+  async fetchWalletTransactions(limitCount = 1000): Promise<WalletTransaction[] | null> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+    try {
+      const { data, error } = await supabase
+        .from('wallet_transactions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(limitCount);
+      if (error || !data) return null;
+      return data.map((r) => mapRowToWalletTransaction(r as Record<string, unknown>));
+    } catch {
+      return null;
+    }
+  },
+
+  async fetchIroningLogs(limitCount = 500): Promise<(StoredIroningRecord & { id: string })[] | null> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+    try {
+      const { data, error } = await supabase
+        .from('table_ironing_logs')
+        .select('*')
+        .order('date', { ascending: false })
+        .limit(limitCount);
+      if (error || !data) return null;
+      return data.map((r) => mapRowToIroningLog(r as Record<string, unknown>));
+    } catch {
+      return null;
+    }
+  },
+
+  async syncIroningLogRemote(record: StoredIroningRecord): Promise<void> {
+    const id = `${record.date}_${record.tableId}`;
+    const full = { ...record, id };
+    broadcastLocally('ironing_log', full, 'UPSERT' as SyncAction);
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      enqueueOfflineMutation({ type: 'ironing_log', action: 'UPSERT', payload: full });
+      return;
+    }
+    try {
+      const { error } = await supabase.from('table_ironing_logs').upsert({
+        id,
+        table_id: record.tableId,
+        table_name: record.tableName,
+        date: record.date,
+        ironed_at: record.ironedAt,
+        ironed_by: record.ironedBy,
+        notes: record.notes || null,
+      });
+      if (error) {
+        enqueueOfflineMutation({ type: 'ironing_log', action: 'UPSERT', payload: full });
+      }
+    } catch {
+      enqueueOfflineMutation({ type: 'ironing_log', action: 'UPSERT', payload: full });
+    }
+  },
+
+  async deleteIroningLogRemote(date: string, tableId: string): Promise<void> {
+    const id = `${date}_${tableId}`;
+    broadcastLocally('ironing_log', { id, date, tableId }, 'DELETE');
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      enqueueOfflineMutation({
+        type: 'ironing_log',
+        action: 'DELETE',
+        payload: { id, date, tableId, tableName: '', ironedAt: '', ironedBy: '' },
+      });
+      return;
+    }
+    try {
+      const { error } = await supabase.from('table_ironing_logs').delete().eq('id', id);
+      if (error) {
+        enqueueOfflineMutation({
+          type: 'ironing_log',
+          action: 'DELETE',
+          payload: { id, date, tableId, tableName: '', ironedAt: '', ironedBy: '' },
+        });
+      }
+    } catch {
+      enqueueOfflineMutation({
+        type: 'ironing_log',
+        action: 'DELETE',
+        payload: { id, date, tableId, tableName: '', ironedAt: '', ironedBy: '' },
+      });
+    }
+  },
+
+  async fetchAppSetting<T>(key: string): Promise<T | null> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+    try {
+      const { data, error } = await supabase
+        .from('app_settings')
+        .select('value')
+        .eq('key', key)
+        .maybeSingle();
+      if (error || !data || data.value === undefined || data.value === null) return null;
+      return data.value as T;
+    } catch {
+      return null;
+    }
+  },
+
+  async syncAppSetting<T>(key: string, value: T): Promise<void> {
+    broadcastLocally('app_setting', { key, value }, 'UPDATE');
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      enqueueOfflineMutation({ type: 'app_setting', action: 'UPSERT', payload: { id: key, key, value } });
+      return;
+    }
+    try {
+      const { error } = await supabase.from('app_settings').upsert({
+        key,
+        value,
+        updated_at: new Date().toISOString(),
+      });
+      if (error) {
+        enqueueOfflineMutation({ type: 'app_setting', action: 'UPSERT', payload: { id: key, key, value } });
+      }
+    } catch {
+      enqueueOfflineMutation({ type: 'app_setting', action: 'UPSERT', payload: { id: key, key, value } });
     }
   },
 
@@ -990,7 +1239,7 @@ export const dbService = {
     }
   },
 
-  async fetchStockMovements(limitCount = 500): Promise<StockMovement[] | null> {
+  async fetchStockMovements(limitCount = 1000): Promise<StockMovement[] | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
     try {
@@ -1122,7 +1371,10 @@ export const dbService = {
   async deductWalletSafe(
     customerId: string,
     amount: number,
-    billId: string
+    billId: string,
+    txnId?: string,
+    description?: string,
+    performedBy?: string
   ): Promise<{ ok: boolean; newBalance?: number; error?: string } | null> {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
@@ -1131,6 +1383,9 @@ export const dbService = {
         p_customer_id: customerId,
         p_amount: amount,
         p_bill_id: billId,
+        ...(txnId ? { p_txn_id: txnId } : {}),
+        ...(description ? { p_description: description } : {}),
+        ...(performedBy ? { p_performed_by: performedBy } : {}),
       });
       if (error) return null;
       const row = Array.isArray(data) ? data[0] : data;
@@ -1142,6 +1397,127 @@ export const dbService = {
       };
     } catch {
       return null;
+    }
+  },
+
+  async topUpWalletSafe(
+    customerId: string,
+    amount: number,
+    txnId: string,
+    description?: string,
+    performedBy?: string
+  ): Promise<{ ok: boolean; newBalance?: number; queuedOffline?: boolean; error?: string }> {
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      enqueueOfflineMutation({
+        type: 'wallet_topup',
+        action: 'UPSERT',
+        payload: { id: txnId, customerId, amount, description, performedBy },
+      });
+      return { ok: true, queuedOffline: true };
+    }
+    try {
+      const { data, error } = await supabase.rpc('rpc_topup_wallet_safe', {
+        p_customer_id: customerId,
+        p_amount: amount,
+        p_txn_id: txnId,
+        p_description: description || 'Prepaid Wallet Recharge',
+        p_performed_by: performedBy || 'Operator',
+      });
+      if (error) {
+        enqueueOfflineMutation({
+          type: 'wallet_topup',
+          action: 'UPSERT',
+          payload: { id: txnId, customerId, amount, description, performedBy },
+        });
+        return { ok: true, queuedOffline: true };
+      }
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row) {
+        enqueueOfflineMutation({
+          type: 'wallet_topup',
+          action: 'UPSERT',
+          payload: { id: txnId, customerId, amount, description, performedBy },
+        });
+        return { ok: true, queuedOffline: true };
+      }
+      if (!row.ok) {
+        return { ok: false, error: row.message ? String(row.message) : 'Top-up failed' };
+      }
+      return {
+        ok: true,
+        newBalance: row.new_balance !== null && row.new_balance !== undefined ? Number(row.new_balance) : undefined,
+      };
+    } catch {
+      enqueueOfflineMutation({
+        type: 'wallet_topup',
+        action: 'UPSERT',
+        payload: { id: txnId, customerId, amount, description, performedBy },
+      });
+      return { ok: true, queuedOffline: true };
+    }
+  },
+
+  enqueueOfflineWalletDeduct(payload: WalletRpcMutationPayload): void {
+    enqueueOfflineMutation({
+      type: 'wallet_deduct',
+      action: 'UPSERT',
+      payload,
+    });
+  },
+
+  async startTableSessionAtomic(
+    session: TableSession,
+    table: Table
+  ): Promise<{ ok: boolean; conflict?: boolean; error?: string }> {
+    broadcastLocally('session', session, 'UPDATE');
+    broadcastLocally('table', table, 'UPDATE');
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      enqueueOfflineMutation({
+        type: 'session_start',
+        action: 'UPSERT',
+        payload: { id: session.id, session, table },
+      });
+      return { ok: true };
+    }
+    try {
+      const payload = buildSessionUpsertPayload(session);
+      const { data, error } = await supabase.rpc('rpc_start_table_session_safe', {
+        p_session_id: session.id,
+        p_table_id: session.tableId,
+        p_table_name: session.tableName,
+        p_table_type: session.tableType,
+        p_rate_per_hour: session.ratePerHour,
+        p_start_time: session.startTime,
+        p_customer_name: session.primaryCustomerName || 'Walk-in Guest',
+        p_customer_phone: session.primaryCustomerPhone || null,
+        p_customer_id: session.customerId || null,
+        p_players_count: session.playersCount || 2,
+        p_notes: String(payload.notes || ''),
+      });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row && row.ok === false) {
+        return {
+          ok: false,
+          conflict: true,
+          error: row.message ? String(row.message) : 'Table is already occupied on another device.',
+        };
+      }
+      if (error || !row) {
+        // Fallback for offline/mock environments without rpc_start_table_session_safe
+        await this.syncSession(session);
+        await this.syncTable(table);
+        return { ok: true };
+      }
+      return { ok: true };
+    } catch {
+      enqueueOfflineMutation({
+        type: 'session_start',
+        action: 'UPSERT',
+        payload: { id: session.id, session, table },
+      });
+      return { ok: true };
     }
   },
 
@@ -1333,11 +1709,11 @@ export const dbService = {
         .from('bills')
         .upsert(buildBillUpsertPayload(bill, includeUpdatedAtCol));
 
-      // Fallback cleanly if live PostgREST schema does not yet expose `updated_at`
+      // Fallback cleanly if live PostgREST schema does not yet expose `updated_at` or `table_type`
       if (
         error &&
         includeUpdatedAtCol &&
-        (error.message?.includes('updated_at') || error.code === 'PGRST204')
+        (error.message?.includes('updated_at') || error.message?.includes('table_type') || error.code === 'PGRST204')
       ) {
         billsTableSupportsUpdatedAt = false;
         billsProbeCheckedAt = Date.now();
@@ -1639,6 +2015,37 @@ export const dbService = {
             stockMovementListeners.forEach((l) => l(mapRowToStockMovement(r), action));
           }
         )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'wallet_transactions' },
+          (payload) => {
+            const action = payload.eventType as SyncAction;
+            const r = (action === 'DELETE' ? payload.old : payload.new) as Record<string, unknown> | undefined;
+            if (!r || !r['id']) return;
+            walletTransactionListeners.forEach((l) => l(mapRowToWalletTransaction(r), action));
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'table_ironing_logs' },
+          (payload) => {
+            const action = payload.eventType as SyncAction;
+            const r = (action === 'DELETE' ? payload.old : payload.new) as Record<string, unknown> | undefined;
+            if (!r || !r['id']) return;
+            ironingLogListeners.forEach((l) => l(mapRowToIroningLog(r), action));
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'app_settings' },
+          (payload) => {
+            const action = payload.eventType as SyncAction;
+            if (action === 'DELETE') return;
+            const r = payload.new as Record<string, unknown> | undefined;
+            if (!r || !r['key']) return;
+            appSettingListeners.forEach((l) => l(String(r['key']), r['value']));
+          }
+        )
         .subscribe((status) => {
           if (status === 'SUBSCRIBED') {
             notifyStatus('connected', 'Live cloud connected');
@@ -1703,6 +2110,21 @@ export const dbService = {
   onStockMovementChange(cb: Listener<StockMovement>): () => void {
     stockMovementListeners.add(cb);
     return () => stockMovementListeners.delete(cb);
+  },
+
+  onWalletTransactionChange(cb: Listener<WalletTransaction>): () => void {
+    walletTransactionListeners.add(cb);
+    return () => walletTransactionListeners.delete(cb);
+  },
+
+  onIroningLogChange(cb: Listener<StoredIroningRecord & { id: string }>): () => void {
+    ironingLogListeners.add(cb);
+    return () => ironingLogListeners.delete(cb);
+  },
+
+  onAppSettingChange(cb: (key: string, value: unknown) => void): () => void {
+    appSettingListeners.add(cb);
+    return () => appSettingListeners.delete(cb);
   },
 
   onStatusChange(cb: StatusListener): () => void {
@@ -1770,7 +2192,7 @@ export const dbService = {
             if (
               error &&
               includeUpdatedAtCol &&
-              (error.message?.includes('updated_at') || error.code === 'PGRST204')
+              (error.message?.includes('updated_at') || error.message?.includes('table_type') || error.code === 'PGRST204')
             ) {
               billsTableSupportsUpdatedAt = false;
               billsProbeCheckedAt = Date.now();
@@ -1853,6 +2275,82 @@ export const dbService = {
           const row = Array.isArray(data) ? data[0] : data;
           if (row && row.ok === false && row.message?.includes('not found')) {
             throw new Error(row.message);
+          }
+        } else if (item.type === 'session_start') {
+          const req = item.payload as SessionStartAtomicPayload;
+          const sessPayload = buildSessionUpsertPayload(req.session);
+          const { data, error } = await supabase.rpc('rpc_start_table_session_safe', {
+            p_session_id: req.session.id,
+            p_table_id: req.session.tableId,
+            p_table_name: req.session.tableName,
+            p_table_type: req.session.tableType,
+            p_rate_per_hour: req.session.ratePerHour,
+            p_start_time: req.session.startTime,
+            p_customer_name: req.session.primaryCustomerName || 'Walk-in Guest',
+            p_customer_phone: req.session.primaryCustomerPhone || null,
+            p_customer_id: req.session.customerId || null,
+            p_players_count: req.session.playersCount || 2,
+            p_notes: String(sessPayload.notes || ''),
+          });
+          const row = Array.isArray(data) ? data[0] : data;
+          if (error || !row) {
+            if (error && !error.message?.includes('Could not find the function')) throw error;
+            await supabase.from('game_sessions').upsert(sessPayload);
+            await upsertTableRowWithFallback(supabase, req.table);
+          }
+        } else if (item.type === 'wallet_topup') {
+          const w = item.payload as WalletRpcMutationPayload;
+          const { data, error } = await supabase.rpc('rpc_topup_wallet_safe', {
+            p_customer_id: w.customerId,
+            p_amount: w.amount,
+            p_txn_id: w.id,
+            p_description: w.description || 'Prepaid Wallet Recharge',
+            p_performed_by: w.performedBy || 'Operator',
+          });
+          if (error) throw error;
+          const row = Array.isArray(data) ? data[0] : data;
+          if (row && row.ok === false && row.message?.includes('not found')) {
+            throw new Error(row.message);
+          }
+        } else if (item.type === 'wallet_deduct') {
+          const w = item.payload as WalletRpcMutationPayload;
+          const { data, error } = await supabase.rpc('rpc_deduct_wallet_safe', {
+            p_customer_id: w.customerId,
+            p_amount: w.amount,
+            p_bill_id: w.billId || null,
+            p_txn_id: w.id,
+            p_description: w.description || null,
+            p_performed_by: w.performedBy || 'Operator',
+          });
+          if (error) throw error;
+          const row = Array.isArray(data) ? data[0] : data;
+          if (row && row.ok === false && row.message?.includes('not found')) {
+            throw new Error(row.message);
+          }
+        } else if (item.type === 'app_setting') {
+          const s = item.payload as AppSettingPayload;
+          const { error } = await supabase.from('app_settings').upsert({
+            key: s.key,
+            value: s.value,
+            updated_at: new Date().toISOString(),
+          });
+          if (error) throw error;
+        } else if (item.type === 'ironing_log') {
+          const rec = item.payload as StoredIroningRecord & { id: string };
+          if (item.action === 'DELETE') {
+            const { error } = await supabase.from('table_ironing_logs').delete().eq('id', rec.id);
+            if (error) throw error;
+          } else {
+            const { error } = await supabase.from('table_ironing_logs').upsert({
+              id: rec.id,
+              table_id: rec.tableId,
+              table_name: rec.tableName,
+              date: rec.date,
+              ironed_at: rec.ironedAt,
+              ironed_by: rec.ironedBy,
+              notes: rec.notes || null,
+            });
+            if (error) throw error;
           }
         }
         syncedCount++;

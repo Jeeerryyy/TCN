@@ -24,6 +24,7 @@ const OPERATIONAL_STORAGE_KEYS = [
   'tcn_bills',
   'tcn_orders',
   'tcn_menu',
+  'tcn_stock_movements',
   'tcn_customers',
   'tcn_wallet_txns',
   'tcn_table_ironing_logs',

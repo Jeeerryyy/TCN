@@ -4,6 +4,7 @@ import React, { useContext, useState, useMemo, useEffect } from 'react';
 import { createHmrContext } from '../utils/hmrContext';
 import { StaffUser, UserRole, AuthContextType, TerminalPins } from '../types/auth.types';
 import { loadFromStorage, saveToStorage } from '../utils/storage';
+import { dbService } from '../services/db';
 
 export const DEFAULT_TERMINAL_PINS: TerminalPins = {
   admin: '8888',
@@ -79,6 +80,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     saveToStorage('tcn_current_user', currentUser);
   }, [currentUser]);
 
+  // Cross-device PIN sync (keeps 2 Admin devices + Staff device aligned automatically)
+  useEffect(() => {
+    const applyRemotePins = (remote: TerminalPins | null | undefined) => {
+      if (!remote || !/^\d{4}$/.test(String(remote.admin || '')) || !/^\d{4}$/.test(String(remote.staff || ''))) {
+        return;
+      }
+      const next: TerminalPins = { admin: String(remote.admin), staff: String(remote.staff) };
+      setPins((prev) => {
+        if (prev.admin === next.admin && prev.staff === next.staff) return prev;
+        saveToStorage('tcn_terminal_pins', next);
+        return next;
+      });
+      setCurrentUser((prev) => {
+        if (!prev) return null;
+        return { ...prev, pin: prev.role === 'admin' ? next.admin : next.staff };
+      });
+    };
+
+    void dbService.fetchAppSetting<TerminalPins>('tcn_terminal_pins').then(applyRemotePins);
+
+    const unsub = dbService.onAppSettingChange((key, value) => {
+      if (key === 'tcn_terminal_pins') {
+        applyRemotePins(value as TerminalPins);
+      }
+    });
+    return () => unsub();
+  }, [currentUser?.id]);
+
   const loginWithPin = (enteredPin: string, expectedRole?: UserRole): boolean => {
     setAuthError(null);
     const trimmed = enteredPin.trim();
@@ -147,6 +176,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const updated: TerminalPins = { admin: nextAdmin, staff: nextStaff };
     setPins(updated);
     saveToStorage('tcn_terminal_pins', updated);
+    void dbService.syncAppSetting('tcn_terminal_pins', updated);
 
     // Keep currentUser pin in sync if logged in
     setCurrentUser((prev) => {
@@ -163,6 +193,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetPinsToDefault = () => {
     setPins(DEFAULT_TERMINAL_PINS);
     saveToStorage('tcn_terminal_pins', DEFAULT_TERMINAL_PINS);
+    void dbService.syncAppSetting('tcn_terminal_pins', DEFAULT_TERMINAL_PINS);
     setCurrentUser((prev) => {
       if (!prev) return null;
       return {

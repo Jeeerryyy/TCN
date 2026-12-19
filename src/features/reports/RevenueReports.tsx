@@ -117,7 +117,14 @@ function getDateBounds(preset: DatePreset, customStart: string, customEnd: strin
 }
 
 export const RevenueReports: React.FC = () => {
-  const { bills } = useBilling();
+  const {
+    bills,
+    hasMoreBills,
+    totalCloudBillsCount,
+    isLoadingMoreBills,
+    loadOlderBills,
+    ensureBillsLoadedThrough,
+  } = useBilling();
   const { tables } = useTables();
   const { menu, stockMovements } = useCafe();
   const { currentUser, isAdmin } = useAuth();
@@ -156,6 +163,14 @@ export const RevenueReports: React.FC = () => {
     () => getDateBounds(preset, customStart, customEnd),
     [preset, customStart, customEnd]
   );
+
+  // Automatically fetch older cloud pages when user views broader ranges past initial 1000-bill page
+  useEffect(() => {
+    if (!isAdmin || !hasMoreBills) return;
+    if (preset === 'all' || preset === 'month' || preset === 'custom' || preset === 'week') {
+      void ensureBillsLoadedThrough(bounds.startStr);
+    }
+  }, [isAdmin, hasMoreBills, preset, bounds.startStr, ensureBillsLoadedThrough]);
 
   // Filter active bills inside chosen range
   const rangeBills = useMemo(() => {
@@ -398,6 +413,25 @@ export const RevenueReports: React.FC = () => {
             />
           </div>
         </div>
+
+        {(hasMoreBills || isLoadingMoreBills) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#B9BBC6] text-xs">
+            <span className="text-[#60646C]">
+              {isLoadingMoreBills
+                ? 'Loading older bills from cloud history...'
+                : `Loaded newest ${bills.length}${totalCloudBillsCount ? ` of ${totalCloudBillsCount}` : '+'} bills from cloud.`}
+            </span>
+            {hasMoreBills && !isLoadingMoreBills && (
+              <button
+                type="button"
+                onClick={() => void loadOlderBills()}
+                className="min-h-[36px] px-3 rounded-[6px] border border-[#B9BBC6] bg-[#F3F3F7] hover:bg-[#FFFFFF] text-[#15191E] font-medium"
+              >
+                Load Older History
+              </button>
+            )}
+          </div>
+        )}
 
         {preset === 'custom' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#B9BBC6]">

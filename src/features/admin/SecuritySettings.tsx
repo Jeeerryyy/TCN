@@ -146,8 +146,8 @@ export const SecuritySettings: React.FC = () => {
       if (result.success) {
         addToast({
           type: 'success',
-          title: 'Passcodes Updated',
-          message: 'Terminal PINs updated successfully and saved to local storage.',
+          title: 'Passcodes Updated & Synced',
+          message: 'Terminal PINs updated and synchronized across all connected devices.',
         });
         // Clear sensitive inputs
         setCurrentAdminPin('');

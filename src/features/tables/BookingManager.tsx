@@ -166,12 +166,13 @@ export const BookingManager: React.FC = () => {
     const cleanPhone = customerPhone.trim();
     let matchedCustomerId = selectedCustomer?.id;
 
-    // Check if customer is registered in CRM or register them automatically
-    const existingCrm = customers.find(
-      (c) =>
-        c.phone.replace(/\D/g, '') === cleanPhone.replace(/\D/g, '') ||
-        c.name.toLowerCase().trim() === cleanName.toLowerCase()
-    );
+    // Check if customer is registered by selected CRM entry or >= 6 numeric phone digits
+    const cleanPhoneDigits = cleanPhone.replace(/\D/g, '');
+    const existingCrm = selectedCustomer
+      ? customers.find((c) => c.id === selectedCustomer.id)
+      : cleanPhoneDigits.length >= 6
+      ? customers.find((c) => c.phone.replace(/\D/g, '') === cleanPhoneDigits)
+      : undefined;
 
     if (existingCrm) {
       matchedCustomerId = existingCrm.id;
@@ -214,8 +215,8 @@ export const BookingManager: React.FC = () => {
     setTimeout(() => setSuccessMessage(null), 3000);
   };
 
-  const handleCheckIn = (booking: TableBooking) => {
-    const success = checkInBooking(booking.id);
+  const handleCheckIn = async (booking: TableBooking) => {
+    const success = await checkInBooking(booking.id);
     if (!success) {
       setErrorMessage(`Cannot check in: ${booking.tableName} is currently occupied or unavailable.`);
       setTimeout(() => setErrorMessage(null), 4000);

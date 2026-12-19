@@ -9,7 +9,7 @@ import { useCustomers } from './CustomerContext';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import { calculateElapsedSeconds, calculateSessionCharge } from '../utils/timer';
-import { formatTimeOnly, getLocalDateString, generateEntityId, computeNextInvoiceNumber } from '../utils/formatters';
+import { formatTimeOnly, getLocalDateString, getBillDateString, generateEntityId, computeNextInvoiceNumber } from '../utils/formatters';
 import { resolveBillTableType } from '../utils/tableType';
 import { MEMBERSHIP_BENEFITS } from '../data/initialCustomers';
 import { dbService, mergeRemoteWithPending, getAdaptivePollMs } from '../services/db';
@@ -120,6 +120,11 @@ interface BillingContextType {
   } | null;
   activeBillModal: Bill | null;
   setActiveBillModal: (bill: Bill | null) => void;
+  totalCloudBillsCount: number | null;
+  hasMoreBills: boolean;
+  isLoadingMoreBills: boolean;
+  loadOlderBills: () => Promise<number>;
+  ensureBillsLoadedThrough: (minDateStr: string) => Promise<void>;
   isLoading: boolean;
   isSyncing: boolean;
 }
@@ -171,12 +176,25 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           warning('Select or link a registered member before charging Member Wallet.');
           return false;
         }
-        const safeRes = await dbService.deductWalletSafe(customerId, walletShare, billId);
+        const txnId = generateEntityId('wtx');
+        const safeRes = await dbService.deductWalletSafe(
+          customerId,
+          walletShare,
+          billId,
+          txnId,
+          `Split payment for Bill #${billId}`,
+          currentUser?.name || 'Operator'
+        );
         if (safeRes && !safeRes.ok) {
           warning(safeRes.error || 'Insufficient wallet credit for wallet split share.');
           return false;
         }
-        if (!deductWallet(customerId, walletShare, billId)) {
+        if (
+          !deductWallet(customerId, walletShare, billId, {
+            serverNewBalance: safeRes?.newBalance,
+            txnId,
+          })
+        ) {
           warning('Insufficient wallet credit for wallet split share.');
           return false;
         }
@@ -189,12 +207,25 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         warning('Select or link a registered member before charging Member Wallet.');
         return false;
       }
-      const safeRes = await dbService.deductWalletSafe(customerId, totalAmount, billId);
+      const txnId = generateEntityId('wtx');
+      const safeRes = await dbService.deductWalletSafe(
+        customerId,
+        totalAmount,
+        billId,
+        txnId,
+        `Payment for Bill #${billId}`,
+        currentUser?.name || 'Operator'
+      );
       if (safeRes && !safeRes.ok) {
         warning(safeRes.error || 'Insufficient wallet credit. Please select an alternate payment method or top up.');
         return false;
       }
-      if (!deductWallet(customerId, totalAmount, billId)) {
+      if (
+        !deductWallet(customerId, totalAmount, billId, {
+          serverNewBalance: safeRes?.newBalance,
+          txnId,
+        })
+      ) {
         warning('Insufficient wallet credit. Please select an alternate payment method or top up.');
         return false;
       }
@@ -202,6 +233,8 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return true;
   };
   const inFlightSettlementsRef = useRef<Set<string>>(new Set());
+  const inFlightCollectionsRef = useRef<Set<string>>(new Set());
+  const inFlightOrderSettlesRef = useRef<Set<string>>(new Set());
   const bookingsRef = useRef(bookings);
   bookingsRef.current = bookings;
   const customersRef = useRef(customers);
@@ -238,10 +271,44 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [bills, setBills] = useState<Bill[]>(() =>
     loadFromStorage('bills', INITIAL_BILLS)
   );
+  const billsRef = useRef<Bill[]>(bills);
+  billsRef.current = bills;
 
   const [activeBillModal, setActiveBillModal] = useState<Bill | null>(null);
+  const [totalCloudBillsCount, setTotalCloudBillsCount] = useState<number | null>(null);
+  const [hasMoreBills, setHasMoreBills] = useState<boolean>(false);
+  const [isLoadingMoreBills, setIsLoadingMoreBills] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
+
+  const BILLS_PAGE_SIZE = 1000;
+
+  const mergeHeadWithOlderPages = (
+    remoteHead: Bill[],
+    prevBills: Bill[],
+    pending: { upserts: Set<string>; deletes: Set<string> }
+  ): Bill[] => {
+    const mergedHead = mergeRemoteWithPending(
+      remoteHead,
+      prevBills,
+      pending,
+      (local, rb) =>
+        Boolean(
+          local.updatedAt &&
+            (!rb.updatedAt || new Date(local.updatedAt).getTime() > new Date(rb.updatedAt).getTime())
+        )
+    );
+    const seenIds = new Set(mergedHead.map((b) => b.id));
+    const oldestHeadTime = remoteHead.length > 0 ? remoteHead[remoteHead.length - 1].createdAt : '';
+    const preservedOlder = prevBills.filter(
+      (b) =>
+        !seenIds.has(b.id) &&
+        !pending.deletes.has(b.id) &&
+        oldestHeadTime &&
+        (b.createdAt || '') <= oldestHeadTime
+    );
+    return [...mergedHead, ...preservedOlder];
+  };
 
   useEffect(() => {
     if (!currentUser) {
@@ -252,23 +319,20 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const syncBillsFromCloud = () => {
       setIsSyncing(true);
       dbService
-        .fetchBills()
-        .then((remoteBills) => {
-          if (remoteBills !== null) {
+        .fetchBillsPage(0, BILLS_PAGE_SIZE)
+        .then((res) => {
+          if (res !== null) {
             const pending = dbService.getPendingEntityIds('bill');
+            if (res.totalCount !== null) setTotalCloudBillsCount(res.totalCount);
             setBills((prev) => {
-              const merged = mergeRemoteWithPending(
-                remoteBills,
-                prev,
-                pending,
-                (local, rb) =>
-                  Boolean(
-                    local.updatedAt &&
-                      (!rb.updatedAt || new Date(local.updatedAt).getTime() > new Date(rb.updatedAt).getTime())
-                  )
-              );
-              const reconciled = reconcileBillsWithBookings(merged);
+              const combined = mergeHeadWithOlderPages(res.bills, prev, pending);
+              const reconciled = reconcileBillsWithBookings(combined);
               saveToStorage('bills', reconciled);
+              setHasMoreBills(
+                res.totalCount !== null
+                  ? reconciled.length < res.totalCount && res.bills.length >= BILLS_PAGE_SIZE
+                  : res.bills.length >= BILLS_PAGE_SIZE
+              );
               return reconciled;
             });
           }
@@ -743,8 +807,8 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       movementKeySuffix:
         targetBill.status !== 'voided' && updatedBill.status === 'voided'
           ? `void_${targetBill.id}`
-          : undefined,
-      enforceStock: nextCafe.length > prevCafe.length,
+          : `edit_${targetBill.id}_${nowIso.replace(/[^0-9]/g, '')}`,
+      enforceStock: true,
     });
     if (!stockRes.ok) {
       return { success: false, error: stockRes.error || 'Insufficient stock for edited items.' };
@@ -771,147 +835,167 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
    */
   const settleStandaloneCafeBill = async (options: SettleCafeBillOptions): Promise<Bill | null> => {
     if (!options.items || options.items.length === 0) return null;
-
-    const newBillId = generateEntityId('bill_cafe');
-    const invoiceNumber = await dbService.getNextInvoiceNumber(new Date().getFullYear(), bills);
-    const subtotal =
-      options.subtotal !== undefined
-        ? options.subtotal
-        : options.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const discount = options.discountAmount || 0;
-    const finalTotal = Math.max(0, subtotal - discount);
-
-    const existingOrder = options.orderId ? orders.find((o) => o.id === options.orderId) : null;
-
-    // Validate & deduct inventory stock (delta only if settling from existing KOT)
-    const stockRes = await reconcileItemsStockDelta({
-      prevItems: existingOrder ? existingOrder.items : [],
-      nextItems: options.items,
-      referenceId: newBillId,
-      mode: existingOrder ? 'bill_edit' : 'sale',
-      reasonPrefix: `Café POS #${invoiceNumber}`,
-      movementKeySuffix: existingOrder ? 'settle_adj' : 'pos_sale',
-      enforceStock: true,
-    });
-    if (!stockRes.ok) {
-      warning(stockRes.error || 'Out of stock — cannot generate bill.', 'Stock Unavailable');
+    if (options.orderId && inFlightOrderSettlesRef.current.has(options.orderId)) {
       return null;
     }
-
-    const lineItems: BillLineItem[] = options.items.map((item) => ({
-      id: generateEntityId('li_cafe'),
-      type: 'cafe_item' as const,
-      title: item.name,
-      subtitle: item.notes ? `Note: ${item.notes}` : undefined,
-      quantity: item.quantity,
-      unitPrice: item.price,
-      totalPrice: item.price * item.quantity,
-    }));
-
-    const finalCustomerName =
-      (options.customerName && options.customerName.trim()) || 'Walk-in Guest';
-    const finalCustomerPhone = options.customerPhone
-      ? options.customerPhone.trim() || undefined
-      : undefined;
-
-    // Resolve Customer CRM ID before payment check (so Member Wallet matches phone)
-    let customerId = options.customerId;
-    let matchedCust = customerId ? customers.find((c) => c.id === customerId) : undefined;
-    if (!matchedCust && finalCustomerPhone) {
-      const cleanPhone = finalCustomerPhone.replace(/[\s-]/g, '');
-      matchedCust = customers.find(
-        (c) => c.phone && c.phone.replace(/[\s-]/g, '') === cleanPhone
-      );
-      if (matchedCust) customerId = matchedCust.id;
-    }
-
-    // Validate payment & deduct wallet credit (never settle for free if unlinked)
-    if (
-      !(await authorizePaymentSettlement(
-        options.paymentMethod,
-        customerId,
-        finalTotal,
-        newBillId,
-        options.splitShares,
-        finalCustomerName
-      ))
-    ) {
-      // Undo direct sale deduction cleanly if payment was rejected
-      if (!existingOrder) {
-        await reconcileItemsStockDelta({
-          prevItems: options.items,
-          nextItems: [],
-          referenceId: newBillId,
-          mode: 'order_edit',
-          reasonPrefix: `Payment rejected revert #${invoiceNumber}`,
-          movementKeySuffix: `revert_${newBillId}`,
-        });
-      }
-      return null;
-    }
-
-    const isPurePending =
-      options.paymentMethod === 'pending' ||
-      (options.paymentMethod === 'split' &&
-        Boolean(options.splitShares?.length) &&
-        options.splitShares!.every((s) => s.method === 'pending' || s.amount <= 0));
-
-    // Customer CRM stats / auto-creation after payment authorization
-    if (finalCustomerPhone) {
-      if (matchedCust) {
-        updateCustomer(matchedCust.id, {
-          totalVisits: (matchedCust.totalVisits || 1) + 1,
-          totalSpent: (matchedCust.totalSpent || 0) + (isPurePending ? 0 : finalTotal),
-          lastVisit: getLocalDateString(),
-        });
-      } else {
-        const newCust = addCustomer({
-          name: finalCustomerName,
-          phone: finalCustomerPhone,
-          notes: 'Customer created from snacks & drinks order',
-        });
-        customerId = newCust.id;
-        updateCustomer(newCust.id, {
-          totalSpent: isPurePending ? 0 : finalTotal,
-          lastVisit: getLocalDateString(),
-        });
-      }
-    }
-
-    const settledBill: Bill = {
-      id: newBillId,
-      invoiceNumber,
-      tableName: options.destination === 'takeaway' ? 'Takeaway Counter' : 'Café Lounge / Counter',
-      customerId,
-      customerName: finalCustomerName,
-      customerPhone: finalCustomerPhone,
-      items: lineItems,
-      tableCharge: 0,
-      cafeCharge: subtotal,
-      subtotal,
-      discountAmount: discount,
-      discountReason: options.discountReason || (discount > 0 ? 'Promo Discount' : undefined),
-      taxGstAmount: 0,
-      finalTotal,
-      status: isPurePending ? 'pending' : 'settled',
-      paymentMethod: options.paymentMethod,
-      splitDetails: options.splitShares,
-      createdAt: existingOrder ? existingOrder.createdAt : new Date().toISOString(),
-      settledAt: new Date().toISOString(),
-      settledByStaff: options.cashierName || 'Café Cashier',
-      notes: options.notes,
-    };
-
-    // If an existing orderId was passed, mark order as served and billed
     if (options.orderId) {
-      markOrdersBilled([options.orderId], settledBill.id);
+      inFlightOrderSettlesRef.current.add(options.orderId);
     }
+    try {
+      if (options.orderId) {
+        const freshRemoteOrder = await dbService.fetchOrderById(options.orderId);
+        if (freshRemoteOrder && (freshRemoteOrder.isBilled || freshRemoteOrder.isDeleted)) {
+          warning('This café order was already billed or voided on another device.', 'Already Billed');
+          markOrdersBilled([options.orderId], freshRemoteOrder.billId);
+          return null;
+        }
+      }
 
-    setBills((prev) => [settledBill, ...prev]);
-    setActiveBillModal(settledBill);
-    dbService.syncBill(settledBill);
+      const newBillId = generateEntityId('bill_cafe');
+      const invoiceNumber = await dbService.getNextInvoiceNumber(new Date().getFullYear(), bills);
+      const subtotal =
+        options.subtotal !== undefined
+          ? options.subtotal
+          : options.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const discount = options.discountAmount || 0;
+      const finalTotal = Math.max(0, subtotal - discount);
 
-    return settledBill;
+      const existingOrder = options.orderId ? orders.find((o) => o.id === options.orderId) : null;
+
+      // Validate & deduct inventory stock (delta only if settling from existing KOT)
+      const stockRes = await reconcileItemsStockDelta({
+        prevItems: existingOrder ? existingOrder.items : [],
+        nextItems: options.items,
+        referenceId: newBillId,
+        mode: existingOrder ? 'bill_edit' : 'sale',
+        reasonPrefix: `Café POS #${invoiceNumber}`,
+        movementKeySuffix: existingOrder ? 'settle_adj' : 'pos_sale',
+        enforceStock: true,
+      });
+      if (!stockRes.ok) {
+        warning(stockRes.error || 'Out of stock — cannot generate bill.', 'Stock Unavailable');
+        return null;
+      }
+
+      const lineItems: BillLineItem[] = options.items.map((item) => ({
+        id: generateEntityId('li_cafe'),
+        type: 'cafe_item' as const,
+        title: item.name,
+        subtitle: item.notes ? `Note: ${item.notes}` : undefined,
+        quantity: item.quantity,
+        unitPrice: item.price,
+        totalPrice: item.price * item.quantity,
+      }));
+
+      const finalCustomerName =
+        (options.customerName && options.customerName.trim()) || 'Walk-in Guest';
+      const finalCustomerPhone = options.customerPhone
+        ? options.customerPhone.trim() || undefined
+        : undefined;
+
+      // Resolve Customer CRM ID before payment check (so Member Wallet matches phone)
+      let customerId = options.customerId;
+      let matchedCust = customerId ? customers.find((c) => c.id === customerId) : undefined;
+      if (!matchedCust && finalCustomerPhone) {
+        const cleanPhone = finalCustomerPhone.replace(/[\s-]/g, '');
+        matchedCust = customers.find(
+          (c) => c.phone && c.phone.replace(/[\s-]/g, '') === cleanPhone
+        );
+        if (matchedCust) customerId = matchedCust.id;
+      }
+
+      // Validate payment & deduct wallet credit (never settle for free if unlinked)
+      if (
+        !(await authorizePaymentSettlement(
+          options.paymentMethod,
+          customerId,
+          finalTotal,
+          newBillId,
+          options.splitShares,
+          finalCustomerName
+        ))
+      ) {
+        // Undo direct sale deduction cleanly if payment was rejected
+        if (!existingOrder) {
+          await reconcileItemsStockDelta({
+            prevItems: options.items,
+            nextItems: [],
+            referenceId: newBillId,
+            mode: 'order_edit',
+            reasonPrefix: `Payment rejected revert #${invoiceNumber}`,
+            movementKeySuffix: `revert_${newBillId}`,
+          });
+        }
+        return null;
+      }
+
+      const isPurePending =
+        options.paymentMethod === 'pending' ||
+        (options.paymentMethod === 'split' &&
+          Boolean(options.splitShares?.length) &&
+          options.splitShares!.every((s) => s.method === 'pending' || s.amount <= 0));
+
+      // Customer CRM stats / auto-creation after payment authorization
+      if (finalCustomerPhone) {
+        if (matchedCust) {
+          updateCustomer(matchedCust.id, {
+            totalVisits: (matchedCust.totalVisits || 1) + 1,
+            totalSpent: (matchedCust.totalSpent || 0) + (isPurePending ? 0 : finalTotal),
+            lastVisit: getLocalDateString(),
+          });
+        } else {
+          const newCust = addCustomer({
+            name: finalCustomerName,
+            phone: finalCustomerPhone,
+            notes: 'Customer created from snacks & drinks order',
+          });
+          customerId = newCust.id;
+          updateCustomer(newCust.id, {
+            totalSpent: isPurePending ? 0 : finalTotal,
+            lastVisit: getLocalDateString(),
+          });
+        }
+      }
+
+      const settledBill: Bill = {
+        id: newBillId,
+        invoiceNumber,
+        tableName: options.destination === 'takeaway' ? 'Takeaway Counter' : 'Café Lounge / Counter',
+        customerId,
+        customerName: finalCustomerName,
+        customerPhone: finalCustomerPhone,
+        items: lineItems,
+        tableCharge: 0,
+        cafeCharge: subtotal,
+        subtotal,
+        discountAmount: discount,
+        discountReason: options.discountReason || (discount > 0 ? 'Promo Discount' : undefined),
+        taxGstAmount: 0,
+        finalTotal,
+        status: isPurePending ? 'pending' : 'settled',
+        paymentMethod: options.paymentMethod,
+        splitDetails: options.splitShares,
+        createdAt: existingOrder ? existingOrder.createdAt : new Date().toISOString(),
+        settledAt: new Date().toISOString(),
+        settledByStaff: options.cashierName || 'Café Cashier',
+        notes: options.notes,
+      };
+
+      // If an existing orderId was passed, mark order as served and billed
+      if (options.orderId) {
+        markOrdersBilled([options.orderId], settledBill.id);
+      }
+
+      setBills((prev) => [settledBill, ...prev]);
+      setActiveBillModal(settledBill);
+      dbService.syncBill(settledBill);
+
+      return settledBill;
+    } finally {
+      if (options.orderId) {
+        setTimeout(() => inFlightOrderSettlesRef.current.delete(options.orderId!), 1500);
+      }
+    }
   };
 
   /**
@@ -938,93 +1022,111 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     splitShares?: SplitPaymentShare[],
     notes?: string
   ): Promise<{ success: boolean; bill?: Bill; error?: string }> => {
-    const targetBill = bills.find((b) => b.id === billId);
-    if (!targetBill || targetBill.isDeleted || targetBill.status === 'voided') {
-      return { success: false, error: 'Bill not found or already voided.' };
+    if (inFlightCollectionsRef.current.has(billId)) {
+      return { success: false, error: 'Collection already in progress.' };
     }
-
-    const pendingAmount =
-      targetBill.paymentMethod === 'split' && targetBill.splitDetails
-        ? targetBill.splitDetails
-            .filter((s) => s.method === 'pending')
-            .reduce((sum, s) => sum + s.amount, 0)
-        : targetBill.finalTotal;
-
-    if (pendingAmount <= 0 && targetBill.status !== 'pending') {
-      return { success: false, error: 'This invoice has no pending balance.' };
-    }
-
-    const amountToCollect = pendingAmount > 0 ? pendingAmount : targetBill.finalTotal;
-
-    const authorized = await authorizePaymentSettlement(
-      collectedMethod,
-      targetBill.customerId,
-      amountToCollect,
-      targetBill.id,
-      splitShares,
-      targetBill.customerName
-    );
-    if (!authorized) {
-      return { success: false, error: 'Payment authorization failed.' };
-    }
-
-    const nowIso = new Date().toISOString();
-    let nextPaymentMethod: PaymentMethod = collectedMethod;
-    let nextSplitDetails: SplitPaymentShare[] | undefined =
-      collectedMethod === 'split' ? splitShares : undefined;
-
-    if (targetBill.paymentMethod === 'split' && targetBill.splitDetails) {
-      const nonPendingShares = targetBill.splitDetails.filter((s) => s.method !== 'pending');
-      const collectedReplacementShares: SplitPaymentShare[] =
-        collectedMethod === 'split'
-          ? splitShares || []
-          : [{ method: collectedMethod, amount: amountToCollect }];
-      nextPaymentMethod = 'split';
-      nextSplitDetails = [...nonPendingShares, ...collectedReplacementShares];
-    }
-
-    const auditEntry: BillAuditEntry = {
-      id: generateEntityId('audit'),
-      action: 'collect_credit',
-      originalAmount: targetBill.finalTotal,
-      newAmount: targetBill.finalTotal,
-      changedBy: currentUser?.name || 'Operator',
-      timestamp: nowIso,
-      reason:
-        notes?.trim() ||
-        `Pending credit ₹${amountToCollect} collected via ${collectedMethod.toUpperCase()}`,
-    };
-
-    const updatedBill: Bill = {
-      ...targetBill,
-      status: 'settled',
-      paymentMethod: nextPaymentMethod,
-      splitDetails: nextSplitDetails,
-      creditSettledAt: nowIso,
-      creditSettledMethod: collectedMethod !== 'split' ? collectedMethod : undefined,
-      settledAt: nowIso,
-      updatedAt: nowIso,
-      auditLog: [auditEntry, ...(targetBill.auditLog || [])],
-    };
-
-    if (targetBill.customerId) {
-      const cust = customersRef.current.find((c) => c.id === targetBill.customerId);
-      if (cust) {
-        updateCustomer(cust.id, {
-          totalSpent: (cust.totalSpent || 0) + amountToCollect,
+    inFlightCollectionsRef.current.add(billId);
+    try {
+      // Check latest server status so 2 devices never double-collect the same Pending invoice
+      const freshRemote = await dbService.fetchBillById(billId);
+      const targetBill = freshRemote || billsRef.current.find((b) => b.id === billId);
+      if (freshRemote) {
+        setBills((prev) => {
+          const exists = prev.some((b) => b.id === freshRemote.id);
+          const next = exists ? prev.map((b) => (b.id === freshRemote.id ? freshRemote : b)) : [freshRemote, ...prev];
+          saveToStorage('bills', next);
+          return next;
         });
       }
+      if (!targetBill || targetBill.isDeleted || targetBill.status === 'voided') {
+        return { success: false, error: 'Bill not found or already voided.' };
+      }
+
+      const pendingAmount =
+        targetBill.paymentMethod === 'split' && targetBill.splitDetails
+          ? targetBill.splitDetails
+              .filter((s) => s.method === 'pending')
+              .reduce((sum, s) => sum + s.amount, 0)
+          : targetBill.finalTotal;
+
+      if (pendingAmount <= 0 && targetBill.status !== 'pending') {
+        return { success: false, error: 'This invoice was already settled on another device.' };
+      }
+
+      const amountToCollect = pendingAmount > 0 ? pendingAmount : targetBill.finalTotal;
+
+      const authorized = await authorizePaymentSettlement(
+        collectedMethod,
+        targetBill.customerId,
+        amountToCollect,
+        targetBill.id,
+        splitShares,
+        targetBill.customerName
+      );
+      if (!authorized) {
+        return { success: false, error: 'Payment authorization failed.' };
+      }
+
+      const nowIso = new Date().toISOString();
+      let nextPaymentMethod: PaymentMethod = collectedMethod;
+      let nextSplitDetails: SplitPaymentShare[] | undefined =
+        collectedMethod === 'split' ? splitShares : undefined;
+
+      if (targetBill.paymentMethod === 'split' && targetBill.splitDetails) {
+        const nonPendingShares = targetBill.splitDetails.filter((s) => s.method !== 'pending');
+        const collectedReplacementShares: SplitPaymentShare[] =
+          collectedMethod === 'split'
+            ? splitShares || []
+            : [{ method: collectedMethod, amount: amountToCollect }];
+        nextPaymentMethod = 'split';
+        nextSplitDetails = [...nonPendingShares, ...collectedReplacementShares];
+      }
+
+      const auditEntry: BillAuditEntry = {
+        id: generateEntityId('audit'),
+        action: 'collect_credit',
+        originalAmount: targetBill.finalTotal,
+        newAmount: targetBill.finalTotal,
+        changedBy: currentUser?.name || 'Operator',
+        timestamp: nowIso,
+        reason:
+          notes?.trim() ||
+          `Pending credit ₹${amountToCollect} collected via ${collectedMethod.toUpperCase()}`,
+      };
+
+      const updatedBill: Bill = {
+        ...targetBill,
+        status: 'settled',
+        paymentMethod: nextPaymentMethod,
+        splitDetails: nextSplitDetails,
+        creditSettledAt: nowIso,
+        creditSettledMethod: collectedMethod !== 'split' ? collectedMethod : undefined,
+        settledAt: nowIso,
+        updatedAt: nowIso,
+        auditLog: [auditEntry, ...(targetBill.auditLog || [])],
+      };
+
+      if (targetBill.customerId) {
+        const cust = customersRef.current.find((c) => c.id === targetBill.customerId);
+        if (cust) {
+          updateCustomer(cust.id, {
+            totalSpent: (cust.totalSpent || 0) + amountToCollect,
+          });
+        }
+      }
+
+      setBills((prev) => {
+        const next = prev.map((b) => (b.id === billId ? updatedBill : b));
+        saveToStorage('bills', next);
+        return next;
+      });
+      setActiveBillModal((prev) => (prev && prev.id === billId ? updatedBill : prev));
+
+      await dbService.syncBill(updatedBill);
+      return { success: true, bill: updatedBill };
+    } finally {
+      setTimeout(() => inFlightCollectionsRef.current.delete(billId), 1500);
     }
-
-    setBills((prev) => {
-      const next = prev.map((b) => (b.id === billId ? updatedBill : b));
-      saveToStorage('bills', next);
-      return next;
-    });
-    setActiveBillModal((prev) => (prev && prev.id === billId ? updatedBill : prev));
-
-    await dbService.syncBill(updatedBill);
-    return { success: true, bill: updatedBill };
   };
 
   /**
@@ -1170,21 +1272,98 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const refreshBills = async () => {
-    const remote = await dbService.fetchBills();
-    if (remote !== null) {
-      setBills(remote);
-      saveToStorage('bills', remote);
+    const res = await dbService.fetchBillsPage(0, BILLS_PAGE_SIZE);
+    if (res !== null) {
+      const pending = dbService.getPendingEntityIds('bill');
+      if (res.totalCount !== null) setTotalCloudBillsCount(res.totalCount);
+      setBills((prev) => {
+        const merged = mergeHeadWithOlderPages(res.bills, prev, pending);
+        const reconciled = reconcileBillsWithBookings(merged);
+        saveToStorage('bills', reconciled);
+        setHasMoreBills(
+          res.totalCount !== null
+            ? reconciled.length < res.totalCount && res.bills.length >= BILLS_PAGE_SIZE
+            : res.bills.length >= BILLS_PAGE_SIZE
+        );
+        return reconciled;
+      });
+    }
+  };
+
+  const loadOlderBills = async (): Promise<number> => {
+    if (isLoadingMoreBills || !hasMoreBills) return 0;
+    setIsLoadingMoreBills(true);
+    try {
+      const currentOffset = billsRef.current.length;
+      const res = await dbService.fetchBillsPage(currentOffset, BILLS_PAGE_SIZE);
+      if (!res || res.bills.length === 0) {
+        setHasMoreBills(false);
+        return 0;
+      }
+      if (res.totalCount !== null) setTotalCloudBillsCount(res.totalCount);
+      const pending = dbService.getPendingEntityIds('bill');
+      let addedCount = 0;
+      setBills((prev) => {
+        const existingIds = new Set(prev.map((b) => b.id));
+        const newOlder = res.bills.filter(
+          (b) => !existingIds.has(b.id) && !pending.deletes.has(b.id)
+        );
+        addedCount = newOlder.length;
+        const combined = reconcileBillsWithBookings([...prev, ...newOlder]);
+        saveToStorage('bills', combined);
+        setHasMoreBills(
+          addedCount > 0 &&
+            (res.totalCount !== null
+              ? combined.length < res.totalCount
+              : res.bills.length >= BILLS_PAGE_SIZE)
+        );
+        return combined;
+      });
+      return addedCount;
+    } finally {
+      setIsLoadingMoreBills(false);
+    }
+  };
+
+  const ensureBillsLoadedThrough = async (minDateStr: string): Promise<void> => {
+    let guard = 0;
+    while (hasMoreBills && guard < 20) {
+      guard += 1;
+      const currentBills = billsRef.current;
+      const oldestLoadedDate =
+        currentBills.length > 0 ? getBillDateString(currentBills[currentBills.length - 1]) : '';
+      if (minDateStr && oldestLoadedDate && oldestLoadedDate <= minDateStr) {
+        break;
+      }
+      const added = await loadOlderBills();
+      if (added === 0) break;
     }
   };
 
   const deleteBill = async (billId: string) => {
     if (!isAdmin) return;
+    const targetBill = billsRef.current.find((b) => b.id === billId);
     setBills((prev) => {
       const next = prev.filter((b) => b.id !== billId);
       saveToStorage('bills', next);
       return next;
     });
     await dbService.deleteBillRemote(billId);
+    if (targetBill && !targetBill.isDeleted && targetBill.status !== 'voided') {
+      const cafeItems = (targetBill.items || [])
+        .filter((i) => i.type === 'cafe_item')
+        .map((i) => ({ name: i.title, quantity: i.quantity }));
+      if (cafeItems.length > 0) {
+        await reconcileItemsStockDelta({
+          prevItems: cafeItems,
+          nextItems: [],
+          referenceId: targetBill.id,
+          mode: 'bill_void',
+          reasonPrefix: `Bill hard-deleted #${targetBill.invoiceNumber}`,
+          movementKeySuffix: `harddel_${targetBill.id}`,
+        });
+      }
+    }
   };
 
   const editBillAmount = async (
@@ -1326,6 +1505,11 @@ export const BillingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         getPendingFolioForTable,
         activeBillModal,
         setActiveBillModal,
+        totalCloudBillsCount,
+        hasMoreBills,
+        isLoadingMoreBills,
+        loadOlderBills,
+        ensureBillsLoadedThrough,
         isLoading,
         isSyncing,
       }}

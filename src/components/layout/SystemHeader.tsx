@@ -45,6 +45,7 @@ export const SystemHeader: React.FC<SystemHeaderProps> = ({
   const handleManualSync = async () => {
     setIsRefreshing(true);
     try {
+      await dbService.flushOfflineQueue();
       await Promise.all([
         refreshTables(),
         refreshCafe(),

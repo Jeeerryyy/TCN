@@ -39,11 +39,13 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
   const [customPrice, setCustomPrice] = useState<number | ''>('');
   const [menuSearch, setMenuSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'beverages' | 'snacks'>('all');
+  const [isMutating, setIsMutating] = useState(false);
 
   const isSnooker = table.type === 'snooker';
 
-  const handleAddCustom = (e: React.FormEvent) => {
+  const handleAddCustom = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isMutating) return;
     if (!customName.trim()) {
       warning('Please enter an item name (e.g. Soda, Cigarette).', 'Name Required');
       return;
@@ -54,20 +56,25 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
       return;
     }
 
-    const added = addItemToTableOrder(table.id, {
-      name: customName.trim(),
-      price: priceNum,
-      quantity: 1,
-    });
+    setIsMutating(true);
+    try {
+      const added = await addItemToTableOrder(table.id, {
+        name: customName.trim(),
+        price: priceNum,
+        quantity: 1,
+      });
 
-    if (!added) {
-      warning(`Cannot add "${customName.trim()}" — out of stock.`, 'Stock Unavailable');
-      return;
+      if (!added.ok) {
+        warning(added.error || `Cannot add "${customName.trim()}" — out of stock.`, 'Stock Unavailable');
+        return;
+      }
+
+      success(`Added custom item "${customName.trim()}" to ${table.name}`, 'Item Attached');
+      setCustomName('');
+      setCustomPrice('');
+    } finally {
+      setIsMutating(false);
     }
-
-    success(`Added custom item "${customName.trim()}" to ${table.name}`, 'Item Attached');
-    setCustomName('');
-    setCustomPrice('');
   };
 
   // Collect all unbilled active orders explicitly linked to this session/table
@@ -194,8 +201,16 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => updateTableOrderItemQty(item.orderId, item.itemIndex, -1)}
-                        className="min-w-[44px] min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] flex items-center justify-center [@media(hover:hover)]:hover:bg-[#F3F3F7] text-[#15191E] transition-colors"
+                        disabled={isMutating}
+                        onClick={async () => {
+                          setIsMutating(true);
+                          try {
+                            await updateTableOrderItemQty(item.orderId, item.itemIndex, -1);
+                          } finally {
+                            setIsMutating(false);
+                          }
+                        }}
+                        className="min-w-[44px] min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] flex items-center justify-center [@media(hover:hover)]:hover:bg-[#F3F3F7] text-[#15191E] transition-colors disabled:opacity-50"
                         title="Decrease quantity"
                         aria-label={`Decrease ${item.name} quantity`}
                       >
@@ -206,12 +221,19 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
                       </span>
                       <button
                         type="button"
-                        onClick={() => {
-                          if (!updateTableOrderItemQty(item.orderId, item.itemIndex, 1)) {
-                            warning(`Not enough remaining stock for ${item.name}.`, 'Out of Stock');
+                        disabled={isMutating}
+                        onClick={async () => {
+                          setIsMutating(true);
+                          try {
+                            const res = await updateTableOrderItemQty(item.orderId, item.itemIndex, 1);
+                            if (!res.ok) {
+                              warning(res.error || `Not enough remaining stock for ${item.name}.`, 'Out of Stock');
+                            }
+                          } finally {
+                            setIsMutating(false);
                           }
                         }}
-                        className="min-w-[44px] min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] flex items-center justify-center [@media(hover:hover)]:hover:bg-[#F3F3F7] text-[#15191E] transition-colors"
+                        className="min-w-[44px] min-h-[44px] rounded-[6px] border border-[#B9BBC6] bg-[#FFFFFF] flex items-center justify-center [@media(hover:hover)]:hover:bg-[#F3F3F7] text-[#15191E] transition-colors disabled:opacity-50"
                         title="Increase quantity"
                         aria-label={`Increase ${item.name} quantity`}
                       >
@@ -301,19 +323,24 @@ export const TableCafeItemsModal: React.FC<TableCafeItemsModalProps> = ({
                   <button
                     key={item.id}
                     type="button"
-                    disabled={outOfStock}
-                    onClick={() => {
-                      const added = addItemToTableOrder(table.id, {
-                        menuItemId: item.id,
-                        name: item.name,
-                        price: item.price,
-                        quantity: 1,
-                      });
-                      if (!added) {
-                        warning(`${item.name} is currently out of stock.`, 'Out of Stock');
-                        return;
+                    disabled={outOfStock || isMutating}
+                    onClick={async () => {
+                      setIsMutating(true);
+                      try {
+                        const added = await addItemToTableOrder(table.id, {
+                          menuItemId: item.id,
+                          name: item.name,
+                          price: item.price,
+                          quantity: 1,
+                        });
+                        if (!added.ok) {
+                          warning(added.error || `${item.name} is currently out of stock.`, 'Out of Stock');
+                          return;
+                        }
+                        success(`Added +1 ${item.name} (${formatINR(item.price)})`, 'Item Added');
+                      } finally {
+                        setIsMutating(false);
                       }
-                      success(`Added +1 ${item.name} (${formatINR(item.price)})`, 'Item Added');
                     }}
                     className={`min-h-[64px] p-3 rounded-[8px] border text-left flex flex-col justify-between transition-all duration-150 ${
                       outOfStock

@@ -38,8 +38,9 @@ export function getReceiptConfig(): ReceiptConfig {
   return { ...DEFAULT_RECEIPT_CONFIG, ...loaded };
 }
 
-export function saveReceiptConfig(config: ReceiptConfig): void {
+export function saveReceiptConfig(config: ReceiptConfig, notifyTabs = true): void {
   saveToStorage(RECEIPT_CONFIG_STORAGE_KEY, config);
+  if (!notifyTabs) return;
   const ch = acquireChannel();
   if (!ch) return;
   try {

@@ -26,7 +26,12 @@ interface CustomerContextType {
   addCustomer: (input: AddCustomerInput) => Customer;
   updateCustomer: (id: string, updates: Partial<Customer>) => void;
   topUpWallet: (customerId: string, amount: number, notes?: string) => void;
-  deductWallet: (customerId: string, amount: number, billId: string) => boolean;
+  deductWallet: (
+    customerId: string,
+    amount: number,
+    billId: string,
+    options?: { serverNewBalance?: number; txnId?: string }
+  ) => boolean;
   clearAllCustomers: () => void;
   deleteCustomer: (id: string) => Promise<void>;
   walletTransactions: WalletTransaction[];
@@ -56,12 +61,30 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const refreshCustomers = useCallback(async () => {
     setIsSyncing(true);
     try {
-      const remoteCustomers = await dbService.fetchCustomers();
+      const [remoteCustomers, remoteTxns] = await Promise.all([
+        dbService.fetchCustomers(),
+        dbService.fetchWalletTransactions(),
+      ]);
       if (remoteCustomers) {
         const pending = dbService.getPendingEntityIds('customer');
         setCustomers((prev) => {
           const merged = mergeRemoteWithPending(remoteCustomers, prev, pending);
           saveToStorage('customers', merged);
+          return merged;
+        });
+      }
+      if (remoteTxns) {
+        const pendingTopups = dbService.getPendingEntityIds('wallet_topup');
+        const pendingDeducts = dbService.getPendingEntityIds('wallet_deduct');
+        setWalletTransactions((prev) => {
+          const remoteIds = new Set(remoteTxns.map((t) => t.id));
+          const localPending = prev.filter(
+            (t) =>
+              !remoteIds.has(t.id) &&
+              (pendingTopups.upserts.has(t.id) || pendingDeducts.upserts.has(t.id))
+          );
+          const merged = [...localPending, ...remoteTxns].slice(0, 1000);
+          saveToStorage('wallet_txns', merged);
           return merged;
         });
       }
@@ -123,10 +146,21 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     });
 
+    const unsubWalletTxn = dbService.onWalletTransactionChange((txn, action) => {
+      if (action === 'DELETE') return;
+      setWalletTransactions((prev) => {
+        if (prev.some((t) => t.id === txn.id)) return prev;
+        const next = [txn, ...prev].slice(0, 1000);
+        saveToStorage('wallet_txns', next);
+        return next;
+      });
+    });
+
     return () => {
       if (pollTimer) clearTimeout(pollTimer);
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', handleVisibility);
       unsubCustomer();
+      unsubWalletTxn();
     };
   }, [currentUser?.id]);
 
@@ -191,61 +225,112 @@ export const CustomerProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const topUpWallet = (customerId: string, amount: number, notes?: string) => {
-    if (amount <= 0) return;
+    if (amount <= 0 || !Number.isFinite(amount)) return;
     const target = customersRef.current.find((c) => c.id === customerId);
     if (!target) return;
-    const newBal = target.walletBalance + amount;
-    const updatedCustomer: Customer = { ...target, walletBalance: newBal };
+    const txnId = generateEntityId('wtx');
+    const description = notes || 'Prepaid Wallet Recharge';
+    const performedBy = currentUser?.name || 'Operator';
+    const optimisticBal = target.walletBalance + amount;
+    const updatedCustomer: Customer = { ...target, walletBalance: optimisticBal };
     customersRef.current = customersRef.current.map((c) =>
       c.id === customerId ? updatedCustomer : c
     );
 
     const txn: WalletTransaction = {
-      id: generateEntityId('wtx'),
+      id: txnId,
       customerId,
       type: 'credit',
       amount,
-      description: notes || 'Prepaid Wallet Recharge',
+      description,
       timestamp: new Date().toISOString(),
-      balanceAfter: newBal,
+      balanceAfter: optimisticBal,
+      performedBy,
     };
 
     setCustomers((prev) =>
       prev.map((c) => (c.id === customerId ? { ...c, walletBalance: c.walletBalance + amount } : c))
     );
     setWalletTransactions((txns) => [txn, ...txns]);
-    dbService.syncCustomer(updatedCustomer);
+
+    void dbService
+      .topUpWalletSafe(customerId, amount, txnId, description, performedBy)
+      .then((res) => {
+        if (!res.ok) {
+          setCustomers((prev) => prev.map((c) => (c.id === customerId ? target : c)));
+          setWalletTransactions((txns) => txns.filter((t) => t.id !== txnId));
+          return;
+        }
+        if (res.newBalance !== undefined) {
+          const authBal = res.newBalance;
+          customersRef.current = customersRef.current.map((c) =>
+            c.id === customerId ? { ...c, walletBalance: authBal } : c
+          );
+          setCustomers((prev) =>
+            prev.map((c) => (c.id === customerId ? { ...c, walletBalance: authBal } : c))
+          );
+          setWalletTransactions((txns) =>
+            txns.map((t) => (t.id === txnId ? { ...t, balanceAfter: authBal } : t))
+          );
+        }
+      });
   };
 
-  const deductWallet = (customerId: string, amount: number, billId: string): boolean => {
+  const deductWallet = (
+    customerId: string,
+    amount: number,
+    billId: string,
+    options?: { serverNewBalance?: number; txnId?: string }
+  ): boolean => {
     if (amount < 0 || !Number.isFinite(amount)) return false;
     const customer = customersRef.current.find((c) => c.id === customerId);
-    if (!customer || customer.walletBalance < amount) {
+    const hasAuthoritativeBalance = options?.serverNewBalance !== undefined;
+    if (!hasAuthoritativeBalance && (!customer || customer.walletBalance < amount)) {
       return false;
     }
 
-    const updatedBalance = customer.walletBalance - amount;
-    const updatedCustomer: Customer = { ...customer, walletBalance: updatedBalance };
-    customersRef.current = customersRef.current.map((c) =>
-      c.id === customerId ? updatedCustomer : c
-    );
+    const updatedBalance = hasAuthoritativeBalance
+      ? Math.max(0, options!.serverNewBalance!)
+      : Math.max(0, (customer?.walletBalance ?? 0) - amount);
+    const txnId = options?.txnId || generateEntityId('wtx');
+    const description = `Payment for Bill #${billId}`;
+    const performedBy = currentUser?.name || 'Operator';
+
+    if (customer) {
+      const updatedCustomer: Customer = { ...customer, walletBalance: updatedBalance };
+      customersRef.current = customersRef.current.map((c) =>
+        c.id === customerId ? updatedCustomer : c
+      );
+    }
 
     const txn: WalletTransaction = {
-      id: generateEntityId('wtx'),
+      id: txnId,
       customerId,
       type: 'debit',
       amount,
-      description: `Payment for Bill #${billId}`,
+      description,
       timestamp: new Date().toISOString(),
       balanceAfter: updatedBalance,
       referenceBillId: billId,
+      performedBy,
     };
 
     setCustomers((prev) =>
-      prev.map((c) => (c.id === customerId ? { ...c, walletBalance: Math.max(0, c.walletBalance - amount) } : c))
+      prev.map((c) => (c.id === customerId ? { ...c, walletBalance: updatedBalance } : c))
     );
-    setWalletTransactions((txns) => [txn, ...txns]);
-    dbService.syncCustomer(updatedCustomer);
+    setWalletTransactions((txns) => (txns.some((t) => t.id === txnId) ? txns : [txn, ...txns]));
+
+    // Only enqueue an offline RPC mutation when server deduction didn't run; never blind-upsert full customer row
+    if (!hasAuthoritativeBalance && amount > 0) {
+      dbService.enqueueOfflineWalletDeduct({
+        id: txnId,
+        customerId,
+        amount,
+        billId,
+        description,
+        performedBy,
+      });
+    }
 
     return true;
   };

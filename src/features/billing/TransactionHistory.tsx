@@ -39,7 +39,18 @@ function getPendingAmount(bill: Bill): number {
 }
 
 export const TransactionHistory: React.FC = () => {
-  const { bills, softDeleteBill, clearAllBills, refreshBills, collectPendingBillPayment, isLoading } = useBilling();
+  const {
+    bills,
+    softDeleteBill,
+    clearAllBills,
+    refreshBills,
+    collectPendingBillPayment,
+    hasMoreBills,
+    totalCloudBillsCount,
+    isLoadingMoreBills,
+    loadOlderBills,
+    isLoading,
+  } = useBilling();
   const { isAdmin, currentUser } = useAuth();
   const { success, warning } = useToast();
   const [search, setSearch] = useState('');
@@ -518,31 +529,46 @@ export const TransactionHistory: React.FC = () => {
           </div>
         )}
 
-        {filteredBills.length > BILLS_PAGE_SIZE && (
+        {(filteredBills.length > BILLS_PAGE_SIZE || hasMoreBills) && (
           <div className="px-4 sm:px-6 py-3 border-t border-[#B9BBC6] bg-[#FCFCFD] flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px]">
             <span className="text-[#60646C]">
-              Showing {(safePage - 1) * BILLS_PAGE_SIZE + 1}–{Math.min(safePage * BILLS_PAGE_SIZE, filteredBills.length)} of {filteredBills.length} invoices
+              Showing {(safePage - 1) * BILLS_PAGE_SIZE + 1}–{Math.min(safePage * BILLS_PAGE_SIZE, filteredBills.length)} of {filteredBills.length} loaded invoices
+              {totalCloudBillsCount && totalCloudBillsCount > bills.length ? ` (${totalCloudBillsCount} total in cloud)` : ''}
             </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={safePage === 1}
-                className="min-h-[44px] px-3 rounded-[4px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] disabled:opacity-40 disabled:cursor-not-allowed font-normal text-[#15191E]"
-              >
-                Previous
-              </button>
-              <span className="text-[#60646C] font-mono tabular-nums px-1">
-                {safePage} / {totalPages}
-              </span>
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={safePage === totalPages}
-                className="min-h-[44px] px-3 rounded-[4px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] disabled:opacity-40 disabled:cursor-not-allowed font-normal text-[#15191E]"
-              >
-                Next
-              </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {hasMoreBills && (
+                <button
+                  type="button"
+                  disabled={isLoadingMoreBills}
+                  onClick={() => void loadOlderBills()}
+                  className="min-h-[44px] px-3 rounded-[4px] border border-[#FF5900]/40 bg-[#FFF4ED] hover:bg-[#FFE8D9] disabled:opacity-50 font-medium text-[#C44200]"
+                >
+                  {isLoadingMoreBills ? 'Loading Older...' : 'Load Older from Cloud'}
+                </button>
+              )}
+              {filteredBills.length > BILLS_PAGE_SIZE && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={safePage === 1}
+                    className="min-h-[44px] px-3 rounded-[4px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] disabled:opacity-40 disabled:cursor-not-allowed font-normal text-[#15191E]"
+                  >
+                    Previous
+                  </button>
+                  <span className="text-[#60646C] font-mono tabular-nums px-1">
+                    {safePage} / {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={safePage === totalPages}
+                    className="min-h-[44px] px-3 rounded-[4px] border border-[#B9BBC6] bg-[#FFFFFF] hover:bg-[#F3F3F7] disabled:opacity-40 disabled:cursor-not-allowed font-normal text-[#15191E]"
+                  >
+                    Next
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}

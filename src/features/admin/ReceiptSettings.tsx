@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { ReceiptConfig, DEFAULT_RECEIPT_CONFIG } from '../../types/receipt.types';
-import { getReceiptConfig, saveReceiptConfig } from '../../utils/receiptStorage';
+import { getReceiptConfig, saveReceiptConfig, onReceiptConfigChange } from '../../utils/receiptStorage';
+import { dbService } from '../../services/db';
 import { printThermalReceipt } from '../../utils/printReceipt';
 import { Bill } from '../../types/billing.types';
 import { Button } from '../../components/ui/Button';
@@ -26,6 +27,18 @@ export const ReceiptSettings: React.FC = () => {
 
   useEffect(() => {
     setConfig(getReceiptConfig());
+    const unsubTab = onReceiptConfigChange((next) => setConfig(next));
+    const unsubCloud = dbService.onAppSettingChange((key, value) => {
+      if (key === 'tcn_receipt_config' && value && typeof value === 'object') {
+        const merged = { ...DEFAULT_RECEIPT_CONFIG, ...(value as Partial<ReceiptConfig>) };
+        saveReceiptConfig(merged);
+        setConfig(merged);
+      }
+    });
+    return () => {
+      unsubTab();
+      unsubCloud();
+    };
   }, []);
 
   const handleChange = <K extends keyof ReceiptConfig>(key: K, value: ReceiptConfig[K]) => {
@@ -36,6 +49,7 @@ export const ReceiptSettings: React.FC = () => {
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     saveReceiptConfig(config);
+    void dbService.syncAppSetting('tcn_receipt_config', config);
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 2500);
   };
@@ -47,6 +61,7 @@ export const ReceiptSettings: React.FC = () => {
   const confirmResetReceipt = () => {
     setConfig(DEFAULT_RECEIPT_CONFIG);
     saveReceiptConfig(DEFAULT_RECEIPT_CONFIG);
+    void dbService.syncAppSetting('tcn_receipt_config', DEFAULT_RECEIPT_CONFIG);
     setIsSaved(true);
     setTimeout(() => setIsSaved(false), 2500);
   };

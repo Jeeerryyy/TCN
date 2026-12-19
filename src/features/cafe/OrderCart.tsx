@@ -43,6 +43,7 @@ export const OrderCart: React.FC = () => {
   const { warning, success } = useToast();
   const [orderSentMessage, setOrderSentMessage] = useState<string | null>(null);
   const [isSettleModalOpen, setIsSettleModalOpen] = useState(false);
+  const [isSendingKOT, setIsSendingKOT] = useState(false);
 
   const mappedCartItems = useMemo(
     () =>
@@ -62,22 +63,27 @@ export const OrderCart: React.FC = () => {
 
   const isStandalone = cartDestination === 'counter' || cartDestination === 'takeaway';
 
-  const handleSendKOT = (e?: React.FormEvent) => {
+  const handleSendKOT = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (cart.length === 0) return;
+    if (cart.length === 0 || isSendingKOT) return;
 
     if (cartDestination === 'table' && !selectedTableId) {
       warning('Please select an active table to link this order.', 'Table Required');
       return;
     }
 
-    const created = submitCartOrder();
-    if (created) {
-      success(`KOT #${created.orderNumber} sent to kitchen.`, 'Order Dispatched');
-      setOrderSentMessage(`KOT #${created.orderNumber} dispatched to Kitchen.`);
-      setTimeout(() => setOrderSentMessage(null), 4000);
-    } else {
-      warning('Insufficient stock or empty cart — could not dispatch order.', 'Order Blocked');
+    setIsSendingKOT(true);
+    try {
+      const res = await submitCartOrder();
+      if (res.ok && res.order) {
+        success(`KOT #${res.order.orderNumber} sent to kitchen.`, 'Order Dispatched');
+        setOrderSentMessage(`KOT #${res.order.orderNumber} dispatched to Kitchen.`);
+        setTimeout(() => setOrderSentMessage(null), 4000);
+      } else {
+        warning(res.error || 'Insufficient stock or empty cart — could not dispatch order.', 'Order Blocked');
+      }
+    } finally {
+      setIsSendingKOT(false);
     }
   };
 
@@ -352,10 +358,10 @@ export const OrderCart: React.FC = () => {
                 className="w-full"
                 type="button"
                 onClick={handleSendKOT}
-                disabled={cart.length === 0}
+                disabled={cart.length === 0 || isSendingKOT}
                 icon={<Send className="w-3.5 h-3.5" aria-hidden="true" />}
               >
-                Send KOT to Kitchen (Pay Later)
+                {isSendingKOT ? 'Sending KOT...' : 'Send KOT to Kitchen (Pay Later)'}
               </Button>
             </div>
           ) : (
@@ -365,10 +371,10 @@ export const OrderCart: React.FC = () => {
               className="w-full"
               type="button"
               onClick={handleSendKOT}
-              disabled={cart.length === 0 || !selectedTableId}
+              disabled={cart.length === 0 || !selectedTableId || isSendingKOT}
               icon={<Send className="w-4 h-4" aria-hidden="true" />}
             >
-              Send KOT & Charge Table
+              {isSendingKOT ? 'Sending KOT...' : 'Send KOT & Charge Table'}
             </Button>
           )}
         </div>

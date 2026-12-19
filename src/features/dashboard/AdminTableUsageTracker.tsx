@@ -13,8 +13,10 @@ import {
   loadIroningLogs,
   saveIroningLog,
   deleteIroningLog,
+  saveToStorage,
   StoredIroningRecord,
 } from '../../utils/storage';
+import { dbService } from '../../services/db';
 import {
   Flame,
   CheckCircle2,
@@ -67,9 +69,59 @@ export const AdminTableUsageTracker: React.FC = () => {
   );
   const [expandedTableId, setExpandedTableId] = useState<string | null>(null);
 
-  // Sync ironing logs from storage on mount
+  // Sync ironing logs from local storage + live Supabase across devices
   useEffect(() => {
+    const mergeRemoteLogs = (
+      remoteLogs: (StoredIroningRecord & { id: string })[] | null
+    ) => {
+      if (!remoteLogs) return;
+      const pending = dbService.getPendingEntityIds('ironing_log');
+      setIroningLogs((prev) => {
+        const next: Record<string, StoredIroningRecord> = {};
+        for (const r of remoteLogs) {
+          if (pending.deletes.has(r.id)) continue;
+          next[r.id] = {
+            tableId: r.tableId,
+            tableName: r.tableName,
+            date: r.date,
+            ironedAt: r.ironedAt,
+            ironedBy: r.ironedBy,
+            notes: r.notes,
+          };
+        }
+        for (const [k, v] of Object.entries(prev)) {
+          if (pending.upserts.has(k) && !pending.deletes.has(k)) {
+            next[k] = v;
+          }
+        }
+        saveToStorage('table_ironing_logs', next);
+        return next;
+      });
+    };
+
     setIroningLogs(loadIroningLogs());
+    void dbService.fetchIroningLogs().then(mergeRemoteLogs);
+
+    const unsub = dbService.onIroningLogChange((rec, action) => {
+      setIroningLogs((prev) => {
+        const next = { ...prev };
+        if (action === 'DELETE') {
+          delete next[rec.id];
+        } else {
+          next[rec.id] = {
+            tableId: rec.tableId,
+            tableName: rec.tableName,
+            date: rec.date,
+            ironedAt: rec.ironedAt,
+            ironedBy: rec.ironedBy,
+            notes: rec.notes,
+          };
+        }
+        saveToStorage('table_ironing_logs', next);
+        return next;
+      });
+    });
+    return () => unsub();
   }, [selectedDate]);
 
   const isToday = selectedDate === todayStr;
@@ -265,6 +317,7 @@ export const AdminTableUsageTracker: React.FC = () => {
 
     if (existing) {
       deleteIroningLog(selectedDate, table.id);
+      void dbService.deleteIroningLogRemote(selectedDate, table.id);
       setIroningLogs((prev) => {
         const next = { ...prev };
         delete next[logKey];
@@ -279,6 +332,7 @@ export const AdminTableUsageTracker: React.FC = () => {
         ironedBy: currentUser?.name || 'Administrator',
       };
       saveIroningLog(newRecord);
+      void dbService.syncIroningLogRemote(newRecord);
       setIroningLogs((prev) => ({
         ...prev,
         [logKey]: newRecord,

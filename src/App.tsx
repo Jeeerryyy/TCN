@@ -73,6 +73,9 @@ const SecuritySettings = lazy(() =>
 
 
 import { ShieldAlert } from 'lucide-react';
+import { dbService } from './services/db';
+import { DEFAULT_RECEIPT_CONFIG, ReceiptConfig } from './types/receipt.types';
+import { saveReceiptConfig } from './utils/receiptStorage';
 
 const VALID_TABS = new Set<ActiveNavTab>([
   'dashboard', 'tables', 'table-studio', 'bookings', 'cafe', 'inventory', 'cafe-studio',
@@ -89,6 +92,21 @@ export const AppContent: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<ActiveNavTab>(resolveInitialTab);
   const { isAuthenticated, isAdmin, logout } = useAuth();
   const { info } = useToast();
+
+  // Keep thermal receipt settings synchronized across all terminals
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const applyReceiptSetting = (val: unknown) => {
+      if (val && typeof val === 'object') {
+        saveReceiptConfig({ ...DEFAULT_RECEIPT_CONFIG, ...(val as Partial<ReceiptConfig>) });
+      }
+    };
+    void dbService.fetchAppSetting<Partial<ReceiptConfig>>('tcn_receipt_config').then(applyReceiptSetting);
+    const unsub = dbService.onAppSettingChange((key, value) => {
+      if (key === 'tcn_receipt_config') applyReceiptSetting(value);
+    });
+    return () => unsub();
+  }, [isAuthenticated]);
 
   // Keyboard navigation shortcuts for power-user staff / cashiers
   useEffect(() => {

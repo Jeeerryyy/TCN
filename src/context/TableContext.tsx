@@ -1,6 +1,6 @@
 /* Apple UI Design System – Verified: 8pt Grid, SF Pro Typography, Material-Depth, Natural Spring Motion */
 
-import React, { useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createHmrContext } from '../utils/hmrContext';
 import { Table, TableSession, TableStatus, TableBooking } from '../types/table.types';
 import { INITIAL_TABLES, INITIAL_SESSIONS, INITIAL_BOOKINGS } from '../data/initialTables';
@@ -24,7 +24,7 @@ interface TableContextType {
   sessions: TableSession[];
   activeSessionsMap: Record<string, TableSession>; // tableId -> TableSession
   bookings: TableBooking[];
-  startSession: (params: StartSessionParams) => void;
+  startSession: (params: StartSessionParams) => Promise<{ ok: boolean; error?: string }>;
   pauseSession: (tableId: string) => void;
   resumeSession: (tableId: string) => void;
   transferSession: (fromTableId: string, toTableId: string, reason?: string) => boolean;
@@ -39,7 +39,7 @@ interface TableContextType {
   // Booking & Reservation Ledger
   addBooking: (bookingData: Omit<TableBooking, 'id' | 'status' | 'createdAt'>) => void;
   cancelBooking: (bookingId: string) => void;
-  checkInBooking: (bookingId: string) => boolean;
+  checkInBooking: (bookingId: string) => Promise<boolean>;
   clearAllBookings: () => void;
   isNewBookingModalOpen: boolean;
   openNewBookingModal: () => void;
@@ -92,6 +92,10 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const inFlightStartsRef = useRef<Set<string>>(new Set());
+  const missingSessionSyncAtRef = useRef<number>(0);
+  const tablesRef = useRef<Table[]>(tables);
+  tablesRef.current = tables;
 
   const refreshTables = useCallback(async () => {
     setIsSyncing(true);
@@ -245,7 +249,11 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Guarantee that if a table is occupied or paused in cloud, an active session entry always exists
     for (const table of tables) {
       if ((table.status === 'occupied' || table.status === 'paused') && !map[table.id]) {
-        const latestSession = sessions.find((s) => s.tableId === table.id && s.status !== 'completed' && !s.isDeleted);
+        const latestSession =
+          (table.currentSessionId
+            ? sessions.find((s) => s.id === table.currentSessionId && !s.isDeleted)
+            : undefined) ||
+          sessions.find((s) => s.tableId === table.id && s.status !== 'completed' && !s.isDeleted);
         if (latestSession) {
           map[table.id] = latestSession;
         } else {
@@ -264,48 +272,78 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             status: table.status === 'paused' ? 'paused' : 'active',
             linkedCafeOrderIds: [],
           };
+          // Immediately trigger targeted session hydration once so true startTime snaps in cleanly
+          if (currentUser && Date.now() - missingSessionSyncAtRef.current > 3000) {
+            missingSessionSyncAtRef.current = Date.now();
+            void dbService.fetchSessions(25).then((recentSessions) => {
+              if (recentSessions && recentSessions.length > 0) {
+                const pending = dbService.getPendingEntityIds('session');
+                setSessions((prev) => mergeRemoteWithPending(recentSessions, prev, pending));
+              }
+            });
+          }
         }
       }
     }
     return map;
-  }, [sessions, tables]);
+  }, [sessions, tables, currentUser]);
 
-  const startSession = (params: StartSessionParams) => {
-    const targetTable = tables.find((t) => t.id === params.tableId);
-    if (!targetTable) return;
+  const startSession = async (params: StartSessionParams): Promise<{ ok: boolean; error?: string }> => {
+    if (inFlightStartsRef.current.has(params.tableId)) {
+      return { ok: false, error: 'Table start already in progress.' };
+    }
+    const targetTable = tablesRef.current.find((t) => t.id === params.tableId);
+    if (!targetTable) {
+      return { ok: false, error: 'Selected table was not found.' };
+    }
+    if (targetTable.status !== 'available') {
+      return {
+        ok: false,
+        error: `${targetTable.name} is already ${targetTable.status}. Refreshing latest floor state.`,
+      };
+    }
 
-    const newSessionId = generateEntityId('sess');
-    const newSession: TableSession = {
-      id: newSessionId,
-      tableId: targetTable.id,
-      tableName: targetTable.name,
-      tableType: targetTable.type,
-      ratePerHour: targetTable.ratePerHour,
-      ratePerMinute: targetTable.ratePerMinute ?? Number((targetTable.ratePerHour / 60).toFixed(2)),
-      startTime: new Date().toISOString(),
-      totalPausedDurationMs: 0,
-      primaryCustomerName: params.primaryCustomerName || 'Walk-in Guest',
-      primaryCustomerPhone: params.primaryCustomerPhone,
-      customerId: params.customerId,
-      playersCount: params.playersCount || 2,
-      playerNames: params.playerNames.length > 0 ? params.playerNames : [params.primaryCustomerName || 'Player 1'],
-      status: 'active',
-      notes: params.notes,
-      linkedCafeOrderIds: [],
-    };
+    inFlightStartsRef.current.add(params.tableId);
+    try {
+      const newSessionId = generateEntityId('sess');
+      const newSession: TableSession = {
+        id: newSessionId,
+        tableId: targetTable.id,
+        tableName: targetTable.name,
+        tableType: targetTable.type,
+        ratePerHour: targetTable.ratePerHour,
+        ratePerMinute: targetTable.ratePerMinute ?? Number((targetTable.ratePerHour / 60).toFixed(2)),
+        startTime: new Date().toISOString(),
+        totalPausedDurationMs: 0,
+        primaryCustomerName: params.primaryCustomerName || 'Walk-in Guest',
+        primaryCustomerPhone: params.primaryCustomerPhone,
+        customerId: params.customerId,
+        playersCount: params.playersCount || 2,
+        playerNames: params.playerNames.length > 0 ? params.playerNames : [params.primaryCustomerName || 'Player 1'],
+        status: 'active',
+        notes: params.notes,
+        linkedCafeOrderIds: [],
+      };
+      const updatedTable: Table = { ...targetTable, status: 'occupied', currentSessionId: newSessionId };
 
-    setSessions((prev) => [newSession, ...prev]);
-    setTables((prev) =>
-      prev.map((t) =>
-        t.id === targetTable.id
-          ? { ...t, status: 'occupied', currentSessionId: newSessionId }
-          : t
-      )
-    );
+      setSessions((prev) => [newSession, ...prev]);
+      setTables((prev) => prev.map((t) => (t.id === targetTable.id ? updatedTable : t)));
 
-    // Background cloud sync
-    dbService.syncSession(newSession);
-    dbService.syncTable({ ...targetTable, status: 'occupied', currentSessionId: newSessionId });
+      const res = await dbService.startTableSessionAtomic(newSession, updatedTable);
+      if (!res.ok) {
+        // Another terminal started this table concurrently: roll back local optimistic state and refresh live table
+        setSessions((prev) => prev.filter((s) => s.id !== newSessionId));
+        setTables((prev) => prev.map((t) => (t.id === targetTable.id ? targetTable : t)));
+        void refreshTables();
+        return {
+          ok: false,
+          error: res.error || `${targetTable.name} was just started on another terminal.`,
+        };
+      }
+      return { ok: true };
+    } finally {
+      inFlightStartsRef.current.delete(params.tableId);
+    }
   };
 
   const pauseSession = (tableId: string) => {
@@ -582,17 +620,17 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     );
   };
 
-  const checkInBooking = (bookingId: string): boolean => {
+  const checkInBooking = async (bookingId: string): Promise<boolean> => {
     const booking = bookings.find((b) => b.id === bookingId);
     if (!booking) return false;
 
-    const targetTable = tables.find((t) => t.id === booking.tableId);
+    const targetTable = tablesRef.current.find((t) => t.id === booking.tableId);
     if (!targetTable || targetTable.status !== 'available') {
       return false;
     }
 
-    // Start session on this table
-    startSession({
+    // Start session atomically on this table before marking checked-in
+    const startRes = await startSession({
       tableId: targetTable.id,
       primaryCustomerName: booking.customerName,
       primaryCustomerPhone: booking.customerPhone,
@@ -601,6 +639,10 @@ export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       playerNames: [booking.customerName],
       notes: `Checked in from Reservation #${booking.id.slice(-4)} (Advance Paid: ₹${booking.advanceDeposit}). ${booking.notes || ''}`,
     });
+
+    if (!startRes.ok) {
+      return false;
+    }
 
     // Mark booking checked-in
     setBookings((prev) =>

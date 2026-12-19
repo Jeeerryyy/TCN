@@ -73,7 +73,7 @@ interface CafeContextType {
   setSelectedTableId: (tableId: string) => void;
   setCartCustomerName: (name: string) => void;
   setCartCustomerPhone: (phone: string) => void;
-  submitCartOrder: () => CafeOrder | null;
+  submitCartOrder: () => Promise<{ ok: boolean; order?: CafeOrder; error?: string }>;
 
   // Stock & Inventory Actions
   getAvailableStockForMenuItem: (menuItemId: string) => number | null;
@@ -97,8 +97,12 @@ interface CafeContextType {
   addItemToTableOrder: (
     tableId: string,
     item: { menuItemId?: string; name: string; price: number; quantity: number; notes?: string }
-  ) => CafeOrder | null;
-  updateTableOrderItemQty: (orderId: string, itemIndex: number, delta: number) => boolean;
+  ) => Promise<{ ok: boolean; order?: CafeOrder; error?: string }>;
+  updateTableOrderItemQty: (
+    orderId: string,
+    itemIndex: number,
+    delta: number
+  ) => Promise<{ ok: boolean; error?: string }>;
   removeTableOrderItem: (orderId: string, itemIndex: number) => void;
 
   activeKitchenOrders: CafeOrder[];
@@ -178,6 +182,7 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const ordersRef = useRef<CafeOrder[]>(orders);
   const cartRef = useRef<CartItem[]>(cart);
   const stockMovementsRef = useRef<StockMovement[]>(stockMovements);
+  const inFlightCartOrderRef = useRef<boolean>(false);
 
   menuRef.current = menu;
   ordersRef.current = orders;
@@ -693,70 +698,92 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCartCustomerPhone('');
   };
 
-  const submitCartOrder = (): CafeOrder | null => {
+  const submitCartOrder = async (): Promise<{ ok: boolean; order?: CafeOrder; error?: string }> => {
+    if (inFlightCartOrderRef.current) {
+      return { ok: false, error: 'Order dispatch already in progress.' };
+    }
     const currentCart = cartRef.current;
-    if (currentCart.length === 0) return null;
-
-    // Validate stock availability across aggregated cart lines
-    const neededById = new Map<string, number>();
-    for (const ci of currentCart) {
-      neededById.set(ci.menuItemId, (neededById.get(ci.menuItemId) || 0) + ci.quantity);
+    if (currentCart.length === 0) {
+      return { ok: false, error: 'Cart is empty.' };
     }
-    for (const [id, needed] of neededById.entries()) {
-      const mi = menuRef.current.find((m) => m.id === id);
-      if (mi?.trackStock && (mi.currentStock ?? 0) < needed) {
-        return null;
+
+    inFlightCartOrderRef.current = true;
+    try {
+      // Local pre-check across aggregated cart lines
+      const neededById = new Map<string, number>();
+      for (const ci of currentCart) {
+        neededById.set(ci.menuItemId, (neededById.get(ci.menuItemId) || 0) + ci.quantity);
       }
+      for (const [id, needed] of neededById.entries()) {
+        const mi = menuRef.current.find((m) => m.id === id);
+        if (mi?.trackStock && (mi.currentStock ?? 0) < needed) {
+          return {
+            ok: false,
+            error: `Insufficient stock for ${mi.name} (Available: ${mi.currentStock ?? 0} ${mi.unit || 'pcs'})`,
+          };
+        }
+      }
+
+      const subtotal = currentCart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const orderNumber = `ORD-${generateEntityId('').slice(0, 6).toUpperCase()}`;
+
+      let tableName: string | undefined;
+      if (cartDestination === 'table' && selectedTableId) {
+        tableName = tables.find((t) => t.id === selectedTableId)?.name;
+      }
+
+      const newOrder: CafeOrder = {
+        id: generateEntityId('ord'),
+        orderNumber,
+        destination: cartDestination,
+        tableId: cartDestination === 'table' ? selectedTableId : undefined,
+        tableName,
+        customerName: cartCustomerName || (tableName ? `Guest @ ${tableName}` : 'Counter Guest'),
+        customerPhone: cartCustomerPhone || undefined,
+        items: currentCart.map(({ menuItemId, name, price, quantity, notes }) => ({
+          menuItemId,
+          name,
+          price,
+          quantity,
+          notes,
+        })),
+        subtotal,
+        status: 'pending',
+        isBilled: false,
+        createdAt: new Date().toISOString(),
+      };
+
+      // Verify & reserve inventory stock on Postgres BEFORE syncing KOT order across devices
+      const stockRes = await reconcileItemsStockDelta({
+        prevItems: [],
+        nextItems: newOrder.items,
+        referenceId: newOrder.id,
+        mode: 'sale',
+        reasonPrefix: `POS KOT #${newOrder.orderNumber}`,
+        movementKeySuffix: 'kot',
+        enforceStock: true,
+      });
+      if (!stockRes.ok) {
+        void refreshCafe();
+        return {
+          ok: false,
+          error: stockRes.error || 'Insufficient stock — another terminal may have sold the remaining quantity.',
+        };
+      }
+
+      commitOrders((prev) => [newOrder, ...prev]);
+
+      // Attach order directly to the table session so it rolls into the final bill
+      if (cartDestination === 'table' && selectedTableId) {
+        linkCafeOrderToTable(selectedTableId, newOrder.id);
+      }
+
+      dbService.syncOrder(newOrder);
+      clearCart();
+      return { ok: true, order: newOrder };
+    } finally {
+      inFlightCartOrderRef.current = false;
     }
-
-    const subtotal = currentCart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const orderNumber = `ORD-${generateEntityId('').slice(0, 6).toUpperCase()}`;
-
-    let tableName: string | undefined;
-    if (cartDestination === 'table' && selectedTableId) {
-      tableName = tables.find((t) => t.id === selectedTableId)?.name;
-    }
-
-    const newOrder: CafeOrder = {
-      id: generateEntityId('ord'),
-      orderNumber,
-      destination: cartDestination,
-      tableId: cartDestination === 'table' ? selectedTableId : undefined,
-      tableName,
-      customerName: cartCustomerName || (tableName ? `Guest @ ${tableName}` : 'Counter Guest'),
-      customerPhone: cartCustomerPhone || undefined,
-      items: currentCart.map(({ menuItemId, name, price, quantity, notes }) => ({
-        menuItemId,
-        name,
-        price,
-        quantity,
-        notes,
-      })),
-      subtotal,
-      status: 'pending',
-      isBilled: false,
-      createdAt: new Date().toISOString(),
-    };
-
-    commitOrders((prev) => [newOrder, ...prev]);
-
-    // Attach order directly to the table session so it rolls into the final bill
-    if (cartDestination === 'table' && selectedTableId) {
-      linkCafeOrderToTable(selectedTableId, newOrder.id);
-    }
-
-    dbService.syncOrder(newOrder);
-    void reconcileItemsStockDelta({
-      prevItems: [],
-      nextItems: newOrder.items,
-      referenceId: newOrder.id,
-      mode: 'sale',
-      reasonPrefix: `POS KOT #${newOrder.orderNumber}`,
-      movementKeySuffix: 'kot',
-    });
-
-    clearCart();
-    return newOrder;
   };
 
   const toggleItemAvailability = (itemId: string) => {
@@ -920,17 +947,20 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true };
   };
 
-  const addItemToTableOrder = (
+  const addItemToTableOrder = async (
     tableId: string,
     item: { menuItemId?: string; name: string; price: number; quantity: number; notes?: string }
-  ): CafeOrder | null => {
+  ): Promise<{ ok: boolean; order?: CafeOrder; error?: string }> => {
     const matchedMenu = resolveMenuItemMatch(item);
     if (matchedMenu) {
       if (!matchedMenu.isAvailable || isItemOutOfStock(matchedMenu)) {
-        return null;
+        return { ok: false, error: `${matchedMenu.name} is out of stock.` };
       }
       if (matchedMenu.trackStock && (matchedMenu.currentStock ?? 0) < item.quantity) {
-        return null;
+        return {
+          ok: false,
+          error: `Insufficient stock for ${matchedMenu.name} (Available: ${matchedMenu.currentStock ?? 0}).`,
+        };
       }
     }
 
@@ -942,10 +972,32 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       (o) => o.tableId === tableId && !o.isBilled && !o.isDeleted && o.status !== 'cancelled'
     );
 
+    const existing = existingOrderIndex > -1 ? currentOrders[existingOrderIndex] : null;
+    const targetOrderId = existing ? existing.id : generateEntityId('ord');
+    const targetOrderNumber = existing
+      ? existing.orderNumber
+      : `ORD-${generateEntityId('').slice(0, 6).toUpperCase()}`;
+
+    if (matchedMenu?.trackStock) {
+      const stockRes = await adjustItemStock({
+        itemId: matchedMenu.id,
+        delta: -item.quantity,
+        movementType: 'sale_deduct',
+        referenceId: targetOrderId,
+        reason: `Added to ${tableName} (#${targetOrderNumber})`,
+      });
+      if (!stockRes.ok) {
+        void refreshCafe();
+        return {
+          ok: false,
+          error: stockRes.error || `Insufficient stock for ${matchedMenu.name}.`,
+        };
+      }
+    }
+
     let updatedOrder: CafeOrder;
 
-    if (existingOrderIndex > -1) {
-      const existing = currentOrders[existingOrderIndex];
+    if (existing) {
       const existingItemIndex = existing.items.findIndex(
         (i) => i.name.toLowerCase() === item.name.toLowerCase()
       );
@@ -973,16 +1025,11 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
         subtotal: nextSubtotal,
       };
 
-      commitOrders((prev) => {
-        const next = [...prev];
-        next[existingOrderIndex] = updatedOrder;
-        return next;
-      });
+      commitOrders((prev) => prev.map((o) => (o.id === existing.id ? updatedOrder : o)));
     } else {
-      const orderNumber = `ORD-${generateEntityId('').slice(0, 6).toUpperCase()}`;
       updatedOrder = {
-        id: generateEntityId('ord'),
-        orderNumber,
+        id: targetOrderId,
+        orderNumber: targetOrderNumber,
         destination: 'table',
         tableId,
         tableName,
@@ -1007,34 +1054,48 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     dbService.syncOrder(updatedOrder);
-    if (matchedMenu?.trackStock) {
-      void adjustItemStock({
-        itemId: matchedMenu.id,
-        delta: -item.quantity,
-        movementType: 'sale_deduct',
-        referenceId: updatedOrder.id,
-        reason: `Added to ${tableName} (#${updatedOrder.orderNumber})`,
-      });
-    }
-
-    return updatedOrder;
+    return { ok: true, order: updatedOrder };
   };
 
-  const updateTableOrderItemQty = (orderId: string, itemIndex: number, delta: number): boolean => {
+  const updateTableOrderItemQty = async (
+    orderId: string,
+    itemIndex: number,
+    delta: number
+  ): Promise<{ ok: boolean; error?: string }> => {
     const orderIdx = ordersRef.current.findIndex((o) => o.id === orderId);
-    if (orderIdx === -1) return false;
+    if (orderIdx === -1) return { ok: false, error: 'Order not found' };
     const order = ordersRef.current[orderIdx];
     const targetItem = order.items[itemIndex];
-    if (!targetItem) return false;
+    if (!targetItem) return { ok: false, error: 'Order line item not found' };
 
     const matchedMenu = resolveMenuItemMatch(targetItem);
     if (delta > 0 && matchedMenu?.trackStock && (matchedMenu.currentStock ?? 0) < delta) {
-      return false;
+      return {
+        ok: false,
+        error: `Not enough remaining stock for ${matchedMenu.name}.`,
+      };
     }
 
     const nextItems = [...order.items];
     const newQty = targetItem.quantity + delta;
     const actualDelta = newQty <= 0 ? -targetItem.quantity : delta;
+
+    if (matchedMenu?.trackStock && actualDelta !== 0) {
+      const stockRes = await adjustItemStock({
+        itemId: matchedMenu.id,
+        delta: -actualDelta,
+        movementType: actualDelta > 0 ? 'sale_deduct' : 'order_restore',
+        referenceId: order.id,
+        reason:
+          actualDelta > 0
+            ? `Table qty increased (#${order.orderNumber})`
+            : `Table qty decreased (#${order.orderNumber})`,
+      });
+      if (!stockRes.ok) {
+        void refreshCafe();
+        return { ok: false, error: stockRes.error || `Insufficient stock for ${matchedMenu.name}.` };
+      }
+    }
 
     if (newQty <= 0) {
       nextItems.splice(itemIndex, 1);
@@ -1053,27 +1114,9 @@ export const CafeProvider: React.FC<{ children: React.ReactNode }> = ({ children
       status: nextItems.length === 0 ? 'cancelled' : order.status,
     };
 
-    commitOrders((prev) => {
-      const nextOrders = [...prev];
-      nextOrders[orderIdx] = updatedOrder;
-      return nextOrders;
-    });
+    commitOrders((prev) => prev.map((o) => (o.id === order.id ? updatedOrder : o)));
     dbService.syncOrder(updatedOrder);
-
-    if (matchedMenu?.trackStock && actualDelta !== 0) {
-      void adjustItemStock({
-        itemId: matchedMenu.id,
-        delta: -actualDelta,
-        movementType: actualDelta > 0 ? 'sale_deduct' : 'order_restore',
-        referenceId: order.id,
-        reason:
-          actualDelta > 0
-            ? `Table qty increased (#${order.orderNumber})`
-            : `Table qty decreased (#${order.orderNumber})`,
-      });
-    }
-
-    return true;
+    return { ok: true };
   };
 
   const removeTableOrderItem = (orderId: string, itemIndex: number) => {

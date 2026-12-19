@@ -35,7 +35,7 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
 
   if (!table) return null;
 
-  const handleStart = (e: React.FormEvent) => {
+  const handleStart = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!guestName.trim()) {
       warning('Please enter a customer or player name.', 'Missing Player Name');
@@ -47,12 +47,12 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
     const cleanPhoneDigits = cleanPhone.replace(/\D/g, '');
     let finalCustomerId = selectedCustomer?.id;
 
-    // Require >= 6 numeric digits before matching customer by phone to prevent empty/placeholder matches
-    const existingCrm = customers.find(
-      (c) =>
-        (cleanPhoneDigits.length >= 6 && c.phone.replace(/\D/g, '') === cleanPhoneDigits) ||
-        c.name.toLowerCase().trim() === cleanName.toLowerCase()
-    );
+    // Require explicit CRM pick or >= 6 numeric phone digits to avoid linking unrelated same-name walk-ins
+    const existingCrm = selectedCustomer
+      ? customers.find((c) => c.id === selectedCustomer.id)
+      : cleanPhoneDigits.length >= 6
+      ? customers.find((c) => c.phone.replace(/\D/g, '') === cleanPhoneDigits)
+      : undefined;
 
     if (existingCrm) {
       finalCustomerId = existingCrm.id;
@@ -76,7 +76,7 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
       finalCustomerId = newCust.id;
     }
 
-    startSession({
+    const res = await startSession({
       tableId: table.id,
       primaryCustomerName: cleanName,
       primaryCustomerPhone: cleanPhone || undefined,
@@ -85,6 +85,12 @@ export const StartSessionDialog: React.FC<StartSessionDialogProps> = ({
       playerNames: [cleanName],
       notes: notes.trim() || undefined,
     });
+
+    if (!res.ok) {
+      warning(res.error || `${table.name} could not be started.`, 'Table Conflict');
+      onClose();
+      return;
+    }
 
     success(`Session started on ${table.name}.`, 'Game Started');
 
